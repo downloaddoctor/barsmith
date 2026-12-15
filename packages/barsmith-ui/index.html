@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#000000" />
+    <meta name="description" content="Offline-first charting platform with SmithScript" />
+    <meta name="color-scheme" content="dark light" />
+    <script>
+      // first paint in the saved colours, before the app's CSS and JS load (themeStyle.ts applyAccentStyle takes over)
+      try {
+        var root = document.documentElement
+        var mode = localStorage.getItem('barsmith.theme') === 'light' ? 'light' : 'dark'
+        if (mode === 'light') {
+          root.dataset.theme = 'light'
+          root.style.setProperty('--c-bg', '#ffffff')
+        }
+        var tpl = JSON.parse(localStorage.getItem('barsmith.themeAccent') || 'null')
+        if (tpl && typeof tpl.accent === 'string') {
+          root.style.setProperty('--c-accent', tpl.accent)
+          if (tpl[mode]) root.style.setProperty('--c-bg', tpl[mode].bg)
+        }
+      } catch (e) {}
+    </script>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+    <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+    <title>Barsmith</title>
+  </head>
+  <body>
+    <div id="root">
+      <div
+        role="status"
+        aria-label="Loading"
+        style="position: fixed; inset: 0; background: var(--c-bg, #000)"
+      ></div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

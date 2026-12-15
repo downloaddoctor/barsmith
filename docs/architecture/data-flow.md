@@ -1,0 +1,15 @@
+# Data flow
+
+| Step           | Where                                                       | What happens                                                                                                                                                   |
+| -------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 startup      | `bars/remoteData.ts` `bootstrap(prepare?)`                  | purges stale caches, runs the lab hook, opens the last dataset from `data/datasetStore.ts` or fetches the newest INITIAL_CANDLES (1000) of the default symbol  |
+| 2 market layer | `barsmith-data-adapters` `market`                           | quotes/latest/newer/info with coalescing, caches and a closed-market gate; providers in `providers/`                                                           |
+| 3 repository   | `bars/barRepo.ts`                                           | `openWindow`, `olderBars`, `newerBars`, `liveFeed`; reads and writes `data/datasetStore.ts` (OPFS, IndexedDB fallback)                                         |
+| 4 app state    | `App.tsx`                                                   | `syncRemote` appends newer candles, `loadOlder` prepends history, live feed ticks patch the last bar; gap closing via data-adapters `createGapCloser`          |
+| 5 columns      | `bars/barColumns.ts`                                        | shared Float64Array columns per chart feed the workers                                                                                                         |
+| 6 scripts      | `components/ScriptIndicatorRunners.tsx`, `ConsolePanel.tsx` | `workers/smithscript.worker.ts` runs SmithScript; results go to `state/store.ts`, overlays via `script/scriptIndicatorOverlays.ts` and `chart/overlayCache.ts` |
+| 7 render       | `components/ChartCanvas.tsx`                                | `barsmith-chart-engine` renders WebGL2 or Canvas2D; 2D layers via `components/SceneCanvas.tsx`                                                                 |
+| 8 persistence  | `data/`                                                     | `local` (localStorage), `kv` (IndexedDB), cross-tab via `storage` event and BroadcastChannel; `sync/liveSync.ts` applies remote-tab changes to stores          |
+| 9 alerts       | `alerts/`                                                   | price alerts for the chart symbol, `watchAlerts.ts` for other symbols, `bgAlerts.ts` for the service worker; toasts through `toastEvents.ts`                   |
+| 10 devices     | `sync/`                                                     | hub link (`sync.ts`), sections (`syncSections.ts`), versions (`syncModel.ts`)                                                                                  |
+| 11 agents      | `mcp/`                                                      | `scripts/mcp-server.cjs` relays tool calls to the app (`mcp/mcpBridge.ts`, `mcp/mcpTools.ts`)                                                                  |

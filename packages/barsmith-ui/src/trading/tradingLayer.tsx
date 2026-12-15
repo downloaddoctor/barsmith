@@ -1,0 +1,102 @@
+import { createContext, useContext } from 'react'
+import type { ReactNode } from 'react'
+import { useImportedData, useLiveData, usePaperData } from './accountData'
+import type { AccountData, OpenItem } from './accountData'
+import type { Order } from './orders'
+import { positionsOf } from './positions'
+import { adjustOrders } from './splits'
+import type { Split } from './splits'
+
+/** Cost of the open positions of some imported orders (what the card calls Invested). */
+export function investedOf(orders: Order[], splits: Record<string, Split[]>): number {
+  let sum = 0
+  positionsOf(adjustOrders(orders, splits)).forEach((p) => {
+    sum += Math.abs(p.net) * p.avg
+  })
+  return sum
+}
+
+/** The trading layer: every account (paper, live broker, imported report) is read through one AccountView. The UI never branches on the source. */
+export type AccountKind = 'paper' | 'live' | 'imported'
+
+export interface AccountSummary {
+  // cost of the open positions
+  cost: number
+  // open P&L of the positions that have a price
+  floating: number
+  // false until the prices of the account have arrived
+  ready: boolean
+}
+
+export interface AccountView {
+  kind: AccountKind
+  data: AccountData
+  summary: AccountSummary
+}
+
+export const pnlOf = (p: OpenItem): number | null =>
+  p.ltp === null ? null : (p.ltp - p.avg) * p.net * p.mult
+
+export function summarize(data: AccountData): AccountSummary {
+  let cost = 0
+  let floating = 0
+  let priced = 0
+  for (const p of data.open) {
+    cost += Math.abs(p.net) * p.avg * p.mult
+    const pnl = pnlOf(p)
+    if (pnl === null) continue
+    floating += pnl
+    priced++
+  }
+  return { cost, floating, ready: !data.loading && (data.open.length === 0 || priced > 0) }
+}
+
+const Ctx = createContext<AccountView | null>(null)
+
+/** The shown account; only valid inside AccountScope. */
+export function useAccount(): AccountView {
+  const v = useContext(Ctx)
+  if (!v) throw new Error('useAccount needs an AccountScope')
+  return v
+}
+
+function Provide({
+  kind,
+  data,
+  children
+}: {
+  kind: AccountKind
+  data: AccountData
+  children: ReactNode
+}) {
+  return <Ctx.Provider value={{ kind, data, summary: summarize(data) }}>{children}</Ctx.Provider>
+}
+
+// one component per source: each calls only its own hook, so the others never poll
+function PaperScope({ children }: { children: ReactNode }) {
+  return (
+    <Provide kind="paper" data={usePaperData()}>
+      {children}
+    </Provide>
+  )
+}
+function LiveScope({ children }: { children: ReactNode }) {
+  return (
+    <Provide kind="live" data={useLiveData()}>
+      {children}
+    </Provide>
+  )
+}
+function ImportedScope({ children }: { children: ReactNode }) {
+  return (
+    <Provide kind="imported" data={useImportedData()}>
+      {children}
+    </Provide>
+  )
+}
+
+export function AccountScope({ kind, children }: { kind: AccountKind; children: ReactNode }) {
+  if (kind === 'live') return <LiveScope>{children}</LiveScope>
+  if (kind === 'imported') return <ImportedScope>{children}</ImportedScope>
+  return <PaperScope>{children}</PaperScope>
+}

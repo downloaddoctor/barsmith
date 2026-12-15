@@ -1,0 +1,407 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import 'tailwindcss';
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  font-family: var(--font-app, Inter, system-ui, -apple-system, sans-serif);
+  font-variant-numeric: tabular-nums;
+  background: var(--c-bg);
+  color: var(--c-fg);
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Script editor face (set in Settings → Theme → Editor font); ligatures stay on, layers share one font. */
+.font-editor {
+  font-family: var(--font-editor, ui-monospace, Consolas, monospace);
+  font-variant-ligatures: contextual;
+}
+
+/* Text stays selectable only where the user types or edits. */
+input,
+textarea,
+[contenteditable='true'] {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* Native controls follow the app theme; base layer so utility classes still win. */
+@layer base {
+  select,
+  option,
+  optgroup,
+  textarea,
+  input:not([type='checkbox'], [type='radio'], [type='range'], [type='color']) {
+    background-color: var(--c-bg);
+    color: var(--c-fg);
+  }
+}
+
+::-webkit-scrollbar {
+  width: 3px;
+  height: 3px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--c-border);
+  border-radius: 3px;
+}
+
+/* opt-in: a scroll area with this class reserves its scrollbar space on both sides, so content stays centered with or without a scrollbar */
+.scroll-area {
+  scrollbar-gutter: stable both-edges;
+  /* padding: 2px; */
+}
+
+/* theme change: the new theme is revealed by a growing circle (themeReveal.ts) */
+.theme-reveal::view-transition-old(root),
+.theme-reveal::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* startup loader (components/Splash.tsx); below the proxy setup dialog (z 80) */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 75;
+  background: var(--c-bg);
+}
+/* loading mark centred on the splash: visible while data loads, shrinks to scale 0 as soon as it is ready (before the circle opens) */
+.splash-load {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--c-muted);
+  font-size: 12px;
+  transform: scale(1);
+  transition: transform 0.25s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.splash-load-end {
+  transform: scale(0);
+}
+.splash-ring {
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  border: 3px solid var(--c-border);
+  border-top-color: var(--c-accent);
+  animation: splash-spin 0.8s linear infinite;
+}
+@keyframes splash-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* a growing hole in the background, so the app shows through it */
+.splash-go {
+  pointer-events: none;
+  background: radial-gradient(
+    circle at center,
+    transparent var(--splash-hole),
+    var(--c-bg) calc(var(--splash-hole) + 1px)
+  );
+  animation: splash-open 0.5s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+@property --splash-hole {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes splash-open {
+  to {
+    --splash-hole: 75vmax;
+  }
+}
+
+/* Keyboard focus ring for every control (mouse clicks do not show it). */
+:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 1px;
+}
+input:focus-visible,
+textarea:focus-visible {
+  outline-offset: 0;
+}
+[role='dialog']:focus {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* proxy status icon: searching Wi-Fi bars */
+/* Loops while an attempt is open: start gray, fill from the dot outwards, hold red. ProxyStatus ends the attempt in
+   the red part of a loop, so the countdown follows without a flash. Lucide wifi paths are dot, outer, middle, inner. */
+@keyframes barsmith-wifi-1 {
+  0% {
+    stroke: var(--c-muted);
+  }
+  8%,
+  100% {
+    stroke: var(--c-down);
+  }
+}
+@keyframes barsmith-wifi-2 {
+  0%,
+  18% {
+    stroke: var(--c-muted);
+  }
+  26%,
+  100% {
+    stroke: var(--c-down);
+  }
+}
+@keyframes barsmith-wifi-3 {
+  0%,
+  36% {
+    stroke: var(--c-muted);
+  }
+  44%,
+  100% {
+    stroke: var(--c-down);
+  }
+}
+@keyframes barsmith-wifi-4 {
+  0%,
+  54% {
+    stroke: var(--c-muted);
+  }
+  62%,
+  100% {
+    stroke: var(--c-down);
+  }
+}
+.proxy-searching > * {
+  animation: 1.5s linear infinite both;
+}
+.proxy-searching > :nth-child(1) {
+  animation-name: barsmith-wifi-1;
+}
+.proxy-searching > :nth-child(4) {
+  animation-name: barsmith-wifi-2;
+}
+.proxy-searching > :nth-child(3) {
+  animation-name: barsmith-wifi-3;
+}
+.proxy-searching > :nth-child(2) {
+  animation-name: barsmith-wifi-4;
+}
+/* without motion the mark stays red while disconnected */
+@media (prefers-reduced-motion: reduce) {
+  .proxy-searching > * {
+    animation-name: none;
+    stroke: var(--c-down);
+  }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.op-check {
+  appearance: none;
+  display: inline-grid;
+  place-content: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  cursor: pointer;
+  border: 1px solid var(--c-border);
+  border-radius: 4px;
+  background: var(--c-bg);
+}
+.op-check:hover {
+  border-color: var(--c-fg);
+}
+.op-check:checked {
+  border-color: var(--c-fg);
+  background: var(--c-fg);
+}
+.op-check:checked::after {
+  content: '';
+  width: 5px;
+  height: 10px;
+  margin-top: -2px;
+  border: solid var(--c-bg);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+/* Icons keep one screen-pixel stroke width at every size (Icon.tsx sets stroke-width in px). */
+.ic * {
+  vector-effect: non-scaling-stroke;
+}
+
+.op-range {
+  appearance: none;
+  height: 4px;
+  border-radius: 9999px;
+  cursor: pointer;
+  /* filled part = --fill (set inline as a percentage), rest = border colour */
+  background: linear-gradient(
+    to right,
+    var(--c-accent) 0,
+    var(--c-accent) var(--fill, 0%),
+    var(--c-border) var(--fill, 0%),
+    var(--c-border) 100%
+  );
+}
+.op-range::-moz-range-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--c-border);
+}
+.op-range::-moz-range-progress {
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--c-accent);
+}
+.op-range:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.op-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: var(--c-strong);
+  border: 2px solid var(--c-bg);
+}
+.op-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: var(--c-strong);
+  border: 2px solid var(--c-bg);
+}
+
+.op-alpha {
+  appearance: none;
+  height: 8px;
+  border-radius: 9999px;
+  cursor: pointer;
+}
+.op-alpha::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: var(--c-bg);
+  border: 2px solid var(--c-strong);
+}
+.op-alpha::-moz-range-thumb {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--c-bg);
+  border: 2px solid var(--c-strong);
+}
+
+:root {
+  color-scheme: dark;
+  --c-bg: #000000;
+  --c-line2: #0c0c0c;
+  --c-hover2: #1a1a1a;
+  --c-raised: #1c1c1c;
+  --c-border: #262626;
+  --c-border2: #3a3a3a;
+  --c-line: #1f1f1f;
+  --c-fg: #d1d4dc;
+  --c-fg2: #b2b5be;
+  --c-muted: #787b86;
+  --c-strong: #ffffff;
+  --c-accent: #2962ff;
+  --c-up: #089981;
+  --c-down: #f23645;
+  --c-warn: #f5c542;
+  --c-orange: #ff9800;
+  --c-on-accent: #ffffff;
+  --c-scrim: #000000;
+  --c-dim: color-mix(in srgb, color-mix(in srgb, var(--c-accent) 15%, black) 60%, transparent);
+  --c-purple: #9c27b0;
+  --c-cyan: #00bcd4;
+  --c-syn-fn: #dcdcaa;
+  --c-syn-kw: #c586c0;
+  --c-syn-num: #b5cea8;
+  --c-syn-str: #ce9178;
+  --c-syn-com: #6a9955;
+  --c-syn-lit: #569cd6;
+  --c-syn-const: #4fc1ff;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --c-bg: #ffffff;
+  --c-line2: #f0f3fa;
+  --c-hover2: #f0f3fa;
+  --c-raised: #f0f3fa;
+  --c-border: #e0e3eb;
+  --c-border2: #c9ccd6;
+  --c-line: #eceff4;
+  --c-fg: #131722;
+  --c-fg2: #434651;
+  --c-muted: #787b86;
+  --c-strong: #000000;
+  --c-accent: #2962ff;
+  --c-up: #089981;
+  --c-down: #f23645;
+  --c-warn: #f5c542;
+  --c-orange: #ff9800;
+  --c-on-accent: #ffffff;
+  --c-scrim: #000000;
+  --c-dim: color-mix(in srgb, color-mix(in srgb, var(--c-accent) 25%, black) 50%, transparent);
+  --c-purple: #9c27b0;
+  --c-cyan: #00bcd4;
+  --c-syn-fn: #795e26;
+  --c-syn-kw: #af00db;
+  --c-syn-num: #098658;
+  --c-syn-str: #a31515;
+  --c-syn-com: #008000;
+  --c-syn-lit: #0000ff;
+  --c-syn-const: #0070c1;
+}
+
+/* phones: a favorites bar that does not fit becomes a column (useVerticalBar).
+   In the base layer so these !important rules beat the utility classes. */
+@layer base {
+  @media (max-width: 767px) {
+    .bar-v {
+      flex-direction: column !important;
+      max-height: calc(100% - 5rem);
+      overflow-y: auto;
+    }
+    /* a dragged bar keeps the place the user gave it */
+    .bar-v:not(.moved) {
+      translate: none !important;
+      left: 0.25rem !important;
+      top: 4.5rem !important;
+    }
+  }
+}

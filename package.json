@@ -1,0 +1,37 @@
+{
+  "name": "barsmith",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Offline-first charting platform with SmithScript",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @barsmith/ui dev",
+    "build": "pnpm --filter @barsmith/ui build",
+    "preview": "pnpm --filter @barsmith/ui preview",
+    "dev:lan": "pnpm --filter @barsmith/ui exec vite --host",
+    "preview:lan": "pnpm --filter @barsmith/ui exec vite preview --host",
+    "dev:isolate": "pnpm --filter @barsmith/ui exec vite --mode isolate",
+    "prod": "pnpm build && pnpm --filter @barsmith/ui exec vite preview --mode isolate",
+    "bt:build": "pnpm --filter @barsmith/ui exec tsc ../barsmith-backtester/src/index.ts --outDir ../../.smoke-bt --module commonjs --target ES2022 --moduleResolution node --skipLibCheck --esModuleInterop",
+    "mcp:call": "node scripts/mcp-call.cjs",
+    "mcp": "node scripts/mcp-server.cjs",
+    "backtest": "node scripts/backtest.cjs",
+    "sweep": "node scripts/sweep.cjs",
+    "check:ui": "pnpm --filter @barsmith/ui exec tsc --noEmit",
+    "format": "prettier --write . --log-level warn",
+    "format:check": "prettier --check .",
+    "test:adapters": "node scripts/check-adapters.cjs",
+    "test:store": "node scripts/check-datastore.cjs",
+    "test:examples": "node scripts/check-examples.cjs",
+    "test:mcp": "node scripts/check-mcp.cjs",
+    "test:arch": "node scripts/check-arch.cjs && node scripts/check-docs.cjs",
+    "test": "pnpm check:ui && pnpm test:arch && pnpm test:adapters && pnpm test:lang && pnpm test:store && pnpm test:examples && pnpm test:mcp && pnpm format:check",
+    "test:lang": "pnpm --filter @barsmith/ui exec tsc ../smithscript-lang/src/__smoke__.ts --outDir ../../.smoke --module commonjs --target ES2022 --moduleResolution node --skipLibCheck --esModuleInterop && node .smoke/__smoke__.js"
+  },
+  "devDependencies": {
+    "prettier": "^3.3.3"
+  }
+}

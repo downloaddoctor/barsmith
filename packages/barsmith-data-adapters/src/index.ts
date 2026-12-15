@@ -1,0 +1,92 @@
+export type { Bar, ParseResult } from './types'
+export { parseCsv } from './csv'
+export { parseJson } from './json'
+export { toCsv, toJson } from './export'
+export { toSeconds } from './normalize'
+export { detectGaps, closeGaps, createGapCloser } from './gaps'
+export { mergeBars } from './merge'
+export { instrumentId, parseInstrument, instrumentLabel, DEFAULT_TICK_SIZE } from './instrument'
+export type { Instrument } from './instrument'
+export { market } from './market'
+export type { SearchHit } from './market'
+export { PROVIDERS, applyUpdate } from './providers'
+export type { LiveStream, LiveUpdate } from './providers'
+export {
+  naviaCall,
+  naviaSendOtp,
+  naviaLogin,
+  naviaLogout,
+  naviaSetApiKey,
+  naviaPlaceOrder,
+  naviaOrderMargin,
+  naviaCheckLogin,
+  naviaUserInfo,
+  naviaHoldings,
+  naviaOrderBook,
+  naviaPositionBook,
+  naviaTradeBook,
+  naviaModifyOrder,
+  naviaCancelOrder,
+  naviaConvertProduct,
+  naviaWatchlists,
+  naviaWatchlistSymbols,
+  naviaCreateWatchlist,
+  naviaDeleteWatchlist,
+  naviaAddWatchlistSymbol,
+  naviaDeleteWatchlistSymbol
+} from './providers/navia'
+export type {
+  NaviaOrder,
+  NaviaAccount,
+  NaviaOrderRef,
+  NaviaModifyOrder,
+  NaviaConversion
+} from './providers/navia'
+export {
+  upstoxCall,
+  upstoxConnect,
+  upstoxLoginUrl,
+  upstoxPlaceOrder,
+  upstoxModifyOrder,
+  upstoxCancelOrder
+} from './providers/upstox'
+export type { UpstoxEndpoint, UpstoxOrder, UpstoxOrderChange } from './providers/upstox'
+export {
+  registerApi,
+  getApi,
+  apiFetch,
+  apiCall,
+  apiJson,
+  setCredential,
+  hasCredential,
+  getCredential,
+  getAllCredentials,
+  replaceCredentials,
+  listApis,
+  onCredentialChange,
+  disconnectApi,
+  checkProxy,
+  onProxyStatus,
+  proxyLost,
+  wsTarget
+} from './api'
+export type {
+  ProviderApi,
+  ApiAuth,
+  ApiEndpoint,
+  ApiOptions,
+  CallArgs,
+  ConnectField,
+  ConnectStep
+} from './api'
+export type { DataProvider, FetchRange, ProviderSymbol, Quote } from './providers'
+export type { ImportMode } from './merge'
+export type { GapReport } from './gaps'
+
+import { parseCsv } from './csv'
+import { parseJson } from './json'
+import type { ParseResult } from './types'
+
+export function parseByName(name: string, text: string): ParseResult {
+  return /\.json$/i.test(name) || /^\s*[[{]/.test(text) ? parseJson(text) : parseCsv(text)
+}

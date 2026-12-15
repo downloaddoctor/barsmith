@@ -1,0 +1,8 @@
+dist
+node_modules
+.smoke
+pnpm-lock.yaml
+AGENTS.md
+resume.md
+packages/barsmith-ui/public/data/
+packages/barsmith-ui/src/iconData.ts
