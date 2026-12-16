@@ -4,6 +4,7 @@ import { BROKER_NAMES, brokerUsable, pickBroker, useTrading } from '../trading/t
 import { AccountScope, useAccount } from '../trading/tradingLayer'
 import { Icon } from './Icon'
 import { Popup, PopupDivider, PopupItem, PopupSection } from './Popup'
+import { BrokerLoginModal } from './BrokerLoginModal'
 import { useAccountItems } from './useAccountItems'
 import { useAccountRows } from './useAccountRows'
 
@@ -46,6 +47,7 @@ function Stats() {
 /** TopBar 'Trade' pill: account badge + label, chevron opens the account menu (the same list of demo and real accounts as the accounts panel). */
 export function TradeMenu({ onIntegrations }: { onIntegrations: () => void }) {
   const [open, setOpen] = useState(false)
+  const [login, setLogin] = useState<string | null>(null)
   const connected = useSyncExternalStore(onCredentialChange, hasBroker)
   const mode = useTrading((s) => s.mode)
   const demoName = useTrading((s) => s.accounts.find((a) => a.id === s.activeId)?.name ?? 'Demo')
@@ -113,19 +115,31 @@ export function TradeMenu({ onIntegrations }: { onIntegrations: () => void }) {
           <PopupSection>Accounts</PopupSection>
           {rows.filter((r) => r.kind !== 'imported').map(accounts.item)}
           <PopupDivider />
+          {BROKERS.map((b) => (
+            <PopupItem
+              key={b}
+              icon={<Icon name="plus" size={16} />}
+              onClick={() => {
+                close()
+                setLogin(b)
+              }}
+            >
+              Log in to {BROKER_NAMES[b]}...
+            </PopupItem>
+          ))}
           <PopupItem
             icon={<Icon name="folder" size={16} />}
-            hint={connected ? undefined : 'Upstox, Navia'}
             onClick={() => {
               close()
               onIntegrations()
             }}
           >
-            {connected ? 'Connect another broker...' : 'Connect a broker...'}
+            Integrations...
           </PopupItem>
         </Popup>
       )}
       {accounts.dialogs}
+      {login && <BrokerLoginModal id={login} onClose={() => setLogin(null)} />}
     </div>
   )
 }

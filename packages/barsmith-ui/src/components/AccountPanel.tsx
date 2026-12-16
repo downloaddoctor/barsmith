@@ -1,6 +1,8 @@
 import { useState, useSyncExternalStore } from 'react'
 import { onCredentialChange } from '@barsmith/data-adapters'
-import { GHOST_BTN, NumberField, TextField } from './Field'
+import { NumberField, TextField } from './Field'
+import { BrokerLoginModal } from './BrokerLoginModal'
+import { NewAccountDialog } from './NewAccountDialog'
 import { Icon } from './Icon'
 import { Modal } from './Modal'
 import { AccountOrders, AccountPerformance } from './OrdersPanel'
@@ -13,7 +15,7 @@ import { useAccountRows } from './useAccountRows'
 import { useAccountItems } from './useAccountItems'
 import type { Order } from '../trading/orders'
 import { useOrders } from '../trading/ordersStore'
-import { BROKER_NAMES, brokerUsable, useTrading } from '../trading/trading'
+import { brokerUsable, useTrading } from '../trading/trading'
 import { DEFAULTS } from '../trading/tradeSettings'
 
 export const INTEGRATIONS_EVENT = 'barsmith:integrations'
@@ -54,6 +56,7 @@ function AccountPanelBody({
   const [funds, setFunds] = useState<FundsMove | null>(null)
   const [value, setValue] = useState('')
   const [newKind, setNewKind] = useState(false)
+  const [login, setLogin] = useState<string | null>(null)
   const [newAcc, setNewAcc] = useState(false)
   const [accName, setAccName] = useState('')
   const [accCap, setAccCap] = useState('')
@@ -214,51 +217,25 @@ function AccountPanelBody({
                 )}
               </div>
               {newKind && (
-                <Modal
-                  title="New account"
+                <NewAccountDialog
                   onClose={() => setNewKind(false)}
-                  width="w-80"
-                  align="center"
-                >
-                  <div className="flex flex-col gap-2">
-                    <button
-                      type="button"
-                      className={GHOST_BTN}
-                      onClick={() => {
-                        setNewKind(false)
-                        setAccName('')
-                        setAccCap(String(DEFAULTS.capital))
-                        setNewAcc(true)
-                      }}
-                    >
-                      Demo account
-                    </button>
-                    <button
-                      type="button"
-                      className={GHOST_BTN}
-                      onClick={() => {
-                        setNewKind(false)
-                        window.dispatchEvent(new Event('barsmith:import-orders'))
-                      }}
-                    >
-                      Imported orders
-                    </button>
-                    {BROKERS.map((b) => (
-                      <button
-                        key={b}
-                        type="button"
-                        className={GHOST_BTN}
-                        onClick={() => {
-                          setNewKind(false)
-                          window.dispatchEvent(new Event(INTEGRATIONS_EVENT))
-                        }}
-                      >
-                        {BROKER_NAMES[b]} account
-                      </button>
-                    ))}
-                  </div>
-                </Modal>
+                  onDemo={() => {
+                    setNewKind(false)
+                    setAccName('')
+                    setAccCap(String(DEFAULTS.capital))
+                    setNewAcc(true)
+                  }}
+                  onImport={() => {
+                    setNewKind(false)
+                    window.dispatchEvent(new Event('barsmith:import-orders'))
+                  }}
+                  onBroker={(b) => {
+                    setNewKind(false)
+                    setLogin(b)
+                  }}
+                />
               )}
+              {login && <BrokerLoginModal id={login} onClose={() => setLogin(null)} />}
               {newAcc && (
                 <Modal
                   title="Open demo account"
