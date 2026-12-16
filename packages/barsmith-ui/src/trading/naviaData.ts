@@ -21,8 +21,8 @@ const NEED: Record<OrdersView, string[]> = {
 }
 
 // Navia live account (data-adapters providers/navia.ts). Row fields come from the PositionBook, ActivityOrderBook and
-// TradeBook replies of the web client HAR. Charts have no Navia provider, so a row opens the Yahoo chart of the same
-// stock ('yahoo:RVNL.NS' / '.BO'), which is how Navia symbols ('RVNL-EQ') map onto the app.
+// TradeBook replies of the web client HAR. A row opens the chart of the same stock from the Navia provider
+// ('navia:RVNL-EQ', BSE 'navia:BSE:<tsym>:<token>'); rows without an id are not listed.
 
 // Open also needs TradeBook once a position card was opened (its execution rows)
 const needOf = (view: OrdersView, withTrades: boolean): string[] =>
@@ -113,11 +113,16 @@ function workingOrders(rows: RawOrder[]): Working[] {
 }
 const EPS = 1e-6
 
-/** Chart symbol of a Navia instrument: NSE 'RVNL-EQ' = 'navia:RVNL-EQ' (the Navia provider); BSE has no Navia id, so it stays the Yahoo '.BO' stock. */
-export function naviaChartSym(exch: string | undefined, tsym: string, token?: number): string {
+/** Chart symbol of a Navia instrument: NSE 'RVNL-EQ' = 'navia:RVNL-EQ' (the Navia provider); BSE needs the row token ('navia:BSE:<tsym>:<token>'), else null (row not listed). */
+export function naviaChartSym(
+  exch: string | undefined,
+  tsym: string,
+  token?: number
+): string | null {
   if (exch === 'BSE' && token && token > 0) return 'navia:BSE:' + tsym + ':' + token
   if (exch !== 'BSE') return 'navia:' + tsym
-  return 'yahoo:' + tsym.replace(/-(EQ|BE|A|B|BZ|T|X|XT|Z|SM|ST)$/i, '') + '.BO'
+  // a BSE row without a token has no Navia id: it is not listed (no other provider's data is shown for a broker account)
+  return null
 }
 
 // 'DD-MM-YYYY HH:MM:SS:ms' (IST) -> epoch seconds
@@ -224,21 +229,23 @@ export function useNaviaData(): AccountData {
     }
   }, [round, view, withTrades])
 
-  const orders: Order[] = (snap?.trades ?? []).map((x) => ({
-    id: 'navia|' + (x.TradeId ?? x.OrderNo),
-    sym: naviaChartSym(x.ExchangeSegment, x.Symbol ?? ''),
-    side: x.BuySell?.toUpperCase() === 'SELL' ? 'SELL' : 'BUY',
-    qty: x.TradedQty ?? 0,
-    price: x.Price ?? 0,
-    time: tradeTime(x.TradeDate)
-  }))
+  const orders: Order[] = (snap?.trades ?? [])
+    .filter((x) => naviaChartSym(x.ExchangeSegment, x.Symbol ?? ''))
+    .map((x) => ({
+      id: 'navia|' + (x.TradeId ?? x.OrderNo),
+      sym: naviaChartSym(x.ExchangeSegment, x.Symbol ?? '') ?? '',
+      side: x.BuySell?.toUpperCase() === 'SELL' ? 'SELL' : 'BUY',
+      qty: x.TradedQty ?? 0,
+      price: x.Price ?? 0,
+      time: tradeTime(x.TradeDate)
+    }))
   const lots = openLotsOf(orders)
   const closed = tradesOf(orders).map((t) => ({ ...t, name: nameOf(t.sym) }))
 
   const open: OpenItem[] = (snap?.positions ?? [])
-    .filter((p) => Math.abs(p.netqty) > EPS)
+    .filter((p) => Math.abs(p.netqty) > EPS && naviaChartSym(p.exch, p.tsym, p.token))
     .map((p) => {
-      const sym = naviaChartSym(p.exch, p.tsym, p.token)
+      const sym = naviaChartSym(p.exch, p.tsym, p.token) ?? ''
       const list = lots.get(sym) ?? []
       return {
         sym,
@@ -253,25 +260,28 @@ export function useNaviaData(): AccountData {
       }
     })
 
-  const pending: PendingItem[] = workingOrders(snap?.orders ?? []).map(({ o, log }) => ({
-    log,
-    id: o.ordno!,
-    sym: naviaChartSym(o.exch, o.tsym ?? ''),
-    name: o.tsym ?? '',
-    side: o.trantype?.toUpperCase() === 'SELL' ? ('SELL' as const) : ('BUY' as const),
-    text: String(o.qty ?? ''),
-    price: o.prc || o.trgprc || null,
-    ltp: null,
-    detail: [o.prctyp, o.exchsts].filter(Boolean).join(' · '),
-    cancel: async () => {
-      const a = naviaAccount()
-      if (!a) throw new Error('Navia not logged in')
-      const r = await naviaCancelOrder({ ...a, ordno: o.ordno!, cl_ord_id: o.cl_ord_id ?? '' })
-      if (r.Status && r.Status.toUpperCase() !== 'OK') throw new Error(r.Message ?? 'Cancel failed')
-      // NaviaReply has no StatusCode: the order may not exist any more, so refresh either way
-      setRound((n) => n + 1)
-    }
-  }))
+  const pending: PendingItem[] = workingOrders(snap?.orders ?? [])
+    .filter(({ o }) => naviaChartSym(o.exch, o.tsym ?? ''))
+    .map(({ o, log }) => ({
+      log,
+      id: o.ordno!,
+      sym: naviaChartSym(o.exch, o.tsym ?? '') ?? '',
+      name: o.tsym ?? '',
+      side: o.trantype?.toUpperCase() === 'SELL' ? ('SELL' as const) : ('BUY' as const),
+      text: String(o.qty ?? ''),
+      price: o.prc || o.trgprc || null,
+      ltp: null,
+      detail: [o.prctyp, o.exchsts].filter(Boolean).join(' · '),
+      cancel: async () => {
+        const a = naviaAccount()
+        if (!a) throw new Error('Navia not logged in')
+        const r = await naviaCancelOrder({ ...a, ordno: o.ordno!, cl_ord_id: o.cl_ord_id ?? '' })
+        if (r.Status && r.Status.toUpperCase() !== 'OK')
+          throw new Error(r.Message ?? 'Cancel failed')
+        // NaviaReply has no StatusCode: the order may not exist any more, so refresh either way
+        setRound((n) => n + 1)
+      }
+    }))
 
   // realized P&L of today comes from the position rows (closed ones keep their rpnl)
   const realized = (snap?.positions ?? []).reduce((s, p) => s + (p.rpnl || 0), 0)

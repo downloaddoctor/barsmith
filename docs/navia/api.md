@@ -75,8 +75,8 @@ Unverified: the HARs only show an SMS/email Login (the login reply has `TOTPEnab
 
 - `naviaSearch(query)` calls `POST https://web.navia.co.in/turbotrader_api_core/api/search.php?site=rocket&Source=WEB&ucc=<uid>` (endpoint `search`, second host `web` in registerApi bases, no token, form body `term`, header `x-requested-with: XMLHttpRequest`). The reply is an array of hits `{label, type (NSE|BSE|NSEDER), symtype, data.SCCompanyName}`.
 - Only NSE equity hits (`type` NSE, `symtype` EQ, label `RVNL-EQ`) are kept, because placeNavia trades only those. Each becomes the instrument id `navia:RVNL-EQ`.
-- Navia is a DataProvider registered in PROVIDERS (providers/navia.ts, id `navia`, symbol id = trading symbol `RVNL-EQ`, instrument id `navia:RVNL-EQ`). Its `search` returns hits only when connected; `market.search` needs no Navia code. fetchBars, live, quotes and info all use Navia's own hosts (naviaMarket.ts, see Market data); nothing delegates to Yahoo.
-- `naviaChartSym` gives `navia:<tsym>` for NSE rows and `navia:BSE:<tsym>:<token>` for BSE rows that carry a token (a BSE row without a token falls back to `yahoo:<SYM>.BO`); `naviaTarget` accepts `navia:RVNL-EQ[:token]` and `yahoo:RVNL.NS`.
+- Navia is a DataProvider registered in PROVIDERS (providers/navia.ts, id `navia`, symbol id = trading symbol `RVNL-EQ`, instrument id `navia:RVNL-EQ`). Its `search` returns hits only when connected; `market.search` needs no Navia code. fetchBars, live, quotes and info all use Navia's own hosts (naviaMarket.ts, see Market data).
+- `naviaChartSym` gives `navia:<tsym>` for NSE rows and `navia:BSE:<tsym>:<token>` for BSE rows that carry a token (a BSE row without a token is not listed); `naviaTarget` accepts `navia:RVNL-EQ[:token]` only.
 - A search hit carries the exchange token (`data.NSCToken`, same as `id`), so the search id is `RVNL-EQ:9552` (instrument id `navia:RVNL-EQ:9552`) and naviaToken reads the token from it without another search call. Ids without a token (`navia:RVNL-EQ`, from account rows and older watchlists) still work: the token is looked up once by search. naviaTarget accepts both.
 - BSE equity hits (`type` BSE, `symtype` EQ, `data.BSCScripCode` above 0) are listed too: id `BSE:ADANIGREEN-A:541450` (instrument id `navia:BSE:ADANIGREEN-A:541450`), candle and socket key `BSE_EQ_541450`. naviaToken returns the full key (`NSE_EQ_<NSCToken>` or `BSE_EQ_<scrip code>`). BSE ids chart, stream and quote from Navia; placeNavia does not trade them (naviaTarget returns null).
 - Other calls of the web host in the HAR (search_buy_sell_data.php quote, get_ticksize.php tick size, check_mw.php) are not used. Unverified live.
@@ -108,8 +108,8 @@ Source: `providers/naviaMarket.ts`. No login needed; both hosts want the web cli
   - closed trades from TradeBook
   - realized P&L is the sum of rpnl
   - balance is `naviaFunds().available` (AccountData.balance); the account panel shows it as Balance in live mode (`--` until loaded or when Limits fails)
-- `naviaChartSym(exch, tsym, token?)`: `RVNL-EQ` on NSE becomes `navia:RVNL-EQ`; on BSE with a PositionBook token `navia:BSE:<tsym>:<token>`, else `yahoo:<SYM>.BO`.
-- `naviaTarget(sym)`: `navia:<SYM>-EQ` and `yahoo:<SYM>.NS` map to NSE `<SYM>-EQ`.
+- `naviaChartSym(exch, tsym, token?)`: `RVNL-EQ` on NSE becomes `navia:RVNL-EQ`; on BSE with a PositionBook token `navia:BSE:<tsym>:<token>`, else null: the row is not listed (positions, pending orders and trades; no other provider's data is shown for the broker account).
+- `naviaTarget(sym)`: `navia:<SYM>-EQ[:token]` maps to NSE `<SYM>-EQ`.
 - `tradeKey(sym)`: uses the live broker from `liveBrokerNow()`.
 - `placeLive(ticket)` routes to `placeNavia` when the live broker is Navia.
 - Live broker: `useTrading.broker` (picked under Real in the account panel switch popup, default Upstox); `pickBroker` falls back to the other broker when the picked one is not connected. Every connected broker is listed under Real.
