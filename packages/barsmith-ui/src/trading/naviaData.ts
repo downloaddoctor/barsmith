@@ -172,7 +172,10 @@ function droppedOrders(rows: RawOrder[]): Working[] {
   for (const list of by.values()) {
     if (list.some((o) => /traded/i.test(o.exchsts ?? '') || (o.fillshares ?? 0) > 0)) continue
     const end = list.find((o) => /reject|cancel|expired/i.test(o.exchsts ?? ''))
-    if (end) out.push({ o: end, log: timeline(rows, [end.ordno]) })
+    if (!end) continue
+    // the cancel / reject row may carry no time: take it from another row of the same order
+    const ordenttm = [end, ...list].find((o) => tradeTime(o.ordenttm) > 0)?.ordenttm
+    out.push({ o: { ...end, ordenttm }, log: timeline(rows, [end.ordno]) })
   }
   return out
 }
@@ -190,11 +193,16 @@ export function naviaChartSym(
   return null
 }
 
-// 'DD-MM-YYYY HH:MM:SS:ms' (IST) -> epoch seconds
+// IST date and time ('DD-MM-YYYY HH:MM:SS', 'YYYY-MM-DD HH:MM:SS' or 'HH:MM:SS DD-MM-YYYY', '-' or '/') -> epoch seconds.
+// 0 = unknown: never the current time, which would move an old order to today
 function tradeTime(s: string | undefined): number {
-  const m = /^(\d\d)-(\d\d)-(\d{4}) (\d\d):(\d\d):(\d\d)/.exec(s ?? '')
-  if (!m) return Math.floor(Date.now() / 1000)
-  return Date.UTC(+m[3], +m[2] - 1, +m[1], +m[4], +m[5], +m[6]) / 1000 - ORDER_TZ
+  const text = s ?? ''
+  const t = /(\d\d):(\d\d):(\d\d)/.exec(text)
+  const dmy = /(\d\d)[-/](\d\d)[-/](\d{4})/.exec(text)
+  const ymd = /(\d{4})[-/](\d\d)[-/](\d\d)/.exec(text)
+  const day = ymd ? [ymd[1], ymd[2], ymd[3]] : dmy ? [dmy[3], dmy[2], dmy[1]] : null
+  if (!day || !t) return 0
+  return Date.UTC(+day[0], +day[1] - 1, +day[2], +t[1], +t[2], +t[3]) / 1000 - ORDER_TZ
 }
 
 async function pull<K extends string, V>(
