@@ -362,7 +362,7 @@ export const BROKER_NAMES: Record<Broker, string> = { upstox: 'Upstox', navia: '
 
 /** A broker that can trade: connected, and for Upstox not a data-only Analytics Token. */
 export const brokerUsable = (b: Broker): boolean =>
-  hasCredential(b) && (b !== 'upstox' || upstoxCaps()?.portfolio !== false)
+  hasCredential(b) && (b !== 'upstox' || upstoxCaps()?.portfolio === true)
 
 /** The live broker: the picked one when it is usable, else the other usable one, else null. */
 export function pickBroker(pref: Broker): Broker | null {

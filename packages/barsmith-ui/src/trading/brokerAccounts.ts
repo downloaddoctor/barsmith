@@ -90,6 +90,20 @@ function capture(): void {
   if (!s.loaded) return
   let accounts = s.accounts
   let changed = false
+  // an Upstox login is an account only when its stored capabilities say so
+  const full = (a: BrokerAccount): boolean => {
+    if (a.broker !== 'upstox') return true
+    try {
+      return JSON.parse(a.creds['upstox:caps'] ?? 'null')?.portfolio === true
+    } catch {
+      return false
+    }
+  }
+  const kept = accounts.filter(full)
+  if (kept.length !== accounts.length) {
+    accounts = kept
+    changed = true
+  }
   for (const b of Object.keys(SLOTS) as Broker[]) {
     if (!brokerUsable(b)) continue
     const token = getCredential(b)
