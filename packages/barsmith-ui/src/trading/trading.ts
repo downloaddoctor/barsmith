@@ -15,6 +15,7 @@ import { loadKv, saveKv } from '../data/storage'
 import { ordersChanged } from './shared'
 import { emptyPaper, fill, tick } from './paperEngine'
 import { tradeToast } from './tradeToasts'
+import { firePriceToast } from '../alerts/toastEvents'
 import { DEFAULTS, useTradeSettings } from './tradeSettings'
 import type { PaperState, Side } from './paperEngine'
 
@@ -229,8 +230,41 @@ const newId = (): string =>
     ? crypto.randomUUID()
     : Date.now().toString(36) + Math.random().toString(36).slice(2)
 
-export function placePaper(t: Ticket, ltp: number): void {
-  if (!useTrading.getState().loaded) return
+/** What the demo account answers for an order, in the shape the live brokers answer: the margin it needs at the demo leverage and the margin left (no charges are simulated). The part that closes a held position needs none. */
+export function paperMargin(t: Ticket, ltp: number): BrokerMargin {
+  const { paper } = useTrading.getState()
+  const { capital, leverage } = useTradeSettings.getState()
+  const lev = leverage >= 1 ? leverage : 1
+  const price = t.type === 'MARKET' ? ltp : Number(t.price)
+  const used = Object.values(paper.positions).reduce((a, x) => a + Math.abs(x.qty) * x.avg, 0) / lev
+  const pos = paper.positions[t.sym]
+  const signed = t.side === 'BUY' ? t.qty : -t.qty
+  const closes =
+    pos && Math.sign(pos.qty) !== Math.sign(signed) ? Math.min(Math.abs(pos.qty), t.qty) : 0
+  return {
+    required: ((t.qty - closes) * price) / lev,
+    available: Math.max(0, capital + paper.realized - used),
+    charges: 0
+  }
+}
+
+/** Why the demo account refuses this order (the broker's 'Not enough margin'), or null when it accepts it. */
+export function paperReject(t: Ticket, ltp: number): string | null {
+  const m = paperMargin(t, ltp)
+  const r2 = (n: number) => Math.round(n * 100) / 100
+  return m.required > m.available + 1e-9
+    ? 'Not enough margin: needs ' + r2(m.required) + ', available ' + r2(m.available)
+    : null
+}
+
+/** Places a demo order; false when the account refused it (a toast says why). */
+export function placePaper(t: Ticket, ltp: number): boolean {
+  if (!useTrading.getState().loaded) return false
+  const why = paperReject(t, ltp)
+  if (why) {
+    firePriceToast('Order rejected · ' + why, t.sym)
+    return false
+  }
   useTrading.getState().update((s) => {
     if (t.type === 'MARKET') return fill(s, t.sym, t.side, t.qty, ltp, t.sl, t.tp)
     const order = {
@@ -256,6 +290,7 @@ export function placePaper(t: Ticket, ltp: number): void {
     side: t.side,
     detail: t.qty + ' at ' + (resting ? t.price : ltp)
   })
+  return true
 }
 
 /** Latest price of one instrument, polled. null until the first reply for this id. */
@@ -463,6 +498,8 @@ export async function upstoxMargin(t: Ticket, ltp: number): Promise<BrokerMargin
 
 /** Margin, available margin and charges of the live broker for this ticket (one shape for every broker). */
 export function brokerMargin(t: Ticket, ltp: number): Promise<BrokerMargin | null> {
+  // the demo account answers in the same shape, so the order panel asks every account the same way
+  if (useTrading.getState().mode === 'paper') return Promise.resolve(paperMargin(t, ltp))
   const b = liveBrokerNow()
   if (b === 'navia') return naviaMargin(t, ltp)
   if (b === 'upstox') return upstoxMargin(t, ltp)

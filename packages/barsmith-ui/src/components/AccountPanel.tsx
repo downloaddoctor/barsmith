@@ -146,7 +146,7 @@ function AccountPanelBody({
       : 'All accounts'
     : live
       ? brokerName()
-      : (account?.name ?? 'Paper')
+      : (account?.name ?? 'Demo')
   const subtitle = imported
     ? [...new Set(shown.map((a) => a.broker))].join(', ')
     : live
@@ -297,7 +297,7 @@ function AccountPanelBody({
                           New
                         </button>
                       </PopupHeader>
-                      <PopupSection>Demo</PopupSection>
+                      <PopupSection>Accounts</PopupSection>
                       {paperAccounts.map((a) => {
                         const on = !imported && !live && a.id === activeId
                         const total =
@@ -331,7 +331,7 @@ function AccountPanelBody({
                           >
                             {row(
                               a.name,
-                              a.number,
+                              'Demo · ' + a.number,
                               (total < 0 ? '-' : '') + amount(Math.abs(total))
                             )}
                           </PopupItem>
@@ -339,7 +339,7 @@ function AccountPanelBody({
                       })}
                       {realAccounts.length > 0 && (
                         <>
-                          <PopupSection>Real</PopupSection>
+                          {/* demo and real accounts are one list */}
                           {realAccounts.map((a) => {
                             const on = live && activeBroker === a.broker && isCurrent(a)
                             return (
@@ -354,7 +354,7 @@ function AccountPanelBody({
                               >
                                 {row(
                                   a.label,
-                                  BROKER_NAMES[a.broker],
+                                  'Real · ' + BROKER_NAMES[a.broker],
                                   on && data.balance !== undefined
                                     ? amount(data.balance)
                                     : undefined
@@ -490,7 +490,7 @@ function AccountPanelBody({
               )}
               {newAcc && (
                 <Modal
-                  title="Open paper account"
+                  title="Open demo account"
                   onClose={() => setNewAcc(false)}
                   onCancel={() => setNewAcc(false)}
                   onOk={() => {

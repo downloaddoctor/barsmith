@@ -41,7 +41,7 @@ export function TradeSettingsDialog({ onClose }: { onClose: () => void }) {
     >
       <div className="space-y-4 max-md:space-y-3">
         <label className="block">
-          <span className={'mb-1 block text-xs ' + muted}>Paper account capital</span>
+          <span className={'mb-1 block text-xs ' + muted}>Demo account capital</span>
           <NumberField
             className="w-full"
             min={0}
@@ -50,7 +50,7 @@ export function TradeSettingsDialog({ onClose }: { onClose: () => void }) {
           />
         </label>
         <label className="block">
-          <span className={'mb-1 block text-xs ' + muted}>Paper leverage (x)</span>
+          <span className={'mb-1 block text-xs ' + muted}>Demo leverage (x)</span>
           <NumberField
             className="w-full"
             min={1}

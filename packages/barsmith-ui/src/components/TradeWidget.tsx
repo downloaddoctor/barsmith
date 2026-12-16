@@ -18,6 +18,7 @@ import {
   liveRows,
   placeLive,
   placePaper,
+  paperReject,
   tradeKey,
   BROKER_NAMES,
   usePaperTicker,
@@ -156,6 +157,9 @@ export function TradeWidget({ symbol, dock }: { symbol: string; dock?: HTMLEleme
   const submit = () => {
     if (!ticket || ltp === null || error || blocked) return
     if (live) return setConfirm({ ticket, ltp })
+    // the demo account refuses an order its margin cannot carry, like a broker
+    const why = paperReject(ticket, ltp)
+    if (why) return setMsg(why)
     if (ticket.orderId) {
       // it may have filled while the panel was open: placing it again would double the trade
       if (!paper.orders.some((o) => o.id === ticket.orderId)) {
@@ -166,8 +170,7 @@ export function TradeWidget({ symbol, dock }: { symbol: string; dock?: HTMLEleme
         .getState()
         .update((s) => ({ ...s, orders: s.orders.filter((o) => o.id !== ticket.orderId) }))
     }
-    placePaper(ticket, ltp)
-    setDraft(null)
+    if (placePaper(ticket, ltp)) setDraft(null)
   }
   // sends exactly what the confirmation showed
   const send = async () => {

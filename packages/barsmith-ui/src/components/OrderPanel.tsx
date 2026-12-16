@@ -93,7 +93,7 @@ export function OrderPanel(p: Props) {
 
   // the live broker tells the margin and charges of this exact order: asked again shortly after every change
   const [brokerMargin, setBrokerMargin] = useState<BrokerMargin | null>(null)
-  const askMargin = live && liveBrokerNow() !== null && ref !== null && qty > 0
+  const askMargin = (!live || liveBrokerNow() !== null) && ref !== null && qty > 0
   useEffect(() => {
     if (!askMargin || ref === null) {
       setBrokerMargin(null)
@@ -118,7 +118,10 @@ export function OrderPanel(p: Props) {
     ticket.qty,
     ticket.price,
     ticket.product,
-    ref
+    ref,
+    paper,
+    capital,
+    leverage
   ])
   const brokerOver = !!brokerMargin && brokerMargin.required > brokerMargin.available
 
@@ -409,7 +412,7 @@ export function OrderPanel(p: Props) {
           </div>
         )}
 
-        {live && brokerMargin && (
+        {brokerMargin && (
           <div className="space-y-1 rounded-lg bg-[color:var(--c-raised)] px-3 py-2 text-[13px]">
             <>
               <div className="flex items-baseline justify-between gap-2">
@@ -444,7 +447,7 @@ export function OrderPanel(p: Props) {
               <span className="text-[10px] text-[color:var(--c-muted)]">{ccy}</span>
             </span>
           </div>
-          {!live && (
+          {!live && !brokerMargin && (
             <div className="flex items-baseline justify-between gap-2">
               <span className="text-[color:var(--c-fg2)]">Available margin</span>
               <span style={{ color: over ? 'var(--c-down)' : 'var(--c-strong)' }}>
