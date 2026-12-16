@@ -11,6 +11,7 @@ import {
   upstoxPlaceOrder
 } from '@barsmith/data-adapters'
 import { loadKv, saveKv } from '../data/storage'
+import { ordersChanged } from './shared'
 import { emptyPaper, fill, tick } from './paperEngine'
 import { tradeToast } from './tradeToasts'
 import { DEFAULTS, useTradeSettings } from './tradeSettings'
@@ -437,6 +438,12 @@ async function placeNavia(t: Ticket, ltp: number): Promise<void> {
 
 /** Sends a real order. With stop loss or target it is a GTT order (executes as LIMIT), else a regular v3 order. */
 export async function placeLive(t: Ticket, ltp: number): Promise<void> {
+  await sendLive(t, ltp)
+  // the account data (and the chart arrows) are asked again now, not by a timer
+  ordersChanged()
+}
+
+async function sendLive(t: Ticket, ltp: number): Promise<void> {
   if (liveBrokerNow() === 'navia') return placeNavia(t, ltp)
   const key = upstoxKey(t.sym)
   if (!key) throw new Error('Open an Upstox stock, future or option to trade live')
@@ -556,4 +563,5 @@ export async function liveRows(key?: string): Promise<LiveRow[]> {
 export async function cancelLive(row: LiveRow): Promise<void> {
   if (row.kind === 'order') await upstoxCall('cancelOrder', { query: { order_id: row.id } })
   if (row.kind === 'gtt') await upstoxCall('cancelGtt', { body: { gtt_order_id: row.id } })
+  ordersChanged()
 }

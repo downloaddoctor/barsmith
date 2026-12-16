@@ -5,7 +5,7 @@ import { Popup, PopupItem } from './Popup'
 import { Card, Timeline } from './TradeCard'
 import { pnlOf, useAccount } from '../trading/tradingLayer'
 import { Modal } from './Modal'
-import type { AccountData, ClosedItem, OpenItem, PendingItem } from '../trading/accountData'
+import type { AccountData, ClosedItem, OpenItem, PendingItem } from '../trading/accountTypes'
 import type { Order } from '../trading/orders'
 
 import {

@@ -422,6 +422,18 @@ function AccountPanelBody({
                 <span className="text-xs" style={{ color: soft }}>
                   {ccy}
                 </span>
+                {live && data.refresh && (
+                  <button
+                    type="button"
+                    title="Refresh balance"
+                    aria-label="Refresh balance"
+                    onClick={() => data.refresh?.()}
+                    className="flex items-center self-center rounded p-1 hover:brightness-125"
+                    style={{ color: soft }}
+                  >
+                    <Icon name="refresh-cw" size={13} />
+                  </button>
+                )}
               </div>
               {newAcc && (
                 <Modal

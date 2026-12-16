@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { liveBalance, rowsOf, useBrokerSource } from './brokerLayer'
+import type { BrokerSource } from './brokerLayer'
 import {
   naviaAccount,
   naviaCall,
@@ -7,12 +8,13 @@ import {
   naviaPositions
 } from '@barsmith/data-adapters'
 import type { NaviaAccount, NaviaPosition } from '@barsmith/data-adapters'
+import { useQuotes } from './accountTypes'
 import { nameOf } from './format'
 import { ORDER_TZ } from './orders'
 import type { Order } from './orders'
 import { openLotsOf, tradesOf } from './positions'
-import { forget, shared } from './shared'
-import type { AccountData, OpenItem, OrderEvent, OrdersView, PendingItem } from './accountData'
+import { ordersChanged, shared } from './shared'
+import type { AccountData, OpenItem, OrderEvent, OrdersView, PendingItem } from './accountTypes'
 
 // what each tab needs from the API
 const NEED: Record<OrdersView, string[]> = {
@@ -25,9 +27,7 @@ const NEED: Record<OrdersView, string[]> = {
 // TradeBook replies of the web client HAR. A row opens the chart of the same stock from the Navia provider
 // ('navia:RVNL-EQ', BSE 'navia:BSE:<tsym>:<token>'); rows without an id are not listed.
 
-// Open also needs TradeBook once a position card was opened (its execution rows)
-const needOf = (view: OrdersView, withTrades: boolean): string[] =>
-  view === 'open' && withTrades ? [...NEED.open, 'trades'] : NEED[view]
+// the Open tab also asks for 'trades' once a position card was opened (its execution rows): see loadTrades below
 
 interface RawOrder {
   exch?: string
@@ -186,7 +186,7 @@ async function pull<K extends string, V>(
   key: K,
   extra: Record<string, unknown>
 ): Promise<V[]> {
-  const r = await shared('navia:' + activity, 9000, () =>
+  const r = await shared('navia:' + activity, 30000, () =>
     naviaCall<Reply<K, V[]>>(activity, { ...a, prd: '', ...extra })
   )
   if (r.Status && r.Status.toUpperCase() !== 'OK')
@@ -214,117 +214,65 @@ export async function naviaFills(): Promise<Order[]> {
   return toOrders(await pull<'AllTrades', RawTrade>(a, 'TradeBook', 'AllTrades', {}))
 }
 
-interface Snapshot {
-  positions: NaviaPosition[]
-  orders: RawOrder[]
-  trades: RawTrade[]
-  balance?: number
-  // data sets loaded at least once
-  got: string[]
-  error: string
+// The Navia API behind the common broker layer (brokerLayer.ts): it decides when to ask, what to cache and when the cash is read again.
+const withAccount = <T>(fn: (a: NaviaAccount) => Promise<T[]>): Promise<T[]> => {
+  const a = naviaAccount()
+  return a ? fn(a) : Promise.resolve([])
+}
+
+const SOURCE: BrokerSource = {
+  id: 'navia',
+  label: 'Navia',
+  need: NEED,
+  sets: {
+    positions: () => shared('navia:PositionBook', 30000, naviaPositions),
+    orders: () =>
+      withAccount((a) =>
+        pull<'AllOrders', RawOrder>(a, 'ActivityOrderBook', 'AllOrders', { status: 'ALL' })
+      ),
+    trades: () => withAccount((a) => pull<'AllTrades', RawTrade>(a, 'TradeBook', 'AllTrades', {}))
+  },
+  funds: async () => (await naviaFunds()).available,
+  closedCount: (d) => ({
+    ...(d.positions
+      ? { positions: (d.positions as NaviaPosition[]).filter((p) => !p.netqty).length }
+      : {}),
+    ...(d.trades ? { trades: tradesOf(toOrders(d.trades as RawTrade[])).length } : {})
+  })
 }
 
 export function useNaviaData(): AccountData {
-  const [view, setView] = useState<OrdersView>('open')
-  const [withTrades, setWithTrades] = useState(false)
-  const [snap, setSnap] = useState<Snapshot | null>(null)
-  const [round, setRound] = useState(0)
-
-  useEffect(() => {
-    let off = false
-    let busy = false
-    const load = async () => {
-      // a refresh still running (slow reply) is not started again by the timer
-      if (busy) return
-      busy = true
-      try {
-        await refresh()
-      } finally {
-        busy = false
-      }
-    }
-    const refresh = async () => {
-      const a = naviaAccount()
-      if (!a) {
-        if (!off)
-          setSnap({
-            positions: [],
-            orders: [],
-            trades: [],
-            got: ['positions', 'orders', 'trades'],
-            error: 'Navia not logged in'
-          })
-        return
-      }
-      let error = ''
-      const get = async <T>(fn: () => Promise<T[]>): Promise<T[]> => {
-        try {
-          return await fn()
-        } catch (e) {
-          error = (e as Error).message
-          return []
-        }
-      }
-      const need = needOf(view, withTrades)
-      const want = (k: string) => need.includes(k)
-      const [positions, orders, trades, funds] = await Promise.all([
-        want('positions') ? get(() => naviaPositions()) : null,
-        want('orders')
-          ? get(() =>
-              pull<'AllOrders', RawOrder>(a, 'ActivityOrderBook', 'AllOrders', { status: 'ALL' })
-            )
-          : null,
-        want('trades')
-          ? get(() => pull<'AllTrades', RawTrade>(a, 'TradeBook', 'AllTrades', {}))
-          : null,
-        get(async () => [(await naviaFunds()).available])
-      ])
-      if (!off)
-        setSnap((s) => ({
-          positions: positions ?? s?.positions ?? [],
-          orders: orders ?? s?.orders ?? [],
-          trades: trades ?? s?.trades ?? [],
-          balance: funds[0],
-          got: [...new Set([...(s?.got ?? []), ...need])],
-          error
-        }))
-    }
-    void load()
-    const t = setInterval(() => {
-      if (document.visibilityState !== 'hidden') void load()
-    }, 10000)
-    return () => {
-      off = true
-      clearInterval(t)
-    }
-  }, [round, view, withTrades])
-
-  const orders = toOrders(snap?.trades ?? [])
+  const b = useBrokerSource(SOURCE, naviaAccount()?.uid ?? null)
+  const positions = rowsOf<NaviaPosition>(b.data, 'positions')
+  const rawOrders = rowsOf<RawOrder>(b.data, 'orders')
+  const orders = toOrders(rowsOf<RawTrade>(b.data, 'trades'))
   const lots = openLotsOf(orders)
   const closed = tradesOf(orders).map((t) => ({
     ...t,
     name: nameOf(t.sym),
-    log: timeline(snap?.orders ?? [], [t.entryOrder.ordno, t.exitOrder.ordno])
+    log: timeline(rawOrders, [t.entryOrder.ordno, t.exitOrder.ordno])
   }))
-  const open: OpenItem[] = (snap?.positions ?? [])
-    .filter((p) => Math.abs(p.netqty) > EPS && naviaChartSym(p.exch, p.tsym, p.token))
-    .map((p) => {
-      const sym = naviaChartSym(p.exch, p.tsym, p.token) ?? ''
-      const list = lots.get(sym) ?? []
-      return {
-        sym,
-        name: p.tsym,
-        net: p.netqty,
-        avg: p.netavgprc,
-        ltp: p.lp || null,
-        mult: 1,
-        time: list[0]?.time ?? 0,
-        list,
-        note: p.prd
-      }
-    })
+  const held = positions.filter(
+    (p) => Math.abs(p.netqty) > EPS && naviaChartSym(p.exch, p.tsym, p.token)
+  )
+  const ltp = useQuotes(held.map((p) => naviaChartSym(p.exch, p.tsym, p.token) ?? ''))
+  const open: OpenItem[] = held.map((p) => {
+    const sym = naviaChartSym(p.exch, p.tsym, p.token) ?? ''
+    const list = lots.get(sym) ?? []
+    return {
+      sym,
+      name: p.tsym,
+      net: p.netqty,
+      avg: p.netavgprc,
+      ltp: ltp[sym] ?? (p.lp || null),
+      mult: 1,
+      time: list[0]?.time ?? 0,
+      list,
+      note: p.prd
+    }
+  })
 
-  const pending: PendingItem[] = workingOrders(snap?.orders ?? [])
+  const pending: PendingItem[] = workingOrders(rawOrders)
     .filter(({ o }) => naviaChartSym(o.exch, o.tsym ?? ''))
     .map(({ o, log }) => ({
       log,
@@ -342,14 +290,13 @@ export function useNaviaData(): AccountData {
         const r = await naviaCancelOrder({ ...a, ordno: o.ordno!, cl_ord_id: o.cl_ord_id ?? '' })
         if (r.Status && r.Status.toUpperCase() !== 'OK')
           throw new Error(r.Message ?? 'Cancel failed')
-        // NaviaReply has no StatusCode: the order may not exist any more, so refresh either way
-        forget('navia:')
-        setRound((n) => n + 1)
+        // NaviaReply has no StatusCode: the order may not exist any more, so reload either way
+        ordersChanged()
       }
     }))
 
   // realized P&L of today comes from the position rows (closed ones keep their rpnl)
-  const realized = (snap?.positions ?? []).reduce((s, p) => s + (p.rpnl || 0), 0)
+  const realized = positions.reduce((s, p) => s + (p.rpnl || 0), 0)
 
   return {
     open,
@@ -357,11 +304,13 @@ export function useNaviaData(): AccountData {
     closed,
     orders,
     realized,
-    balance: snap?.balance,
-    loading: !snap || needOf(view, withTrades).some((k) => !snap.got.includes(k)),
-    setView,
-    loadTrades: () => setWithTrades(true),
-    error: snap?.error ?? '',
+    balance: liveBalance(b.balance, open),
+    loading: b.loading,
+    setView: b.setView,
+    loadTrades: () => b.addNeed('trades'),
+    // only the amount on the card: one Limits request, nothing else is reloaded
+    refresh: b.refreshBalance,
+    error: b.error,
     empty: 'No positions, orders or trades.',
     confirmCancel: true
   }

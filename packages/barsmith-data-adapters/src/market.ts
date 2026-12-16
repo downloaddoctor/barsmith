@@ -56,8 +56,8 @@ function sharedQuotes(
 // quotes() overlays it on the REST result, so a price poll is fresh without extra calls once the stream is up.
 const livePrice = new Map<string, { price: number; at: number }>()
 const liveOpen = new Map<string, () => void>()
-const LIVE_FRESH = 5000
-const CHANGE_TTL = 60000
+// a stream price stays valid until the stream reports it is down (watchLive deletes it), so no REST call while it exists
+const CHANGE_TTL = 300000
 const restSeen = new Map<string, { q: Quote; at: number }>()
 
 // Market open state per id (provider.info). While a market is closed its last quote stays valid, so quotes() serves the
@@ -104,7 +104,7 @@ async function quotes(ids: string[], signal?: AbortSignal): Promise<Record<strin
     if (r) checkOpen(id)
     // closed market with a stored quote: nothing new can arrive
     if (r && openState.get(id)?.open === false) return false
-    return !(l && now - l.at < LIVE_FRESH) || !r || now - r.at > CHANGE_TTL
+    return !l || !r || now - r.at > CHANGE_TTL
   })
   if (need.length > 0) {
     const rest = await restQuotes(need, signal)
@@ -114,8 +114,7 @@ async function quotes(ids: string[], signal?: AbortSignal): Promise<Record<strin
   for (const id of ids) {
     const l = livePrice.get(id)
     const r = restSeen.get(id)?.q
-    if (l && Date.now() - l.at < LIVE_FRESH)
-      out[id] = { changePct: r?.changePct ?? 0, price: l.price }
+    if (l) out[id] = { changePct: r?.changePct ?? 0, price: l.price }
     else if (r) out[id] = r
   }
   return out

@@ -1,6 +1,6 @@
 import { Modal } from './Modal'
 import { pnlOf } from '../trading/tradingLayer'
-import type { AccountData } from '../trading/accountData'
+import type { AccountData } from '../trading/accountTypes'
 import { money, num, percent, r2, tone } from './ordersFormat'
 import { muted, fg } from './ordersUi'
 

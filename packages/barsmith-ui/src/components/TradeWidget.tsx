@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { formatPrice } from '@barsmith/chart-engine'
 import { hasCredential, parseInstrument } from '@barsmith/data-adapters'
 import { liveBrokerNow } from '../trading/trading'
+import { onForget } from '../trading/shared'
 import { Modal } from './Modal'
 import { OrderPanel } from './OrderPanel'
 import { useGrowOnly } from './useGrowOnly'
@@ -95,10 +96,8 @@ export function TradeWidget({ symbol, dock }: { symbol: string; dock?: HTMLEleme
   }, [live, key])
   useEffect(() => {
     void refresh()
-    const t = setInterval(() => {
-      if (document.visibilityState !== 'hidden') void refresh()
-    }, 10000)
-    return () => clearInterval(t)
+    // asked once, then again only when an order was placed or cancelled
+    return onForget(() => void refresh())
   }, [refresh])
 
   // the right rail button opens the panel through this event

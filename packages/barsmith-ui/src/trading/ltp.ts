@@ -26,7 +26,9 @@ export function useLtp(syms: string[]): Record<string, number> {
       }
     }
     void load()
-    const t = setInterval(() => void load(), 30000)
+    const t = setInterval(() => {
+      if (document.visibilityState !== 'hidden') void load()
+    }, 30000)
     return () => {
       dead = true
       ctl.abort()
