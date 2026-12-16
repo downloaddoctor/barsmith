@@ -18,6 +18,7 @@ import {
   saveMetaWhen
 } from './syncSections'
 import type { Entry, Sec } from './syncModel'
+import { getSocket, sendText, setRest, setSocket, usingRest } from './syncTransport'
 
 // Device sync over the same server (syncHub.ts relays, nothing is stored there).
 // 1. both devices open the page from the same server; the hub lists them
@@ -240,21 +241,11 @@ const keyed = (b: Record<string, unknown>): Record<string, unknown> =>
     ? { ...b, data: { ...(b.data as Record<string, unknown>), k: keys[b.to] } }
     : b
 
-// the open WebSocket to the hub; null while the REST fallback is in use
-let socket: WebSocket | null = null
-// true only while the REST fallback is connected: otherwise nothing is posted
-let rest = false
-export const usingRest = (): boolean => rest
+export { usingRest }
 
 function post(body: Record<string, unknown>): void {
   const text = JSON.stringify({ from: saved.id, ...keyed(body) })
-  if (socket?.readyState === WebSocket.OPEN) return socket.send(text)
-  if (!rest) return
-  void fetch('/sync/send', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: text
-  }).catch(() => undefined)
+  sendText(text)
 }
 
 const LOG_KEY = 'syncLog'
@@ -718,16 +709,16 @@ export function startSync(): void {
     if (typeof EventSource === 'undefined') return void retry()
     const es = new EventSource('/sync/events' + query())
     es.onopen = () => {
-      rest = true
+      setRest(true)
       opened()
     }
     es.addEventListener('replaced', () => {
-      rest = false
+      setRest(false)
       es.close()
       park()
     })
     es.onerror = () => {
-      rest = false
+      setRest(false)
       useSync.setState({ online: false })
       // no hub on this server (static host): stop retrying
       if (es.readyState === EventSource.CLOSED) return useSync.setState({ hub: false })
@@ -760,7 +751,7 @@ export function startSync(): void {
     ws.onopen = () => {
       up = true
       window.clearTimeout(limit)
-      socket = ws
+      setSocket(ws)
       opened()
     }
     ws.onmessage = (e: MessageEvent<string>) => {
@@ -773,7 +764,7 @@ export function startSync(): void {
     }
     ws.onclose = (e) => {
       window.clearTimeout(limit)
-      if (socket === ws) socket = null
+      if (getSocket() === ws) setSocket(null)
       if (e.code === 4001) return park()
       if (!up) return fallback()
       useSync.setState({ online: false })
