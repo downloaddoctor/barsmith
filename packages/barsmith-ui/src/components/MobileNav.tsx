@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { ChartType } from '@barsmith/chart-engine'
 import { Icon } from './Icon'
 import { DataDialog, SymbolSearch } from './lazyDialogs'
+import { INTEGRATIONS_EVENT } from './AccountPanel'
 import { LayoutMenu } from './LayoutMenu'
 import { Wheel } from './Wheel'
 import { fieldCls } from './Field'
@@ -71,6 +72,11 @@ export function MobileNav(p: MobileNavProps) {
   const [sheet, setSheet] = useState<Sheet>(null)
   const [search, setSearch] = useState(false)
   const [data, setData] = useState(false)
+  useEffect(() => {
+    const open = () => setData(true)
+    window.addEventListener(INTEGRATIONS_EVENT, open)
+    return () => window.removeEventListener(INTEGRATIONS_EVENT, open)
+  }, [])
   const [query, setQuery] = useState('')
   const [tab, setTab] = useState('Favorites')
   const [ivTab, setIvTab] = useState('Favorites')

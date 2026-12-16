@@ -1,4 +1,5 @@
 import { ProxyGate } from './components/ProxySetup'
+import { SessionGate } from './components/SessionGate'
 import { useProxyState } from './components/ProxyStatus'
 import { GlobalTooltip } from './components/Tooltip'
 import { Splash } from './components/Splash'
@@ -203,6 +204,7 @@ export default function App() {
       {boot ? (
         <>
           <ProxyGate />
+          <SessionGate />
           <GlobalTooltip />
           <ChartApp boot={boot} />
         </>

@@ -42,6 +42,8 @@ export interface ProviderApi {
   endpoints?: Record<string, ApiEndpoint>
   // label shown in the Connect dialog (default: id)
   name?: string
+  // true when a reply means the stored login is dead (expired or rejected token): the credential is cleared and the onSessionExpired listeners run
+  expired?: (status: number, body: unknown) => boolean
   // how a user connects this provider; absent = nothing to connect (open data, no login)
   connect?: {
     steps: ConnectStep[]
@@ -97,6 +99,40 @@ export function onCredentialChange(fn: () => void): () => void {
   return () => {
     listeners.delete(fn)
   }
+}
+
+const expiredListeners = new Set<(id: string) => void>()
+
+/** Calls fn(providerId) when a provider rejects the stored login (see ProviderApi.expired); returns the unsubscribe function. */
+export function onSessionExpired(fn: (id: string) => void): () => void {
+  expiredListeners.add(fn)
+  return () => {
+    expiredListeners.delete(fn)
+  }
+}
+
+// The dead login is dropped once: calls still in flight fail the same way and find no credential left.
+function expireSession(id: string): void {
+  if (!hasCredential(id)) return
+  setCredential(id, null)
+  for (const l of expiredListeners) l(id)
+}
+
+// Reads a copy of the reply, so the caller still gets the untouched response.
+function watchSession(id: string, res: Response): Response {
+  const check = getApi(id)?.expired
+  if (!check) return res
+  void res
+    .clone()
+    .json()
+    .then(
+      (body: unknown) => body,
+      () => null
+    )
+    .then((body) => {
+      if (check(res.status, body)) expireSession(id)
+    })
+  return res
 }
 
 /** Runs the provider's disconnect hook (if any) and clears its credential. */
@@ -352,6 +388,8 @@ export interface CallArgs {
   // extra headers for this call only (e.g. a second key header)
   headers?: Record<string, string>
   signal?: AbortSignal
+  // true = a rejected login is not an expired session (the connect flow testing a token)
+  quiet?: boolean
 }
 
 /** Calls a named endpoint of the provider (registerApi endpoints): fills path params, query and body. */
@@ -381,7 +419,12 @@ export function apiCall(id: string, name: string, args: CallArgs = {}): Promise<
     }
   }
   init.headers = headers
-  return apiFetch(id, path, init, { auth: ep.auth, headers: { ...ep.headers, ...args.headers } })
+  return apiFetch(id, path, init, {
+    auth: ep.auth,
+    headers: { ...ep.headers, ...args.headers }
+  }).then((res) =>
+    ep.auth === false || args.quiet || !hasCredential(id) ? res : watchSession(id, res)
+  )
 }
 
 /** apiCall + JSON body; an HTTP error status throws. */

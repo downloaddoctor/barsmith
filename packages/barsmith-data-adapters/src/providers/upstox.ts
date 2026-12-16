@@ -137,6 +137,11 @@ for (const [name, route] of Object.entries(ROUTES)) {
 registerApi({
   id: 'upstox',
   name: 'Upstox',
+  // a rejected token (401 / UDAPI100050 'Invalid token') is a dead login; a static-IP refusal is not
+  expired: (status, body) => {
+    const errors = (body as { errors?: Array<{ errorCode?: string }> } | null)?.errors
+    return status === 401 || !!errors?.some((e) => e.errorCode === 'UDAPI100050')
+  },
   base: 'https://api.upstox.com',
   bases: { hft: 'https://api-hft.upstox.com' },
   auth: { type: 'bearer' },
@@ -154,7 +159,7 @@ registerApi({
     ],
     // an Analytics Token may refuse Logout; the stored token is cleared either way
     disconnect: async () => {
-      await upstoxCall('logout').catch(() => undefined)
+      await upstoxCall('logout', { quiet: true }).catch(() => undefined)
     }
   }
 })
@@ -179,10 +184,11 @@ export async function upstoxCall<T = unknown>(name: UpstoxEndpoint, args?: CallA
 export async function upstoxConnect(token: string): Promise<void> {
   setCredential('upstox', token.trim())
   try {
-    await upstoxCall('ltp', { query: { instrument_key: 'NSE_INDEX|Nifty 50' } })
+    await upstoxCall('ltp', { query: { instrument_key: 'NSE_INDEX|Nifty 50' }, quiet: true })
     // the quote call proves the token; any failed profile call (static IP error included) means an Analytics Token
     const profile = await upstoxCall<{ data?: { user_id?: string; user_name?: string } }>(
-      'profile'
+      'profile',
+      { quiet: true }
     ).catch(() => null)
     setCredential(
       'upstox:caps',

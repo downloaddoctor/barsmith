@@ -78,6 +78,7 @@ export {
   apiFetch,
   apiCall,
   apiJson,
+  onSessionExpired,
   setCredential,
   hasCredential,
   getCredential,

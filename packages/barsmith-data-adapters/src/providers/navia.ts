@@ -76,6 +76,14 @@ registerApi({
   headers: { module: 'DEFAULT', source: 'WEB', authtoken: 'DEFAULT' },
   endpoints,
   name: 'Navia',
+  // reply of a dead session: Status 'Failed', StatusCode 7, Message 'Authentication Failed'
+  expired: (_status, body) => {
+    const r = body as { Status?: string; StatusCode?: unknown; Message?: string } | null
+    return (
+      r?.Status === 'Failed' &&
+      (Number(r.StatusCode) === 7 || /authentication failed/i.test(r.Message ?? ''))
+    )
+  },
   connect: {
     steps: [
       {
@@ -132,11 +140,16 @@ interface NaviaReply {
 /** Calls any Navia activity by name (see ACTIVITIES), e.g. naviaCall('Holdings', { uid, actid }). */
 export async function naviaCall<T = NaviaReply>(
   activity: string,
-  body: Record<string, unknown> = {}
+  body: Record<string, unknown> = {},
+  quiet = false
 ): Promise<T> {
   // every call except SendOTP sends an APIKey header in the collection; set it once with naviaSetApiKey
   const key = activity === 'SendOTP' ? null : getCredential(API_KEY)
-  return apiJson<T>('navia', activity, { body, headers: key ? { apikey: key } : undefined })
+  return apiJson<T>('navia', activity, {
+    body,
+    headers: key ? { apikey: key } : undefined,
+    quiet
+  })
 }
 
 const API_KEY = 'navia:apikey'
@@ -509,7 +522,7 @@ export const navia: DataProvider = {
 
 export async function naviaLogout(): Promise<void> {
   try {
-    await naviaCall('Logout')
+    await naviaCall('Logout', {}, true)
   } finally {
     setCredential(ACCOUNT_KEY, null)
     setCredential('navia', null)
