@@ -5,7 +5,8 @@ import {
   hasCredential,
   naviaAccount,
   onCredentialChange,
-  setCredential
+  setCredential,
+  upstoxCaps
 } from '@barsmith/data-adapters'
 import { loadKv, saveKv } from '../data/storage'
 import { BROKER_NAMES, brokerUsable, useTrading } from './trading'
@@ -63,7 +64,8 @@ export const useBrokerAccounts = create<State>((set, get) => ({
   }
 }))
 
-const identOf = (b: Broker): string => (b === 'navia' ? (naviaAccount()?.uid ?? '') : '')
+const identOf = (b: Broker): string =>
+  b === 'navia' ? (naviaAccount()?.uid ?? '') : (upstoxCaps()?.id ?? '')
 
 function snapshot(b: Broker): Record<string, string> {
   const out: Record<string, string> = {}
@@ -75,6 +77,8 @@ function snapshot(b: Broker): Record<string, string> {
 }
 
 function labelOf(b: Broker, ident: string, all: BrokerAccount[]): string {
+  const who = b === 'upstox' ? upstoxCaps()?.name : undefined
+  if (who) return who
   if (ident) return BROKER_NAMES[b] + ' ' + ident
   const n = all.filter((a) => a.broker === b).length
   return BROKER_NAMES[b] + (n > 0 ? ' ' + (n + 1) : '')

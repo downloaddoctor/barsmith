@@ -146,29 +146,10 @@ registerApi({
     steps: [
       {
         title: 'Token',
-        hint: 'Fill one: the Access Token trades and shows your account; the Analytics Token only gives market data (no account, no orders). Both come from account.upstox.com/developer/apps.',
-        fields: [
-          {
-            name: 'access',
-            label: 'Access Token (trading + account)',
-            type: 'password',
-            optional: true
-          },
-          {
-            name: 'analytics',
-            label: 'Analytics Token (market data only)',
-            type: 'password',
-            optional: true
-          }
-        ],
+        hint: 'Paste an Access Token (trading + account) or an Analytics Token (market data only) from account.upstox.com/developer/apps. The profile call tells which one it is.',
+        fields: [{ name: 'token', label: 'Token', type: 'password' }],
         submit: 'Connect',
-        run: (v) => {
-          const access = v.access?.trim()
-          const analytics = v.analytics?.trim()
-          if (access) return upstoxConnect(access, 'access')
-          if (analytics) return upstoxConnect(analytics, 'analytics')
-          return Promise.reject(new Error('Paste an Access Token or an Analytics Token'))
-        }
+        run: (v) => upstoxConnect(v.token)
       }
     ],
     // an Analytics Token may refuse Logout; the stored token is cleared either way
@@ -192,24 +173,24 @@ export async function upstoxCall<T = unknown>(name: UpstoxEndpoint, args?: CallA
 }
 
 /** Stores the token after one quote call proves Upstox accepts it. */
-export async function upstoxConnect(token: string, kind?: 'access' | 'analytics'): Promise<void> {
+export async function upstoxConnect(token: string): Promise<void> {
   setCredential('upstox', token.trim())
   try {
     await upstoxCall('ltp', { query: { instrument_key: 'NSE_INDEX|Nifty 50' } })
-    // the quote call proves the token; an Analytics Token serves data only, so the portfolio call fails
-    const portfolio =
-      kind === 'analytics'
-        ? false
-        : await upstoxCall('positions').then(
-            () => true,
-            () => false
-          )
-    if (kind === 'access' && !portfolio)
-      throw new Error('This token cannot read the account: it looks like an Analytics Token')
+    // the quote call proves the token; the profile call throws for an Analytics Token (data only), else it names the user
+    const profile = await upstoxCall<{ data?: { user_id?: string; user_name?: string } }>(
+      'profile'
+    ).catch(() => null)
+    const portfolio = !!profile
     try {
       localStorage.setItem(
         'barsmith.upstoxCaps',
-        JSON.stringify({ tok: token.trim().slice(-12), portfolio })
+        JSON.stringify({
+          tok: token.trim().slice(-12),
+          portfolio,
+          id: profile?.data?.user_id,
+          name: profile?.data?.user_name
+        })
       )
     } catch {
       // storage blocked: the token is treated as a full account
@@ -224,14 +205,18 @@ export async function upstoxConnect(token: string, kind?: 'access' | 'analytics'
 }
 
 /** What the stored Upstox token can do; null when unknown (older connection). portfolio=false: data only (Analytics Token). */
-export function upstoxCaps(): { portfolio: boolean } | null {
+export function upstoxCaps(): { portfolio: boolean; id?: string; name?: string } | null {
   try {
     const c = JSON.parse(localStorage.getItem('barsmith.upstoxCaps') ?? 'null') as {
       tok: string
       portfolio: boolean
+      id?: string
+      name?: string
     } | null
     const t = getCredential('upstox')
-    return c && t && c.tok === t.slice(-12) ? { portfolio: c.portfolio } : null
+    return c && t && c.tok === t.slice(-12)
+      ? { portfolio: c.portfolio, id: c.id, name: c.name }
+      : null
   } catch {
     return null
   }
