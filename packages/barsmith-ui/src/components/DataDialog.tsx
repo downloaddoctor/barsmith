@@ -13,6 +13,7 @@ import {
 } from '@barsmith/data-adapters'
 import type { ProviderApi } from '@barsmith/data-adapters'
 import { Icon } from './Icon'
+import { ProviderIcon } from './ProviderIcon'
 import { GHOST_BTN, TextField } from './Field'
 import { ProxyModal } from './ProxySetup'
 import { ProxyIcon, useProxyState } from './ProxyStatus'
@@ -404,7 +405,7 @@ export function DataDialog({
                     >
                       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[color:var(--c-border)] text-xs font-bold text-[color:var(--c-strong)]">
                         {g.api ? (
-                          g.name.slice(0, 2).toUpperCase()
+                          <ProviderIcon id={g.api.id} name={g.api.name ?? g.name} size={36} />
                         ) : (
                           <Icon name="folder-open" size={16} />
                         )}
