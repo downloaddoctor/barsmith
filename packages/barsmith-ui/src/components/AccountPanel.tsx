@@ -1,6 +1,7 @@
 import { useState, useSyncExternalStore } from 'react'
-import { disconnectApi, hasCredential, onCredentialChange } from '@barsmith/data-adapters'
-import { NumberField, TextField } from './Field'
+import { onCredentialChange } from '@barsmith/data-adapters'
+import { GHOST_BTN, NumberField, TextField } from './Field'
+import { isCurrent, logoutBrokerAccounts, useBrokerAccounts } from '../trading/brokerAccounts'
 import { Icon } from './Icon'
 import { Modal } from './Modal'
 import { AccountOrders, AccountPerformance } from './OrdersPanel'
@@ -81,7 +82,9 @@ function AccountPanelBody({
   const { summary, kind, data } = useAccount()
   const imported = kind === 'imported'
   const pickedBroker = useTrading((s) => s.broker)
-  const setBroker = useTrading((s) => s.setBroker)
+  const realAccounts = useBrokerAccounts((s) => s.accounts)
+  const switchBroker = useBrokerAccounts((s) => s.switchTo)
+  const [newKind, setNewKind] = useState(false)
   const activeBroker = pickBroker(pickedBroker) ?? pickedBroker
   const brokerName = () => BROKER_NAMES[activeBroker]
   const capital = useTradeSettings((s) => s.capital)
@@ -284,11 +287,7 @@ function AccountPanelBody({
                         Switch account
                         <button
                           type="button"
-                          onClick={pick(() => {
-                            setAccName('')
-                            setAccCap(String(DEFAULTS.capital))
-                            setNewAcc(true)
-                          })}
+                          onClick={pick(() => setNewKind(true))}
                           className="flex items-center gap-1 rounded-md bg-[color:var(--c-accent)] px-2 py-1 text-[11px] text-[color:var(--c-on-accent)] hover:brightness-125"
                         >
                           <Icon name="plus" size={12} />
@@ -335,22 +334,25 @@ function AccountPanelBody({
                           </PopupItem>
                         )
                       })}
-                      {connected && (
+                      {realAccounts.length > 0 && (
                         <>
                           <PopupSection>Real</PopupSection>
-                          {BROKERS.filter((b) => brokerUsable(b)).map((b) => (
-                            <PopupItem
-                              key={b}
-                              active={live && activeBroker === b}
-                              icon={avatar(BROKER_NAMES[b], live && activeBroker === b)}
-                              onClick={pick(() => {
-                                setBroker(b)
-                                show('live')
-                              })}
-                            >
-                              {row(BROKER_NAMES[b], 'Connected')}
-                            </PopupItem>
-                          ))}
+                          {realAccounts.map((a) => {
+                            const on = live && activeBroker === a.broker && isCurrent(a)
+                            return (
+                              <PopupItem
+                                key={a.id}
+                                active={on}
+                                icon={avatar(a.label, on)}
+                                onClick={pick(() => {
+                                  switchBroker(a.id)
+                                  show('live')
+                                })}
+                              >
+                                {row(a.label, BROKER_NAMES[a.broker])}
+                              </PopupItem>
+                            )
+                          })}
                         </>
                       )}
                       {list.length > 0 && <PopupSection>Imported</PopupSection>}
@@ -404,7 +406,7 @@ function AccountPanelBody({
                             className="text-[color:var(--c-down)]"
                             onClick={pick(() => {
                               setMode('paper')
-                              for (const b of BROKERS) if (hasCredential(b)) void disconnectApi(b)
+                              logoutBrokerAccounts()
                             })}
                           >
                             Log out
@@ -441,6 +443,42 @@ function AccountPanelBody({
                   </button>
                 )}
               </div>
+              {newKind && (
+                <Modal
+                  title="New account"
+                  onClose={() => setNewKind(false)}
+                  width="w-80"
+                  align="center"
+                >
+                  <div className="flex flex-col gap-2">
+                    <button
+                      type="button"
+                      className={GHOST_BTN}
+                      onClick={() => {
+                        setNewKind(false)
+                        setAccName('')
+                        setAccCap(String(DEFAULTS.capital))
+                        setNewAcc(true)
+                      }}
+                    >
+                      Demo account
+                    </button>
+                    {BROKERS.map((b) => (
+                      <button
+                        key={b}
+                        type="button"
+                        className={GHOST_BTN}
+                        onClick={() => {
+                          setNewKind(false)
+                          window.dispatchEvent(new Event(INTEGRATIONS_EVENT))
+                        }}
+                      >
+                        {BROKER_NAMES[b]} account
+                      </button>
+                    ))}
+                  </div>
+                </Modal>
+              )}
               {newAcc && (
                 <Modal
                   title="Open paper account"

@@ -1,6 +1,7 @@
 import { createContext, useContext, useSyncExternalStore } from 'react'
 import { hasCredential, onCredentialChange } from '@barsmith/data-adapters'
 import { useNaviaData } from './naviaData'
+import './brokerAccounts'
 import { brokerUsable, useTrading } from './trading'
 import type { ReactNode } from 'react'
 import { useImportedData } from './importedData'
