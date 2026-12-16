@@ -121,7 +121,12 @@ registerApi({
 interface NaviaReply {
   Status?: string
   Message?: string
-  ResponceDataObject?: { susertoken?: string; uid?: string; Clients?: string[] } | null
+  ResponceDataObject?: {
+    susertoken?: string
+    uid?: string
+    uname?: string
+    Clients?: string[]
+  } | null
 }
 
 /** Calls any Navia activity by name (see ACTIVITIES), e.g. naviaCall('Holdings', { uid, actid }). */
@@ -299,7 +304,10 @@ export async function naviaLogin(uid: string, pwd: string, otp: string): Promise
   const token = d?.susertoken
   if (r.Status !== 'OK' || !token) throw new Error(r.Message ?? 'Login failed')
   // account ids are not secrets; the HAR shows actid = the client code in Clients[0]
-  setCredential(ACCOUNT_KEY, JSON.stringify({ uid: d?.uid ?? uid, actid: d?.Clients?.[0] ?? uid }))
+  setCredential(
+    ACCOUNT_KEY,
+    JSON.stringify({ uid: d?.uid ?? uid, actid: d?.Clients?.[0] ?? uid, name: d?.uname })
+  )
   setCredential('navia', token)
 }
 
@@ -312,6 +320,16 @@ export function naviaAccount(): NaviaAccount | null {
     return a && a.uid && a.actid ? a : null
   } catch {
     return null
+  }
+}
+
+/** Name of the logged-in client (uname of the Login reply), or undefined. Kept out of NaviaAccount, which is sent in request bodies. */
+export function naviaName(): string | undefined {
+  try {
+    const a = JSON.parse(getCredential(ACCOUNT_KEY) ?? 'null') as { name?: string } | null
+    return a?.name?.trim() || undefined
+  } catch {
+    return undefined
   }
 }
 

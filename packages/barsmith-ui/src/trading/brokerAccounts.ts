@@ -4,6 +4,7 @@ import {
   getCredential,
   hasCredential,
   naviaAccount,
+  naviaName,
   onCredentialChange,
   setCredential,
   upstoxCaps
@@ -77,7 +78,7 @@ function snapshot(b: Broker): Record<string, string> {
 }
 
 function labelOf(b: Broker, ident: string, all: BrokerAccount[]): string {
-  const who = b === 'upstox' ? upstoxCaps()?.name : undefined
+  const who = b === 'upstox' ? upstoxCaps()?.name : naviaName()
   if (who) return who
   if (ident) return BROKER_NAMES[b] + ' ' + ident
   const n = all.filter((a) => a.broker === b).length

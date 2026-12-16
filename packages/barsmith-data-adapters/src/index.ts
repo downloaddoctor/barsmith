@@ -40,6 +40,7 @@ export {
   naviaSecurityInfo,
   naviaMtfBasket,
   naviaAccount,
+  naviaName,
   naviaPositions,
   naviaFunds,
   naviaModifyOrder,
