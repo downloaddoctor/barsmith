@@ -12,14 +12,20 @@ import { TradeSettingsDialog } from './TradeSettingsDialog'
 import { OPEN_ORDER_EVENT } from './TradeWidget'
 import type { Order } from '../trading/orders'
 import { groupOf, useOrders } from '../trading/ordersStore'
-import { BROKER_NAMES, pickBroker, storedRealized, useTrading } from '../trading/trading'
+import {
+  BROKER_NAMES,
+  brokerUsable,
+  pickBroker,
+  storedRealized,
+  useTrading
+} from '../trading/trading'
 import { DEFAULTS, useTradeSettings } from '../trading/tradeSettings'
 
 export const INTEGRATIONS_EVENT = 'barsmith:integrations'
 
 // Upstox wins when both are connected (same rule as tradingLayer LiveScope)
 const BROKERS = ['upstox', 'navia'] as const
-const hasBroker = () => BROKERS.some((b) => hasCredential(b))
+const hasBroker = () => BROKERS.some((b) => brokerUsable(b))
 const muted = 'text-[color:var(--c-muted)]'
 const onCard = 'text-[color:var(--c-on-accent)]'
 const soft = 'color-mix(in srgb, var(--c-on-accent) 70%, transparent)'
@@ -332,7 +338,7 @@ function AccountPanelBody({
                       {connected && (
                         <>
                           <PopupSection>Real</PopupSection>
-                          {BROKERS.filter((b) => hasCredential(b)).map((b) => (
+                          {BROKERS.filter((b) => brokerUsable(b)).map((b) => (
                             <PopupItem
                               key={b}
                               active={live && activeBroker === b}

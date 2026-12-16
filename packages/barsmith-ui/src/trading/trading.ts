@@ -10,6 +10,7 @@ import {
   upstoxCall,
   upstoxPlaceOrder
 } from '@barsmith/data-adapters'
+import { upstoxCaps } from '@barsmith/data-adapters'
 import { loadKv, saveKv } from '../data/storage'
 import { ordersChanged } from './shared'
 import { emptyPaper, fill, tick } from './paperEngine'
@@ -359,11 +360,15 @@ export function naviaTarget(sym: string): { exch: string; tsym: string } | null 
 export type Broker = 'upstox' | 'navia'
 export const BROKER_NAMES: Record<Broker, string> = { upstox: 'Upstox', navia: 'Navia' }
 
-/** The live broker: the picked one when it is connected, else the other connected one, else null. */
+/** A broker that can trade: connected, and for Upstox not a data-only Analytics Token. */
+export const brokerUsable = (b: Broker): boolean =>
+  hasCredential(b) && (b !== 'upstox' || upstoxCaps()?.portfolio !== false)
+
+/** The live broker: the picked one when it is usable, else the other usable one, else null. */
 export function pickBroker(pref: Broker): Broker | null {
   const other: Broker = pref === 'upstox' ? 'navia' : 'upstox'
-  if (hasCredential(pref)) return pref
-  return hasCredential(other) ? other : null
+  if (brokerUsable(pref)) return pref
+  return brokerUsable(other) ? other : null
 }
 
 /** pickBroker with the broker picked in the account panel. */

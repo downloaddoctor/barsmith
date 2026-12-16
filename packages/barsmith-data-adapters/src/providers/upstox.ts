@@ -1,4 +1,4 @@
-import { apiCall, hasCredential, registerApi, setCredential, wsTarget } from '../api'
+import { apiCall, getCredential, hasCredential, registerApi, setCredential, wsTarget } from '../api'
 import { openSocket } from './live'
 import { protoFields } from './proto'
 import type { ApiEndpoint, CallArgs } from '../api'
@@ -176,11 +176,39 @@ export async function upstoxConnect(token: string): Promise<void> {
   setCredential('upstox', token.trim())
   try {
     await upstoxCall('ltp', { query: { instrument_key: 'NSE_INDEX|Nifty 50' } })
-    // the quote call proves the token
+    // the quote call proves the token; an Analytics Token serves data only, so the portfolio call fails
+    const portfolio = await upstoxCall('positions').then(
+      () => true,
+      () => false
+    )
+    try {
+      localStorage.setItem(
+        'barsmith.upstoxCaps',
+        JSON.stringify({ tok: token.trim().slice(-12), portfolio })
+      )
+    } catch {
+      // storage blocked: the token is treated as a full account
+    }
+    // tell the listeners again, now that the capabilities are stored
+    setCredential('upstox', token.trim())
   } catch (e) {
     // token rejected: forget it
     setCredential('upstox', null)
     throw e
+  }
+}
+
+/** What the stored Upstox token can do; null when unknown (older connection). portfolio=false: data only (Analytics Token). */
+export function upstoxCaps(): { portfolio: boolean } | null {
+  try {
+    const c = JSON.parse(localStorage.getItem('barsmith.upstoxCaps') ?? 'null') as {
+      tok: string
+      portfolio: boolean
+    } | null
+    const t = getCredential('upstox')
+    return c && t && c.tok === t.slice(-12) ? { portfolio: c.portfolio } : null
+  } catch {
+    return null
   }
 }
 

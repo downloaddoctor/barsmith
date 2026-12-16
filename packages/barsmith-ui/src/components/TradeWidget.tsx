@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { formatPrice } from '@barsmith/chart-engine'
-import { hasCredential, parseInstrument } from '@barsmith/data-adapters'
+import { parseInstrument } from '@barsmith/data-adapters'
 import { liveBrokerNow } from '../trading/trading'
 import { onForget } from '../trading/shared'
 import { Modal } from './Modal'
@@ -147,7 +147,7 @@ export function TradeWidget({ symbol, dock }: { symbol: string; dock?: HTMLEleme
   const blocked =
     live && !key
       ? 'Open an Upstox stock or contract (or an NSE stock for Navia) to trade live'
-      : live && !hasCredential('upstox') && !hasCredential('navia')
+      : live && !liveBrokerNow()
         ? 'Connect a broker in Integrations'
         : !live && !loaded
           ? 'Loading paper account'

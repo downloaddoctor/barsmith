@@ -1,7 +1,7 @@
 import { createContext, useContext, useSyncExternalStore } from 'react'
 import { hasCredential, onCredentialChange } from '@barsmith/data-adapters'
 import { useNaviaData } from './naviaData'
-import { useTrading } from './trading'
+import { brokerUsable, useTrading } from './trading'
 import type { ReactNode } from 'react'
 import { useImportedData } from './importedData'
 import { usePaperData } from './paperData'
@@ -102,7 +102,7 @@ function NaviaScope({ children }: { children: ReactNode }) {
 // Navia is shown when it is connected and either Upstox is not or Navia is the picked broker
 function LiveScope({ children }: { children: ReactNode }) {
   const navia = useSyncExternalStore(onCredentialChange, () => hasCredential('navia'))
-  const upstox = useSyncExternalStore(onCredentialChange, () => hasCredential('upstox'))
+  const upstox = useSyncExternalStore(onCredentialChange, () => brokerUsable('upstox'))
   const pref = useTrading((s) => s.broker)
   return navia && (!upstox || pref === 'navia') ? (
     <NaviaScope>{children}</NaviaScope>

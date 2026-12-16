@@ -1,6 +1,11 @@
 import { useState, useSyncExternalStore } from 'react'
 import { disconnectApi, hasCredential, onCredentialChange } from '@barsmith/data-adapters'
-import { BROKER_NAMES, pickBroker, useTrading as useBrokerPick } from '../trading/trading'
+import {
+  BROKER_NAMES,
+  brokerUsable,
+  pickBroker,
+  useTrading as useBrokerPick
+} from '../trading/trading'
 import { Icon } from './Icon'
 import { Popup, PopupDivider, PopupItem } from './Popup'
 import { TradeSettingsDialog } from './TradeSettingsDialog'
@@ -8,7 +13,7 @@ import { useTrading } from '../trading/trading'
 import { useTradeSettings } from '../trading/tradeSettings'
 
 const BROKERS = ['upstox', 'navia'] as const
-const hasBroker = () => BROKERS.some((b) => hasCredential(b))
+const hasBroker = () => BROKERS.some((b) => brokerUsable(b))
 const brokerName = () => BROKER_NAMES[pickBroker(useBrokerPick.getState().broker) ?? 'upstox']
 const fmt = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 2 })
 

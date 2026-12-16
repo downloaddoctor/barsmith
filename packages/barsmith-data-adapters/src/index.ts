@@ -63,6 +63,7 @@ export type {
 export {
   upstoxCall,
   upstoxConnect,
+  upstoxCaps,
   upstoxLoginUrl,
   upstoxPlaceOrder,
   upstoxModifyOrder,
