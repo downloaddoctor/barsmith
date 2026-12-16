@@ -437,6 +437,7 @@ function TopBarImpl({
       </button>
 
       <div className="ms-auto flex h-full items-center gap-0.5">
+        <TradeMenu onIntegrations={() => setDsOpen(true)} />
         <LayoutMenu />
         <div className="ms-1 flex h-full w-11 shrink-0 items-center justify-center border-s border-[color:var(--c-border)]">
           <button

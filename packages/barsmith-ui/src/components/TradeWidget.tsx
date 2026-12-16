@@ -78,6 +78,13 @@ export function TradeWidget({ symbol, dock }: { symbol: string; dock?: HTMLEleme
   const live = mode === 'live'
   const key = tradeKey(symbol)
   const ticket = draft && draft.sym === symbol ? draft : null
+  // TEMP debug: remove once the panel opens
+  if (ticket)
+    console.log('[order-panel]', {
+      tradable,
+      replaying,
+      dock: dock === undefined ? 'float' : dock ? 'ready' : 'missing'
+    })
 
   useEffect(() => {
     setDraft(null)

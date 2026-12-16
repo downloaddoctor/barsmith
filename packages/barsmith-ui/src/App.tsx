@@ -393,6 +393,9 @@ function ChartApp({ boot }: { boot: Boot }) {
     panelTitle,
     closePanels
   } = useSidePanels(symbolName)
+  // TEMP debug: remove once the panel opens
+  if (orderOpen)
+    console.log('[order-dock]', { orderOpen, fullscreen, dock: orderDock ? 'ready' : 'missing' })
   // what a script result was computed for: a result of another symbol or interval is never drawn
   const dataKey = nav.dataKeyOf(symbolName, timeframe)
   const [datasetNames, setDatasetNames] = useState<string[]>([])
