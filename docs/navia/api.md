@@ -71,6 +71,26 @@ Unverified: the HARs only show an SMS/email Login (the login reply has `TOTPEnab
 | AddMarketWatchSymbols    | naviaAddWatchlistSymbol           | wlid, scrips (`NSE\|5900` style)                           |
 | DeleteMarketWatchSymbol  | naviaDeleteWatchlistSymbol        | wlid, scrips                                               |
 
+## Symbol search
+
+- `naviaSearch(query)` calls `POST https://web.navia.co.in/turbotrader_api_core/api/search.php?site=rocket&Source=WEB&ucc=<uid>` (endpoint `search`, second host `web` in registerApi bases, no token, form body `term`, header `x-requested-with: XMLHttpRequest`). The reply is an array of hits `{label, type (NSE|BSE|NSEDER), symtype, data.SCCompanyName}`.
+- Only NSE equity hits (`type` NSE, `symtype` EQ, label `RVNL-EQ`) are kept, because placeNavia trades only those. Each becomes the instrument id `navia:RVNL-EQ`.
+- Navia is a DataProvider registered in PROVIDERS (providers/navia.ts, id `navia`, symbol id = trading symbol `RVNL-EQ`, instrument id `navia:RVNL-EQ`). Its `search` returns hits only when connected; `market.search` needs no Navia code. fetchBars, live, quotes and info all use Navia's own hosts (naviaMarket.ts, see Market data); nothing delegates to Yahoo.
+- `naviaChartSym` gives `navia:<tsym>` for NSE rows and `navia:BSE:<tsym>:<token>` for BSE rows that carry a token (a BSE row without a token falls back to `yahoo:<SYM>.BO`); `naviaTarget` accepts `navia:RVNL-EQ[:token]` and `yahoo:RVNL.NS`.
+- A search hit carries the exchange token (`data.NSCToken`, same as `id`), so the search id is `RVNL-EQ:9552` (instrument id `navia:RVNL-EQ:9552`) and naviaToken reads the token from it without another search call. Ids without a token (`navia:RVNL-EQ`, from account rows and older watchlists) still work: the token is looked up once by search. naviaTarget accepts both.
+- BSE equity hits (`type` BSE, `symtype` EQ, `data.BSCScripCode` above 0) are listed too: id `BSE:ADANIGREEN-A:541450` (instrument id `navia:BSE:ADANIGREEN-A:541450`), candle and socket key `BSE_EQ_541450`. naviaToken returns the full key (`NSE_EQ_<NSCToken>` or `BSE_EQ_<scrip code>`). BSE ids chart, stream and quote from Navia; placeNavia does not trade them (naviaTarget returns null).
+- Other calls of the web host in the HAR (search_buy_sell_data.php quote, get_ticksize.php tick size, check_mw.php) are not used. Unverified live.
+
+## Market data
+
+Source: `providers/naviaMarket.ts`. No login needed; both hosts want the web client Origin (`https://web.navia.co.in`, set by the proxy header). Stocks are named `NSE_EQ_<token>`; the token is `data.NSCToken` of the search hit (`naviaToken(sym)` in navia.ts, cached per symbol; the search call needs no login).
+
+- Candles: `GET https://napi.nscript.com:1001/?Interval=<code>&Symbol=NSE_EQ_9552&From=<s>&To=<s>&ts=<now>&site=rocket`. Reply `{t[], o[], h[], l[], c[], v[], oi[], s:'ok', nor}`. From, To and every `t` are IST wall-clock seconds (epoch + 19800); fetchNaviaBars converts. Interval codes: 1, 2, 3, 5, 10, 15, 30, 60, 120, 240, D, W (`naviaStep` = nativeInterval).
+- An empty reply (`t: []`, `nor: 0`) for a window of 10 days or more is reported as `onEnd('start')` (no older data); a smaller empty window can be a closure and is not.
+- Probed span limits per request: 1m times out at 30 days (25 works), so windows are 20 days; 5m/15m serve a year, 60m and D several years (D back to 2019). fetchBars splits a range into windows of the longest span that answered.
+- Live: socket.io EIO 4 at `wss://broadcast.navia.co.in:1805/socket.io/?EIO=4&transport=websocket` (api `ws` base, through the proxy). Server sends `0{...}`, client `40`; server pings `2`, client answers `3`. Subscribe with `42["LTP","CLEAR SYMBOLS"]` then `42["LTP","[\"NSE_EQ_9552\"]"]` (the array is a JSON string). Reply `42["LTP","NSE_EQ_9552 0 <ltp> <ltp> <qty> <istTime> <vol> ..."]`: type 0 = trade (1 and 2 are other records). `DEPTHN` event gives 5-level depth (not used). live is kind `ticks`.
+- Other web host calls (search_buy_sell_data.php, get_ticksize.php, check_mw.php) are not used.
+
 ## Reply shape
 
 `{Status, Message, ResponceDataObject}`. Status `OK` means success; anything else throws `Message`. Lists live under `ResponceDataObject`: `Positions` (PositionBook), `AllOrders` (ActivityOrderBook), `AllTrades` (TradeBook), `AllMargins` (Limits). The key spelling `ResponceDataObject` is Navia's.
@@ -88,8 +108,8 @@ Unverified: the HARs only show an SMS/email Login (the login reply has `TOTPEnab
   - closed trades from TradeBook
   - realized P&L is the sum of rpnl
   - balance is `naviaFunds().available` (AccountData.balance); the account panel shows it as Balance in live mode (`--` until loaded or when Limits fails)
-- `naviaChartSym(exch, tsym)`: `RVNL-EQ` on NSE becomes `yahoo:RVNL.NS`, on BSE `yahoo:RVNL.BO` (Navia has no chart provider).
-- `naviaTarget(sym)`: only `yahoo:<SYM>.NS` maps to NSE `<SYM>-EQ`.
+- `naviaChartSym(exch, tsym, token?)`: `RVNL-EQ` on NSE becomes `navia:RVNL-EQ`; on BSE with a PositionBook token `navia:BSE:<tsym>:<token>`, else `yahoo:<SYM>.BO`.
+- `naviaTarget(sym)`: `navia:<SYM>-EQ` and `yahoo:<SYM>.NS` map to NSE `<SYM>-EQ`.
 - `tradeKey(sym)`: uses the live broker from `liveBrokerNow()`.
 - `placeLive(ticket)` routes to `placeNavia` when the live broker is Navia.
 - Live broker: `useTrading.broker` (picked under Real in the account panel switch popup, default Upstox); `pickBroker` falls back to the other broker when the picked one is not connected. Every connected broker is listed under Real.
@@ -115,4 +135,4 @@ A ticket with stop loss or target is rejected (no bracket support).
 - Holdings have no UI (funds show only as the account panel Balance). The HAR Holdings reply was empty, so its row shape is unverified.
 - BSE live orders are unsupported (series suffixes vary).
 - `liveRows` and `cancelLive` in TradeWidget are Upstox-only; Navia pending orders show only in the account panel.
-- No candle, quote or WebSocket endpoint exists in the collection, so Navia is not a DataProvider.
+- The collection has no candle, quote or WebSocket endpoint; the DataProvider gets candles and live ticks from the web client hosts (see Market data). Quotes are a one-shot socket snapshot (LTP fields 2 price, 7/8 sign and change %), info is the IST session window Mon-Fri 09:15-15:30 (holidays unknown). Unverified in the app (the hosts were probed by hand only).

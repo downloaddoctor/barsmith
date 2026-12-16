@@ -351,8 +351,8 @@ export function upstoxKey(sym: string): string | null {
 
 /** Navia contract of a chart symbol: only NSE equity ('yahoo:RVNL.NS' = NSE 'RVNL-EQ'); BSE series suffixes vary. */
 export function naviaTarget(sym: string): { exch: string; tsym: string } | null {
-  const m = /^yahoo:([A-Z0-9&_]+)\.NS$/.exec(sym)
-  return m ? { exch: 'NSE', tsym: m[1] + '-EQ' } : null
+  const m = /^(?:navia:([A-Z0-9&_]+)-EQ(?::\d+)?|yahoo:([A-Z0-9&_]+)\.NS)$/.exec(sym)
+  return m ? { exch: 'NSE', tsym: (m[1] ?? m[2]) + '-EQ' } : null
 }
 
 export type Broker = 'upstox' | 'navia'

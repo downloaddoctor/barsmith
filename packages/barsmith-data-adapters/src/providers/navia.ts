@@ -1,11 +1,14 @@
 import { apiJson, getCredential, registerApi, setCredential } from '../api'
 import type { ApiEndpoint } from '../api'
+import { hasCredential } from '../api'
+import { fetchNaviaBars, istOpen, naviaSnapshot, naviaStep, openNaviaLive } from './naviaMarket'
+import type { DataProvider, Quote } from './types'
 
 // Navia broker API (Postman collection 'API Collection' + https://api.navia.co.in/). Every call is
 // POST <base>/?Activity=<Name> with a JSON body and headers Module and Source. AuthToken is 'DEFAULT' before login and
 // the session token (susertoken) after it: the 'DEFAULT' fallback is an api header, the stored credential overrides it.
-// The collection has account, order and market-watch calls but no candle, quote or WebSocket endpoint, so this is not a
-// DataProvider yet (no PROVIDERS entry); the chart and symbol list are unchanged.
+// The collection has account, order and market-watch calls only; candles and live prices come from the web client hosts
+// (providers/naviaMarket.ts), and the `navia` DataProvider at the end of this file ties them together.
 // Only the session token is stored (setCredential('navia', token)), never uid, password or OTP.
 const ACTIVITIES = [
   'SendOTP',
@@ -54,9 +57,21 @@ for (const a of ACTIVITIES) {
   }
 }
 
+// symbol search of the web client (other host, no token needed): POST form term, reply = array of hits
+endpoints.search = {
+  method: 'POST',
+  host: 'web',
+  path: '/turbotrader_api_core/api/search.php?site=rocket&Source=WEB',
+  auth: false,
+  headers: { 'x-requested-with': 'XMLHttpRequest' },
+  body: 'form'
+}
+
 registerApi({
   id: 'navia',
   base: 'https://naviaapt.navia.co.in:9003',
+  bases: { web: 'https://web.navia.co.in' },
+  ws: 'wss://broadcast.navia.co.in:1805',
   auth: { type: 'header', name: 'AuthToken' },
   headers: { module: 'DEFAULT', source: 'WEB', authtoken: 'DEFAULT' },
   endpoints,
@@ -361,6 +376,115 @@ export async function naviaFunds(): Promise<NaviaFunds> {
     used: m.UsedMargin ?? 0,
     remaining: m.ReamainingMargin ?? 0
   }
+}
+
+interface NaviaHit {
+  label?: string
+  type?: string
+  symtype?: string
+  data?: { SCCompanyName?: string; NSCToken?: number; BSCScripCode?: number }
+}
+
+/** Navia symbol search, NSE equity only (what placeNavia can trade). id is the Navia trading symbol 'RVNL-EQ'. */
+export async function naviaSearch(
+  query: string,
+  signal?: AbortSignal
+): Promise<Array<{ id: string; label: string; name?: string; exchange: string; type: string }>> {
+  const term = query.trim()
+  if (!term) return []
+  const hits = await apiJson<NaviaHit[]>('navia', 'search', {
+    body: { term },
+    signal,
+    query: { ucc: naviaAccount()?.uid }
+  })
+  const out = []
+  for (const h of Array.isArray(hits) ? hits : []) {
+    // BSE equity: id 'BSE:<label>:<scrip code>', the candle and socket key is BSE_EQ_<scrip code>
+    const code = h.data?.BSCScripCode ?? 0
+    if (h.type === 'BSE' && h.symtype === 'EQ' && h.label && code > 0) {
+      out.push({
+        id: 'BSE:' + h.label + ':' + code,
+        label: h.label.replace(/-[A-Z]{1,2}$/, ''),
+        name: h.data?.SCCompanyName,
+        exchange: 'BSE',
+        type: 'EQUITY'
+      })
+      continue
+    }
+    const m =
+      h.type === 'NSE' && h.symtype === 'EQ' ? /^([A-Z0-9&_]+)-EQ$/.exec(h.label ?? '') : null
+    if (m)
+      out.push({
+        id: m[1] + '-EQ' + (h.data?.NSCToken ? ':' + h.data.NSCToken : ''),
+        label: m[1],
+        name: h.data?.SCCompanyName,
+        exchange: 'NSE',
+        type: 'EQUITY'
+      })
+  }
+  return out
+}
+
+// display name of a Navia id: 'RVNL-EQ:9552' -> 'RVNL', 'BSE:ADANIGREEN-A:541450' -> 'ADANIGREEN'
+const naviaLabel = (s: string): string =>
+  s.startsWith('BSE:') ? s.split(':')[1].replace(/-[A-Z]{1,2}$/, '') : s.replace(/-EQ(:\d+)?$/, '')
+
+// Exchange token of a trading symbol ('RVNL-EQ' -> '9552'), read once from the search reply (data.NSCToken); the candle and
+// socket hosts name a stock NSE_EQ_<token>
+const tokens = new Map<string, Promise<string>>()
+function naviaToken(sym: string): Promise<string> {
+  // a search id carries its token ('RVNL-EQ:9552'): no lookup needed
+  const own = /:(\d+)$/.exec(sym)
+  const bse = /^BSE:.*:(\d+)$/.exec(sym)
+  if (bse) return Promise.resolve('BSE_EQ_' + bse[1])
+  if (own) return Promise.resolve('NSE_EQ_' + own[1])
+  let p = tokens.get(sym)
+  if (!p) {
+    p = apiJson<Array<{ label?: string; type?: string; data?: { NSCToken?: number } }>>(
+      'navia',
+      'search',
+      { body: { term: sym.replace(/-EQ$/, '') }, query: { ucc: naviaAccount()?.uid } }
+    ).then((hits) => {
+      const h = (Array.isArray(hits) ? hits : []).find((x) => x.type === 'NSE' && x.label === sym)
+      if (!h?.data?.NSCToken) throw new Error('Navia token not found for ' + sym)
+      return 'NSE_EQ_' + h.data.NSCToken
+    })
+    tokens.set(sym, p)
+    p.catch(() => tokens.delete(sym))
+  }
+  return p
+}
+
+// Candles (napi.nscript.com) and live ticks (socket.io on broadcast.navia.co.in) are Navia's own (naviaMarket.ts), and so are quotes (one-shot socket snapshot), info (session hours) and search. Symbol id = Navia trading symbol ('RVNL-EQ').
+export const navia: DataProvider = {
+  id: 'navia',
+  name: 'Navia (NSE stocks)',
+  symbols: [],
+  labelOf: naviaLabel,
+  fetchBars: async (r) => fetchNaviaBars(await naviaToken(r.symbol), r),
+  nativeInterval: naviaStep,
+  quotes: async (symbols, signal) => {
+    const keys = await Promise.all(symbols.map((s) => naviaToken(s).catch(() => '')))
+    const q = await naviaSnapshot(keys.filter(Boolean), signal)
+    const out: Record<string, Quote> = {}
+    symbols.forEach((s, i) => {
+      const x = q[keys[i]]
+      if (x) out[s] = { price: x.price, changePct: x.changePct }
+    })
+    return out
+  },
+  info: async (s) => ({
+    type: 'EQUITY',
+    exchange: (await naviaToken(s)).startsWith('BSE') ? 'BSE' : 'NSE',
+    open: istOpen()
+  }),
+  live: {
+    kind: 'ticks',
+    maxSockets: 3,
+    open: (s, _step, onUpdate, onState) => openNaviaLive(() => naviaToken(s), onUpdate, onState)
+  },
+  // like every login-bound provider: nothing until connected
+  search: async (query, signal) => (hasCredential('navia') ? naviaSearch(query, signal) : [])
 }
 
 export async function naviaLogout(): Promise<void> {

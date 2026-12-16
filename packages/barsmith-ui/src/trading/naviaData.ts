@@ -113,10 +113,11 @@ function workingOrders(rows: RawOrder[]): Working[] {
 }
 const EPS = 1e-6
 
-/** Chart symbol of a Navia instrument: 'RVNL-EQ' on NSE = 'yahoo:RVNL.NS', on BSE '.BO'. */
-export function naviaChartSym(exch: string | undefined, tsym: string): string {
-  const base = tsym.replace(/-(EQ|BE|A|B|BZ|T|X|XT|Z|SM|ST)$/i, '')
-  return 'yahoo:' + base + (exch === 'BSE' ? '.BO' : '.NS')
+/** Chart symbol of a Navia instrument: NSE 'RVNL-EQ' = 'navia:RVNL-EQ' (the Navia provider); BSE has no Navia id, so it stays the Yahoo '.BO' stock. */
+export function naviaChartSym(exch: string | undefined, tsym: string, token?: number): string {
+  if (exch === 'BSE' && token && token > 0) return 'navia:BSE:' + tsym + ':' + token
+  if (exch !== 'BSE') return 'navia:' + tsym
+  return 'yahoo:' + tsym.replace(/-(EQ|BE|A|B|BZ|T|X|XT|Z|SM|ST)$/i, '') + '.BO'
 }
 
 // 'DD-MM-YYYY HH:MM:SS:ms' (IST) -> epoch seconds
@@ -237,7 +238,7 @@ export function useNaviaData(): AccountData {
   const open: OpenItem[] = (snap?.positions ?? [])
     .filter((p) => Math.abs(p.netqty) > EPS)
     .map((p) => {
-      const sym = naviaChartSym(p.exch, p.tsym)
+      const sym = naviaChartSym(p.exch, p.tsym, p.token)
       const list = lots.get(sym) ?? []
       return {
         sym,
