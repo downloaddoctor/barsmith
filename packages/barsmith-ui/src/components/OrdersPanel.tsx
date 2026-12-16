@@ -1,57 +1,28 @@
 import { useState } from 'react'
-import { GHOST_BTN, TextField } from './Field'
+import { TextField } from './Field'
 import { Icon } from './Icon'
 import { Popup, PopupItem } from './Popup'
-import { Modal } from './Modal'
 import { Card } from './TradeCard'
 import { pnlOf, useAccount } from '../trading/tradingLayer'
+import { Modal } from './Modal'
 import type { AccountData, ClosedItem, OpenItem, PendingItem } from '../trading/accountData'
 import type { Order } from '../trading/orders'
-import { ORDER_TZ } from '../trading/orders'
 
-// '23:59' marks a trade whose report gives the date only
-const stamp = (t: number) => {
-  const s = new Date((t + ORDER_TZ) * 1000).toISOString().replace('T', ' ').slice(0, 16)
-  return s.endsWith('23:59') ? s.slice(0, 10) : s
-}
-const r2 = (n: number) => Math.round(n * 100) / 100
-const qty = (n: number) => String(+Math.abs(n).toFixed(6))
-const num = (n: number) =>
-  n.toLocaleString('en-IN', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: Math.abs(n) < 1 ? 8 : 2
-  })
-const money = (n: number) => (n >= 0 ? '+' : '-') + num(Math.abs(r2(n)))
-const percent = (n: number) => (n >= 0 ? '+' : '') + r2(n) + '%'
-const tone = (n: number) => (n > 0 ? 'var(--c-up)' : n < 0 ? 'var(--c-down)' : 'var(--c-muted)')
-const sideColor = (s: 'BUY' | 'SELL') => (s === 'BUY' ? 'var(--c-accent)' : 'var(--c-down)')
-const sideName = (s: 'BUY' | 'SELL') => (s === 'BUY' ? 'Buy' : 'Sell')
-
-const WEEK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
-const MONTHS = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December'
-]
-// calendar day of a trade in the report's time zone
-const dayKey = (t: number) => new Date((t + ORDER_TZ) * 1000).toISOString().slice(0, 10)
-const dayTitle = (key: string) => {
-  const now = Math.floor(Date.now() / 1000)
-  const d = new Date(key + 'T00:00:00Z')
-  const lead =
-    key === dayKey(now) ? 'Today' : key === dayKey(now - 86400) ? 'Yesterday' : WEEK[d.getUTCDay()]
-  const year = key.slice(0, 4) === dayKey(now).slice(0, 4) ? '' : ' ' + d.getUTCFullYear()
-  return lead + ', ' + d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()] + year
-}
+import {
+  stamp,
+  r2,
+  qty,
+  num,
+  money,
+  percent,
+  tone,
+  sideColor,
+  sideName,
+  dayKey,
+  dayTitle
+} from './ordersFormat'
+import { muted, fg, line, actionBtn } from './ordersUi'
+import { PerformanceDialog } from './PerformanceDialog'
 
 type Tab = 'open' | 'pending' | 'closed'
 type SortKey = 'pnl' | 'pct' | 'value' | 'time' | 'sym'
@@ -64,11 +35,6 @@ const SORTS: [SortKey, string, string][] = [
   ['sym', 'Name A-Z', 'arrow-down-a-z']
 ]
 
-const muted = 'text-[color:var(--c-muted)]'
-const fg = 'text-[color:var(--c-fg)]'
-const line = 'border-[color:var(--c-border)]'
-const actionBtn = GHOST_BTN.replace('h-9', 'h-7') + ' shrink-0 font-semibold'
-
 interface Props {
   // symbol of the chart, in the same form as the account's order symbols
   active: string
@@ -78,66 +44,6 @@ interface Props {
 /** Orders of the account in the surrounding AccountScope (paper, live or imported alike). */
 export function AccountOrders(p: Props) {
   return <OrdersPanel {...p} />
-}
-
-function Stat({ label, value, color }: { label: string; value: string; color?: string }) {
-  return (
-    <div className="min-w-0">
-      <div className={'text-[11px] ' + muted}>{label}</div>
-      <div className={'truncate font-mono text-xs ' + fg} style={color ? { color } : undefined}>
-        {value}
-      </div>
-    </div>
-  )
-}
-
-/** Performance of the shown account: total P&L, invested, value, unrealized, realized, closed trades and win rate. */
-function PerformanceDialog({ data, onClose }: { data: AccountData; onClose: () => void }) {
-  let invested = 0
-  let pricedCost = 0
-  let value = 0
-  let unreal = 0
-  data.open.forEach((p) => {
-    const cost = Math.abs(p.net) * p.avg * p.mult
-    invested += cost
-    if (p.ltp === null) return
-    pricedCost += cost
-    value += Math.abs(p.net) * p.ltp * p.mult
-    unreal += pnlOf(p)!
-  })
-  const waiting = data.loading || (data.open.length > 0 && !pricedCost)
-  const total = unreal + data.realized
-  const wins = data.closed.filter((t) => t.pnl > 0).length
-  const rate = data.closed.length ? (wins / data.closed.length) * 100 : 0
-  return (
-    <Modal title="Performance" onClose={onClose} onCancel={onClose} width="w-80" align="center">
-      <div className={'text-[11px] ' + muted}>Total P&L</div>
-      <div className="truncate font-mono text-2xl font-semibold" style={{ color: tone(total) }}>
-        {waiting ? '...' : money(total)}
-      </div>
-      <div
-        className={
-          'mt-3 grid grid-cols-2 gap-x-4 gap-y-3 border-t pt-3 ' + 'border-[color:var(--c-border)]'
-        }
-      >
-        <Stat label="Invested" value={num(r2(invested))} />
-        <Stat label="Current value" value={waiting ? '...' : num(r2(value))} />
-        <Stat
-          label="Unrealized"
-          value={
-            waiting
-              ? '...'
-              : money(unreal) +
-                (pricedCost ? ' (' + percent((unreal / pricedCost) * 100) + ')' : '')
-          }
-          color={waiting ? undefined : tone(unreal)}
-        />
-        <Stat label="Realized" value={money(data.realized)} color={tone(data.realized)} />
-        <Stat label="Closed trades" value={String(data.closed.length)} />
-        <Stat label="Win rate" value={data.closed.length ? r2(rate) + '%' : '-'} />
-      </div>
-    </Modal>
-  )
 }
 
 export function AccountPerformance({ onClose }: { onClose: () => void }) {
