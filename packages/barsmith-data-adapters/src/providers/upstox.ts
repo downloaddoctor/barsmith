@@ -180,29 +180,19 @@ export async function upstoxConnect(token: string): Promise<void> {
   setCredential('upstox', token.trim())
   try {
     await upstoxCall('ltp', { query: { instrument_key: 'NSE_INDEX|Nifty 50' } })
-    // the quote call proves the token; the profile call throws for an Analytics Token (data only), else it names the user
-    // UDAPI1221 (static IP) is also sent for an Analytics Token, so a failed profile call can only mean data only
-    let ipBlocked = false
+    // the quote call proves the token; any failed profile call (static IP error included) means an Analytics Token
     const profile = await upstoxCall<{ data?: { user_id?: string; user_name?: string } }>(
       'profile'
-    ).catch((e: { code?: string }) => {
-      ipBlocked = e.code === 'UDAPI1221'
-      return null
-    })
-    const portfolio = !!profile && !ipBlocked
-    try {
-      setCredential(
-        'upstox:caps',
-        JSON.stringify({
-          tok: token.trim().slice(-12),
-          portfolio,
-          id: profile?.data?.user_id,
-          name: profile?.data?.user_name
-        })
-      )
-    } catch {
-      // storage blocked: the token is treated as a full account
-    }
+    ).catch(() => null)
+    setCredential(
+      'upstox:caps',
+      JSON.stringify({
+        tok: token.trim().slice(-12),
+        portfolio: !!profile,
+        id: profile?.data?.user_id,
+        name: profile?.data?.user_name
+      })
+    )
     // tell the listeners again, now that the capabilities are stored
     setCredential('upstox', token.trim())
   } catch (e) {
