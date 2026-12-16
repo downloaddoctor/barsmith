@@ -16,6 +16,8 @@ export interface Order {
   src?: string
   // closed by hand from the portfolio panel at a price the user chose
   manual?: boolean
+  // broker order number of a live execution
+  ordno?: string
 }
 
 // account holder, from the lines above the report's table

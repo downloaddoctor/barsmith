@@ -5,7 +5,13 @@ export { toCsv, toJson } from './export'
 export { toSeconds } from './normalize'
 export { detectGaps, closeGaps, createGapCloser } from './gaps'
 export { mergeBars } from './merge'
-export { instrumentId, parseInstrument, instrumentLabel, DEFAULT_TICK_SIZE } from './instrument'
+export {
+  instrumentId,
+  parseInstrument,
+  instrumentLabel,
+  instrumentKey,
+  DEFAULT_TICK_SIZE
+} from './instrument'
 export type { Instrument } from './instrument'
 export { market } from './market'
 export type { SearchHit } from './market'

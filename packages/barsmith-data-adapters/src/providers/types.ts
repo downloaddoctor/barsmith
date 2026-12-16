@@ -63,6 +63,8 @@ export interface DataProvider {
   live?: LiveStream
   // readable name of a symbol id, when it can be derived without a request
   labelOf?(symbol: string): string
+  // the symbol id without parts that only speed up lookups, so two spellings of one instrument compare equal
+  keyOf?(symbol: string): string
   // bump when cached bars written by an older version are wrong: the app drops this provider's caches once
   cacheEpoch?: number
   // free-text symbol lookup; a provider with search accepts any symbol id it returns, not only the listed ones

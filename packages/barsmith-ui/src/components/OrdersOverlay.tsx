@@ -5,6 +5,8 @@ import type { Bar, Viewport } from '@barsmith/chart-engine'
 import { symKey } from '../trading/orders'
 import { useOrders } from '../trading/ordersStore'
 import { useTrading } from '../trading/trading'
+import { instrumentKey } from '@barsmith/data-adapters'
+import { useFills } from '../trading/fills'
 import { cssColor, useScenePaint } from './SceneCanvas'
 import type { ScenePainter } from './SceneCanvas'
 
@@ -29,12 +31,21 @@ function barAt(bars: Bar[], t: number): number {
   return lo - 1
 }
 
-/** Imported broker orders of the open symbol: green arrow under the low for buys, red over the high for sells. */
+/** Imported and live broker orders of the open symbol: green arrow under the low for buys, red over the high for sells. */
 export function OrdersOverlay({ bars, viewport, symbol }: OrdersOverlayProps) {
+  const live = useFills(symbol)
   const raw = useOrders((s) => s.orders)
   const marks = useTrading((s) => (s.mode === 'paper' ? (s.paper.marks ?? NO_MARKS) : NO_MARKS))
   const splits = useSplitsFor([symKey(symbol.slice(symbol.indexOf(':') + 1))])
-  const orders = useMemo(() => adjustOrders(raw, splits), [raw, splits])
+  // imported orders carry a bare symbol, live executions an instrument id
+  const orders = useMemo(() => {
+    const key = symKey(symbol.slice(symbol.indexOf(':') + 1))
+    const id = instrumentKey(symbol)
+    return [
+      ...adjustOrders(raw, splits).filter((o) => o.sym === key),
+      ...live.filter((o) => instrumentKey(o.sym) === id)
+    ]
+  }, [raw, splits, live, symbol])
   const paint = useCallback<ScenePainter>(
     (ctx, width, height) => {
       const n = bars.length
@@ -63,7 +74,6 @@ export function OrdersOverlay({ bars, viewport, symbol }: OrdersOverlayProps) {
         ctx.restore()
       }
       if (orders.length === 0) return
-      const key = symKey(symbol.slice(symbol.indexOf(':') + 1))
       const proj = createProjection(width, height, viewport)
       const step = rtOf(bars[n - 1]) - rtOf(bars[n - 2])
       const visible = Math.max(
@@ -75,7 +85,6 @@ export function OrdersOverlay({ bars, viewport, symbol }: OrdersOverlayProps) {
       ctx.textAlign = 'center'
       const stack = new Map<string, number>()
       for (const o of orders) {
-        if (o.sym !== key) continue
         const i = barAt(bars, o.time)
         if (i < 0 || (i === n - 1 && o.time >= rtOf(bars[i]) + step)) continue
         const b = bars[i]

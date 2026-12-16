@@ -23,6 +23,12 @@ export interface Instrument {
 
 export const DEFAULT_TICK_SIZE = 0.01
 
+/** Comparable form of an instrument id: equal for every id of the same instrument. */
+export function instrumentKey(id: string): string {
+  const x = parseInstrument(id)
+  return x ? instrumentId(x.provider.id, x.provider.keyOf?.(x.symbol) ?? x.symbol) : id
+}
+
 /** Display name of an instrument id; anything else is returned as it is. */
 export function instrumentLabel(id: string): string {
   const x = parseInstrument(id)

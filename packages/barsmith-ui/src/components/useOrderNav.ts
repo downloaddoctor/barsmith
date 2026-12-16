@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react'
 import type { MutableRefObject } from 'react'
 import type { Bar } from '@barsmith/chart-engine'
-import { instrumentId } from '@barsmith/data-adapters'
+import { instrumentId, instrumentKey } from '@barsmith/data-adapters'
 import { nativeStep } from '../bars/remoteData'
 import type { Remote } from '../bars/remoteData'
 import { useOrders } from '../trading/ordersStore'
@@ -76,7 +76,7 @@ export function useOrderNav(d: Deps) {
               : ageDays <= 365
                 ? 3600
                 : 86400
-      if (o.sym === (isId ? symbolName : chartKey)) {
+      if (isId ? instrumentKey(o.sym) === instrumentKey(symbolName) : o.sym === chartKey) {
         if (d.timeframeRef.current !== tf) {
           pendingGoRef.current = { sym: o.sym, time: o.time }
           changeRef.current(tf)
@@ -94,7 +94,12 @@ export function useOrderNav(d: Deps) {
   )
   useEffect(() => {
     const p = pendingGoRef.current
-    if (!p || (p.sym !== chartKey && p.sym !== symbolName) || displayBars.length < 2) return
+    if (
+      !p ||
+      (p.sym !== chartKey && instrumentKey(p.sym) !== instrumentKey(symbolName)) ||
+      displayBars.length < 2
+    )
+      return
     const rem = d.remoteRef.current
     // the symbol or interval switch is still settling: wait for the matching data
     if (rem && (d.pendingRef.current || d.initKeyRef.current === null)) return

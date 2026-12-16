@@ -461,6 +461,8 @@ export const navia: DataProvider = {
   name: 'Navia (NSE stocks)',
   symbols: [],
   labelOf: naviaLabel,
+  // 'RVNL-EQ:9552' is 'RVNL-EQ'; a BSE id needs its scrip code
+  keyOf: (s) => (s.startsWith('BSE:') ? s : s.replace(/:\d+$/, '')),
   fetchBars: async (r) => fetchNaviaBars(await naviaToken(r.symbol), r),
   nativeInterval: naviaStep,
   quotes: async (symbols, signal) => {

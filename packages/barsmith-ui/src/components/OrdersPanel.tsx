@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { TextField } from './Field'
 import { Icon } from './Icon'
 import { Popup, PopupItem } from './Popup'
-import { Card } from './TradeCard'
+import { Card, Timeline } from './TradeCard'
 import { pnlOf, useAccount } from '../trading/tradingLayer'
 import { Modal } from './Modal'
 import type { AccountData, ClosedItem, OpenItem, PendingItem } from '../trading/accountData'
@@ -427,15 +427,7 @@ function OrdersPanel({ active, onGo }: Props) {
             subRight={o.ltp === null ? '' : num(o.ltp)}
             footLeft={o.detail}
           >
-            {o.log?.map((l, i) => (
-              <div
-                key={i}
-                className={'flex gap-2 border-t px-3 py-1 font-mono text-[11px] ' + line}
-              >
-                <span className={'shrink-0 ' + muted}>{l.time}</span>
-                <span className={'min-w-0 truncate ' + fg}>{l.text}</span>
-              </div>
-            ))}
+            {o.log && o.log.length > 0 && <Timeline events={o.log} />}
             <div className={'flex justify-end gap-2 border-t px-3 py-2 ' + line}>
               <button
                 type="button"
@@ -479,7 +471,9 @@ function OrdersPanel({ active, onGo }: Props) {
                 }
                 subRight={num(t.exit)}
                 onOpen={() => goTo(t.sym, t.side === 'BUY' ? 'SELL' : 'BUY', t.qty, t.exit, t.time)}
-              />
+              >
+                {t.log && t.log.length > 0 ? <Timeline events={t.log} /> : null}
+              </Card>
             ))}
           </div>
         ))}

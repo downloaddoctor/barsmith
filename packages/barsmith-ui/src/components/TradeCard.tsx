@@ -20,6 +20,31 @@ function Coin({ name }: { name: string }) {
   )
 }
 
+/** Activity history of an order as a vertical timeline, oldest first. */
+export function Timeline({
+  events
+}: {
+  events: { time: string; title: string; detail: string }[]
+}) {
+  return (
+    <ol className="border-t border-[color:var(--c-border)] px-3 py-2 font-mono text-[11px]">
+      {events.map((e, i) => (
+        <li key={i} className="relative pb-2 ps-4 last:pb-0">
+          <span className="absolute start-0 top-1 h-2 w-2 rounded-full bg-[color:var(--c-accent)]" />
+          {i < events.length - 1 && (
+            <span className="absolute bottom-0 start-[3.5px] top-3 w-px bg-[color:var(--c-border)]" />
+          )}
+          <span className="flex justify-between gap-2">
+            <span className={'min-w-0 break-words ' + strong}>{e.title}</span>
+            <span className={'shrink-0 ' + muted}>{e.time}</span>
+          </span>
+          <span className={'block break-words ' + muted}>{e.detail}</span>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
 /** The one card of every account: open position, pending order or closed trade. Tapping it shows the children. */
 export function Card(p: {
   name: string

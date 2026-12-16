@@ -7,6 +7,7 @@ import type { Order } from './orders'
 import { useOrders } from './ordersStore'
 import { openLotsOf, positionsOf, tradesOf } from './positions'
 import { adjustOrders, useSplitsFor } from './splits'
+import { forget, shared } from './shared'
 import { cancelLive, placePaper, useTrading } from './trading'
 import type { LiveRow } from './trading'
 
@@ -28,6 +29,13 @@ export interface OpenItem {
   note?: string
 }
 
+// one entry of an order's activity history, as the broker reported it
+export interface OrderEvent {
+  time: string
+  title: string
+  detail: string
+}
+
 export interface PendingItem {
   id: string
   sym: string
@@ -37,8 +45,8 @@ export interface PendingItem {
   price: number | null
   ltp: number | null
   detail: string
-  // history of the order, one short line per event with only what changed
-  log?: { time: string; text: string }[]
+  // activity history of the order, oldest first
+  log?: OrderEvent[]
   cancel: () => Promise<void> | void
 }
 
@@ -53,6 +61,8 @@ export interface ClosedItem {
   pnl: number
   entryTime: number | null
   time: number
+  // activity history of the entry and exit orders, oldest first
+  log?: OrderEvent[]
 }
 
 export type OrdersView = 'open' | 'pending' | 'closed'
@@ -325,6 +335,36 @@ async function history(): Promise<Raw[]> {
   return out
 }
 
+// every reader of the Upstox account goes through these, so one request serves them all
+const read = async (name: Parameters<typeof upstoxCall>[0]): Promise<Raw[]> =>
+  (await shared('upstox:' + name, 9000, () => upstoxCall<Reply>(name))).data ?? []
+const pastTrades = (): Promise<Raw[]> => shared('upstox:history', 600000, history)
+
+// executions from the past trades and today's trades
+function upstoxOrders(past: Raw[], today: Raw[]) {
+  const names = new Map<string, string>()
+  const fills = new Map<string, Order>()
+  const add = (x: Raw, price: number, time: number) => {
+    const sym = liveSym(x)
+    const side = x.transaction_type ?? 'BUY'
+    const id = sym + '|' + side + '|' + x.trade_id
+    names.set(sym, liveName(x))
+    fills.set(id, { id, sym, side, qty: x.quantity, price, time })
+  }
+  // history has the date only: end of that day, so a daily chart lands on its candle
+  for (const x of [...past].sort((a, b) => Number(a.trade_id) - Number(b.trade_id)))
+    add(x, x.price ?? 0, istSeconds(x.trade_date + ' 23:59:59'))
+  // today's trades carry the exact time and replace the history entry
+  for (const x of today)
+    add(x, x.average_price ?? 0, istSeconds(x.exchange_timestamp ?? x.order_timestamp ?? ''))
+  return { orders: [...fills.values()], names }
+}
+
+export async function upstoxFills(): Promise<Order[]> {
+  const [past, today] = await Promise.all([pastTrades(), read('trades')])
+  return upstoxOrders(past, today).orders
+}
+
 interface Snapshot {
   positions: Raw[]
   holdings: Raw[]
@@ -342,7 +382,7 @@ export function useLiveData(): AccountData {
 
   useEffect(() => {
     let off = false
-    history().then(
+    pastTrades().then(
       (rows) => {
         if (off) return
         setPast(rows)
@@ -363,7 +403,7 @@ export function useLiveData(): AccountData {
       let error = ''
       const get = async (name: Parameters<typeof upstoxCall>[0]) => {
         try {
-          return (await upstoxCall<Reply>(name)).data ?? []
+          return await read(name)
         } catch (e) {
           error = (e as Error).message
           return []
@@ -388,22 +428,7 @@ export function useLiveData(): AccountData {
     }
   }, [round])
 
-  const names = new Map<string, string>()
-  const fills = new Map<string, Order>()
-  const add = (x: Raw, price: number, time: number) => {
-    const sym = liveSym(x)
-    const side = x.transaction_type ?? 'BUY'
-    const id = sym + '|' + side + '|' + x.trade_id
-    names.set(sym, liveName(x))
-    fills.set(id, { id, sym, side, qty: x.quantity, price, time })
-  }
-  // history has the date only: end of that day, so a daily chart lands on its candle
-  for (const x of [...past].sort((a, b) => Number(a.trade_id) - Number(b.trade_id)))
-    add(x, x.price ?? 0, istSeconds(x.trade_date + ' 23:59:59'))
-  // today's trades carry the exact time and replace the history entry
-  for (const x of snap?.today ?? [])
-    add(x, x.average_price ?? 0, istSeconds(x.exchange_timestamp ?? x.order_timestamp ?? ''))
-  const orders = [...fills.values()]
+  const { orders, names } = upstoxOrders(past, snap?.today ?? [])
   const lists = bySym(orders)
 
   const held = new Map<string, OpenItem>()
@@ -429,6 +454,7 @@ export function useLiveData(): AccountData {
 
   const cancel = async (row: LiveRow) => {
     await cancelLive(row)
+    forget('upstox:')
     setRound((n) => n + 1)
   }
   const pending: PendingItem[] = [

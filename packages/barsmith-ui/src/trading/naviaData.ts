@@ -11,13 +11,14 @@ import { nameOf } from './format'
 import { ORDER_TZ } from './orders'
 import type { Order } from './orders'
 import { openLotsOf, tradesOf } from './positions'
-import type { AccountData, OpenItem, OrdersView, PendingItem } from './accountData'
+import { forget, shared } from './shared'
+import type { AccountData, OpenItem, OrderEvent, OrdersView, PendingItem } from './accountData'
 
 // what each tab needs from the API
 const NEED: Record<OrdersView, string[]> = {
   open: ['positions'],
   pending: ['orders'],
-  closed: ['trades']
+  closed: ['trades', 'orders']
 }
 
 // Navia live account (data-adapters providers/navia.ts). Row fields come from the PositionBook, ActivityOrderBook and
@@ -38,7 +39,11 @@ interface RawOrder {
   exchsts?: string
   ordno?: string
   cl_ord_id?: string
+  // running number of the activity row
+  OrderId?: number
   trgprc?: number
+  remarks?: string
+  rejreason?: string | null
   fillshares?: number
   ordenttm?: string
 }
@@ -68,29 +73,40 @@ const OPEN = /pending|modified|open|trigger/i
 // the newest working row carries the current cl_ord_id (it changes on modify) and price.
 interface Working {
   o: RawOrder
-  log: { time: string; text: string }[]
+  log: OrderEvent[]
 }
 
-// one line per event: the first shows the order, the next ones only the fields that changed since the row before
-function logOf(list: RawOrder[]): { time: string; text: string }[] {
-  const rows = [...list].sort((a, b) => (a.ordenttm ?? '').localeCompare(b.ordenttm ?? ''))
-  const out: { time: string; text: string }[] = []
-  let prev: RawOrder | null = null
-  for (const r of rows) {
-    const parts: string[] = []
-    if (!prev) {
-      parts.push([r.trantype, r.qty, r.prc ? '@ ' + r.prc : '', r.prctyp].filter(Boolean).join(' '))
-    } else {
-      if (r.prc !== prev.prc) parts.push('price ' + prev.prc + ' → ' + r.prc)
-      if (r.qty !== prev.qty) parts.push('qty ' + prev.qty + ' → ' + r.qty)
-      if (r.trgprc !== prev.trgprc) parts.push('trigger ' + prev.trgprc + ' → ' + r.trgprc)
-      if (r.prctyp !== prev.prctyp) parts.push(prev.prctyp + ' → ' + r.prctyp)
-    }
-    if (r.exchsts && r.exchsts !== prev?.exchsts) parts.push(r.exchsts)
-    prev = r
-    if (parts.length) out.push({ time: (r.ordenttm ?? '').slice(11, 19), text: parts.join(' · ') })
-  }
-  return out
+// the activity rows of one or more orders, oldest first, each as Navia reported it
+function timeline(rows: RawOrder[], orderNos: (string | undefined)[]): OrderEvent[] {
+  // TradeBook's OrderNo is the client order id (cl_ord_id), not the exchange ordno; a modify changes it, so it is
+  // first resolved to the ordno and every row of that order is taken
+  const nos = new Set(orderNos.filter(Boolean))
+  const ordnos = new Set(
+    rows.filter((r) => r.ordno && (nos.has(r.cl_ord_id) || nos.has(r.ordno))).map((r) => r.ordno)
+  )
+  // the first 'received' row has no ordno yet: it is matched by client order id
+  const ids = new Set(rows.filter((r) => ordnos.has(r.ordno)).map((r) => r.cl_ord_id))
+  return rows
+    .filter((r) => (r.ordno ? ordnos.has(r.ordno) : !!r.cl_ord_id && ids.has(r.cl_ord_id)))
+    .sort(
+      (a, b) =>
+        (a.ordenttm ?? '').localeCompare(b.ordenttm ?? '') || (a.OrderId ?? 0) - (b.OrderId ?? 0)
+    )
+    .map((r) => ({
+      time: (r.ordenttm ?? '').slice(11, 19),
+      // a 'received' row says in remarks whether it is the order, a modification or a cancellation
+      title: (/received/i.test(r.exchsts ?? '') ? r.remarks : r.exchsts) || r.remarks || '',
+      detail: [
+        r.trantype,
+        r.qty,
+        r.prc ? '@ ' + r.prc : '',
+        r.trgprc ? 'trigger ' + r.trgprc : '',
+        r.prctyp,
+        r.rejreason
+      ]
+        .filter(Boolean)
+        .join(' ')
+    }))
 }
 
 function workingOrders(rows: RawOrder[]): Working[] {
@@ -107,7 +123,7 @@ function workingOrders(rows: RawOrder[]): Working[] {
     const open = list
       .filter((o) => OPEN.test(o.exchsts ?? ''))
       .sort((a, b) => (a.ordenttm ?? '').localeCompare(b.ordenttm ?? ''))
-    if (open.length) out.push({ o: open[open.length - 1], log: logOf(list) })
+    if (open.length) out.push({ o: open[open.length - 1], log: timeline(rows, [list[0].ordno]) })
   }
   return out
 }
@@ -138,10 +154,32 @@ async function pull<K extends string, V>(
   key: K,
   extra: Record<string, unknown>
 ): Promise<V[]> {
-  const r = await naviaCall<Reply<K, V[]>>(activity, { ...a, prd: '', ...extra })
+  const r = await shared('navia:' + activity, 9000, () =>
+    naviaCall<Reply<K, V[]>>(activity, { ...a, prd: '', ...extra })
+  )
   if (r.Status && r.Status.toUpperCase() !== 'OK')
     throw new Error(r.Message ?? activity + ' failed')
   return r.ResponceDataObject?.[key] ?? []
+}
+
+function toOrders(trades: RawTrade[]): Order[] {
+  return trades
+    .filter((x) => naviaChartSym(x.ExchangeSegment, x.Symbol ?? ''))
+    .map((x) => ({
+      id: 'navia|' + (x.TradeId ?? x.OrderNo),
+      sym: naviaChartSym(x.ExchangeSegment, x.Symbol ?? '') ?? '',
+      side: x.BuySell?.toUpperCase() === 'SELL' ? 'SELL' : 'BUY',
+      qty: x.TradedQty ?? 0,
+      price: x.Price ?? 0,
+      time: tradeTime(x.TradeDate),
+      ordno: x.OrderNo
+    }))
+}
+
+export async function naviaFills(): Promise<Order[]> {
+  const a = naviaAccount()
+  if (!a) return []
+  return toOrders(await pull<'AllTrades', RawTrade>(a, 'TradeBook', 'AllTrades', {}))
 }
 
 interface Snapshot {
@@ -229,19 +267,13 @@ export function useNaviaData(): AccountData {
     }
   }, [round, view, withTrades])
 
-  const orders: Order[] = (snap?.trades ?? [])
-    .filter((x) => naviaChartSym(x.ExchangeSegment, x.Symbol ?? ''))
-    .map((x) => ({
-      id: 'navia|' + (x.TradeId ?? x.OrderNo),
-      sym: naviaChartSym(x.ExchangeSegment, x.Symbol ?? '') ?? '',
-      side: x.BuySell?.toUpperCase() === 'SELL' ? 'SELL' : 'BUY',
-      qty: x.TradedQty ?? 0,
-      price: x.Price ?? 0,
-      time: tradeTime(x.TradeDate)
-    }))
+  const orders = toOrders(snap?.trades ?? [])
   const lots = openLotsOf(orders)
-  const closed = tradesOf(orders).map((t) => ({ ...t, name: nameOf(t.sym) }))
-
+  const closed = tradesOf(orders).map((t) => ({
+    ...t,
+    name: nameOf(t.sym),
+    log: timeline(snap?.orders ?? [], [t.entryOrder.ordno, t.exitOrder.ordno])
+  }))
   const open: OpenItem[] = (snap?.positions ?? [])
     .filter((p) => Math.abs(p.netqty) > EPS && naviaChartSym(p.exch, p.tsym, p.token))
     .map((p) => {
@@ -279,6 +311,7 @@ export function useNaviaData(): AccountData {
         if (r.Status && r.Status.toUpperCase() !== 'OK')
           throw new Error(r.Message ?? 'Cancel failed')
         // NaviaReply has no StatusCode: the order may not exist any more, so refresh either way
+        forget('navia:')
         setRound((n) => n + 1)
       }
     }))
