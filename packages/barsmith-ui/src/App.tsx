@@ -72,6 +72,8 @@ import { OrdersDialog } from './components/OrdersDialog'
 import { AccountPanel } from './components/AccountPanel'
 import { useOrders } from './trading/ordersStore'
 import { useSidePanels } from './components/useSidePanels'
+import { useSymInfo } from './components/useSymInfo'
+import { useAxisTicks } from './components/useAxisTicks'
 import { adjustOrders, useSplits } from './trading/splits'
 import { symKey } from './trading/orders'
 import type { Order } from './trading/orders'
@@ -157,11 +159,6 @@ const AlertOverlay = withProf('AlertOverlay', AlertOverlayRaw)
 const ShapeOverlay = withProf('ShapeOverlay', ShapeOverlayRaw)
 const TradeOverlay = withProf('TradeOverlay', TradeOverlayRaw)
 const DrawObjectsOverlay = withProf('DrawObjectsOverlay', DrawObjectsOverlayRaw)
-
-// One shared 2D context for price-axis text measurement (created lazily).
-let priceMeasureCtx: CanvasRenderingContext2D | null = null
-let bodyFont = ''
-let bodyFontKey = -1
 
 const INITIAL_VISIBLE_BARS = 300
 // New chart: same px-per-bar as the time-axis double-click fit.
@@ -687,54 +684,8 @@ function ChartApp({ boot }: { boot: Boot }) {
   // price alerts of other instruments and script indicators watching other instruments (any provider with a stream)
   useWatchAlerts(symbolName, timeframe)
 
-  // Legend metadata (instrument class, market open/closed, source + bar step) from the active provider.
-  const [symInfo, setSymInfo] = useState<{
-    // the symbol this describes: the previous one stays until the new info arrives
-    symbol: string
-    label?: string
-    kind?: string
-    source?: string
-    open: boolean | null
-  } | null>(null)
-  const symOpenRef = useRef<boolean | null>(null)
-  symOpenRef.current = symInfo?.symbol === symbolName ? symInfo.open : null
-  useEffect(() => {
-    const rem = remoteRef.current
-    if (!rem) {
-      setSymInfo(null)
-      return
-    }
-    let dead = false
-    const source = (market.providerName(rem.id) ?? '').split(' ')[0] + ' ' + intervalLabel(rem.step)
-    const run = async () => {
-      try {
-        const i = await market.info(rem.id)
-        if (!dead) {
-          setSymInfo({
-            symbol: rem.id,
-            label: i?.label,
-            kind: i?.type,
-            source,
-            open: i?.open ?? null
-          })
-        }
-      } catch {
-        if (!dead) setSymInfo({ symbol: rem.id, source, open: null })
-      }
-    }
-    void run()
-    // refresh on each wall-clock minute change, so Open/Closed flips on time
-    let id = 0
-    const tick = () => {
-      void run()
-      id = window.setTimeout(tick, 60000 - (Date.now() % 60000) + 300)
-    }
-    id = window.setTimeout(tick, 60000 - (Date.now() % 60000) + 300)
-    return () => {
-      dead = true
-      window.clearTimeout(id)
-    }
-  }, [symbolName, streamKey])
+  // Legend metadata (instrument class, market open/closed, source + bar step) lives in useSymInfo.ts
+  const { symInfo, symOpenRef } = useSymInfo(symbolName, streamKey, remoteRef)
 
   // what the legend and the top bar show; symbolName stays the id used for data, alerts and drawings
   const displayName =
@@ -1160,85 +1111,14 @@ function ChartApp({ boot }: { boot: Boot }) {
     setViewport(viewportForWindow(displayBars, firstTime, right))
   }, [bars, timeframe])
 
-  const barSec =
-    timeframe ||
-    (displayBars.length > 1
-      ? displayBars[displayBars.length - 1].time - displayBars[displayBars.length - 2].time
-      : 60)
-
-  const timeAxisRef = useRef<HTMLDivElement>(null)
-  const measureRef = useRef<{
-    ctx: CanvasRenderingContext2D | null
-    key: string
-    widths: Map<string, number>
-  } | null>(null)
-  profStart('xTicks')
-  const xTicks = useMemo(() => {
-    const vp = viewport
-    if (!vp) return []
-    profStart('xT:style')
-    const axis = timeAxisRef.current
-    const w = axis?.clientWidth || (chartAreaRef.current?.clientWidth || window.innerWidth) - 80
-    const family = getComputedStyle(axis ?? document.body).fontFamily
-    const size = canvasSettings.textSize
-    const m = (measureRef.current ??= {
-      ctx: document.createElement('canvas').getContext('2d'),
-      key: '',
-      widths: new Map()
-    })
-    profEnd('xT:style')
-    const key = `${size}|${family}`
-    if (m.key !== key) {
-      m.key = key
-      m.widths.clear()
-    }
-    return axisTicks(displayBars, vp.left, vp.right, w, barSec, (label, major) => {
-      if (!m.ctx) return label.length * size * 0.6
-      const ck = (major ? 'b' : 'n') + label
-      let width = m.widths.get(ck)
-      if (width === undefined) {
-        m.ctx.font = `${major ? 600 : 400} ${size}px ${family}`
-        width = m.ctx.measureText(label).width
-        m.widths.set(ck, width)
-      }
-      return width
-    })
-  }, [viewport?.left, viewport?.right, displayBars, barSec, canvasSettings])
-  profEnd('xTicks')
-  const gridX = useMemo(() => xTicks.map((k) => k.t), [xTicks])
-
-  const gridY = useMemo(() => {
-    const vp = viewport
-    if (!vp) return []
-    const h = chartAreaRef.current?.clientHeight || window.innerHeight
-    const step = niceStep(vp.top - vp.bottom, Math.max(4, Math.min(16, Math.floor(h / 40))))
-    const out: number[] = []
-    if (!Number.isFinite(step) || step <= 0) return out
-    const first = Math.ceil(vp.bottom / step)
-    for (let n = 0; n < 200 && (first + n) * step <= vp.top; n++) out.push((first + n) * step)
-    return out
-  }, [viewport])
-
-  // Price axis width fits its widest label (grid ticks + last price) instead of a fixed 80px.
-  profStart('priceAxisW')
-  const priceAxisW = useMemo(() => {
-    const labels = gridY.map((v) => formatPrice(v))
-    const last = displayBars[displayBars.length - 1]
-    if (last) labels.push(formatPrice(last.close))
-    // Measure real text width (digits and separators differ), then add padding on both sides.
-    // Reuse one shared context — creating one per pan/zoom is pure GC churn.
-    const ctx = (priceMeasureCtx ??= document.createElement('canvas').getContext('2d'))
-    if (!ctx) return 80
-    if (bodyFontKey !== canvasSettings.textSize) {
-      bodyFontKey = canvasSettings.textSize
-      bodyFont = getComputedStyle(document.body).fontFamily
-    }
-    ctx.font = canvasSettings.textSize + 'px ' + bodyFont
-    let widest = 0
-    for (const s of labels) widest = Math.max(widest, ctx.measureText(s).width)
-    return Math.max(44, Math.ceil(widest) + 18)
-  }, [gridY, displayBars, canvasSettings.textSize, canvasSettings.precision])
-  profEnd('priceAxisW')
+  // Time ticks, price grid and price axis width live in useAxisTicks.ts
+  const { barSec, timeAxisRef, xTicks, gridX, gridY, priceAxisW } = useAxisTicks({
+    viewport,
+    displayBars,
+    timeframe,
+    canvasSettings,
+    chartAreaRef
+  })
 
   const clampViewport = useCallback((vp: Viewport): Viewport => {
     const b = barsRef.current
