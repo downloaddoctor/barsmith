@@ -349,7 +349,13 @@ function AccountPanelBody({
                                   show('live')
                                 })}
                               >
-                                {row(a.label, BROKER_NAMES[a.broker])}
+                                {row(
+                                  a.label,
+                                  BROKER_NAMES[a.broker],
+                                  on && data.balance !== undefined
+                                    ? amount(data.balance)
+                                    : undefined
+                                )}
                               </PopupItem>
                             )
                           })}
