@@ -653,6 +653,8 @@ async function send(req: IncomingMessage, res: ServerResponse): Promise<void> {
   let m: Msg = {}
   try {
     m = JSON.parse(text ?? '') as Msg
+    // 'null' and other non-objects parse, but reading a field of null would reject unhandled and stop the server
+    if (!m || typeof m !== 'object') throw new Error('not a message')
   } catch {
     res.writeHead(400)
     res.end()
