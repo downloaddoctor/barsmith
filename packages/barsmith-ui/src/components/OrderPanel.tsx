@@ -3,8 +3,8 @@ import type { ReactNode } from 'react'
 import { Icon } from './Icon'
 import { stepKeys, TextField } from './Field'
 import { SizeField } from './SizeField'
-import { liveBrokerNow, naviaMargin, useTrading } from '../trading/trading'
-import type { NaviaMargin } from '../trading/trading'
+import { brokerMargin as askBroker, liveBrokerNow, useTrading } from '../trading/trading'
+import type { BrokerMargin } from '../trading/trading'
 import { useTradeSettings } from '../trading/tradeSettings'
 import type { OrderType, Ticket } from '../trading/trading'
 import type { Side } from '../trading/paperEngine'
@@ -91,9 +91,9 @@ export function OrderPanel(p: Props) {
   const over = !live && margin !== null && margin > available
   const typeIdx = TYPES.indexOf(ticket.type)
 
-  // Navia tells the margin and charges of this exact order: asked again shortly after every change
-  const [brokerMargin, setBrokerMargin] = useState<NaviaMargin | null>(null)
-  const askMargin = live && liveBrokerNow() === 'navia' && ref !== null && qty > 0
+  // the live broker tells the margin and charges of this exact order: asked again shortly after every change
+  const [brokerMargin, setBrokerMargin] = useState<BrokerMargin | null>(null)
+  const askMargin = live && liveBrokerNow() !== null && ref !== null && qty > 0
   useEffect(() => {
     if (!askMargin || ref === null) {
       setBrokerMargin(null)
@@ -101,7 +101,7 @@ export function OrderPanel(p: Props) {
     }
     let stale = false
     const id = setTimeout(() => {
-      void naviaMargin(ticket, ref).then((m) => {
+      void askBroker(ticket, ref).then((m) => {
         if (!stale) setBrokerMargin(m)
       })
     }, 400)

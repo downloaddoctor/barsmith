@@ -415,6 +415,60 @@ export async function naviaMargin(t: Ticket, ltp: number): Promise<NaviaMargin |
   return { required: r.ordermargin, available: r.AvailableMargin, charges: r.charges ?? 0 }
 }
 
+export type BrokerMargin = NaviaMargin
+
+/** Margin and charges Upstox quotes for this ticket (charges/margin + charges/brokerage), the available margin from funds; null when it cannot be asked. */
+export async function upstoxMargin(t: Ticket, ltp: number): Promise<BrokerMargin | null> {
+  const key = upstoxKey(t.sym)
+  if (!key) return null
+  const price = t.type === 'LIMIT' || t.type === 'STOP' ? Number(t.price) : ltp
+  try {
+    const [m, b, f] = await Promise.all([
+      upstoxCall<{ data?: { required_margin?: number; final_margin?: number } }>('margin', {
+        body: {
+          instruments: [
+            {
+              instrument_key: key,
+              quantity: t.qty,
+              transaction_type: t.side,
+              product: t.product
+            }
+          ]
+        }
+      }),
+      upstoxCall<{ data?: { charges?: { total?: number } } }>('brokerage', {
+        query: {
+          instrument_token: key,
+          quantity: t.qty,
+          product: t.product,
+          transaction_type: t.side,
+          price
+        }
+      }).catch(() => null),
+      upstoxCall<{ data?: Record<string, any> }>('funds')
+    ])
+    const required = m.data?.final_margin ?? m.data?.required_margin
+    const d = f.data ?? {}
+    const available = d.available_margin ?? d.equity?.available_margin
+    if (required === undefined || available === undefined) return null
+    return {
+      required: Number(required),
+      available: Number(available),
+      charges: Number(b?.data?.charges?.total ?? 0)
+    }
+  } catch {
+    return null
+  }
+}
+
+/** Margin, available margin and charges of the live broker for this ticket (one shape for every broker). */
+export function brokerMargin(t: Ticket, ltp: number): Promise<BrokerMargin | null> {
+  const b = liveBrokerNow()
+  if (b === 'navia') return naviaMargin(t, ltp)
+  if (b === 'upstox') return upstoxMargin(t, ltp)
+  return Promise.resolve(null)
+}
+
 async function placeNavia(t: Ticket, ltp: number): Promise<void> {
   const target = naviaTarget(t.sym)
   const a = naviaAccount()
@@ -458,6 +512,12 @@ async function placeNavia(t: Ticket, ltp: number): Promise<void> {
 
 /** Sends a real order. With stop loss or target it is a GTT order (executes as LIMIT), else a regular v3 order. */
 export async function placeLive(t: Ticket, ltp: number): Promise<void> {
+  if (liveBrokerNow() === 'upstox') {
+    // same pre-check as Navia: a failed margin read does not block the order
+    const m = await upstoxMargin(t, ltp)
+    if (m && m.required > m.available)
+      throw new Error('Not enough margin: needs ' + m.required + ', available ' + m.available)
+  }
   await sendLive(t, ltp)
   // the account data (and the chart arrows) are asked again now, not by a timer
   ordersChanged()
