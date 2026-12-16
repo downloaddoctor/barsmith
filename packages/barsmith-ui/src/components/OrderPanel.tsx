@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Icon } from './Icon'
 import { stepKeys, TextField } from './Field'
 import { SizeField } from './SizeField'
-import { useTrading } from '../trading/trading'
+import { liveBrokerNow, naviaMargin, useTrading } from '../trading/trading'
+import type { NaviaMargin } from '../trading/trading'
 import { useTradeSettings } from '../trading/tradeSettings'
 import type { OrderType, Ticket } from '../trading/trading'
 import type { Side } from '../trading/paperEngine'
@@ -89,6 +90,37 @@ export function OrderPanel(p: Props) {
   const pct = Math.min(100, Math.round(share))
   const over = !live && margin !== null && margin > available
   const typeIdx = TYPES.indexOf(ticket.type)
+
+  // Navia tells the margin and charges of this exact order: asked again shortly after every change
+  const [brokerMargin, setBrokerMargin] = useState<NaviaMargin | null>(null)
+  const askMargin = live && liveBrokerNow() === 'navia' && ref !== null && qty > 0
+  useEffect(() => {
+    if (!askMargin || ref === null) {
+      setBrokerMargin(null)
+      return
+    }
+    let stale = false
+    const id = setTimeout(() => {
+      void naviaMargin(ticket, ref).then((m) => {
+        if (!stale) setBrokerMargin(m)
+      })
+    }, 400)
+    return () => {
+      stale = true
+      clearTimeout(id)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    askMargin,
+    ticket.sym,
+    ticket.side,
+    ticket.type,
+    ticket.qty,
+    ticket.price,
+    ticket.product,
+    ref
+  ])
+  const brokerOver = !!brokerMargin && brokerMargin.required > brokerMargin.available
 
   const setQ = (q: number) => {
     p.setQty(String(q))
@@ -377,6 +409,31 @@ export function OrderPanel(p: Props) {
           </div>
         )}
 
+        {live && brokerMargin && (
+          <div className="space-y-1 rounded-lg bg-[color:var(--c-raised)] px-3 py-2 text-[13px]">
+            <>
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="text-[color:var(--c-fg2)]">Margin required</span>
+                <span style={{ color: brokerOver ? 'var(--c-down)' : 'var(--c-strong)' }}>
+                  {fmt(brokerMargin.required)}{' '}
+                  <span className="text-[10px] text-[color:var(--c-muted)]">{ccy}</span>
+                </span>
+              </div>
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="text-[color:var(--c-fg2)]">Available margin</span>
+                <span className="text-[color:var(--c-strong)]">
+                  {fmt(brokerMargin.available)}{' '}
+                  <span className="text-[10px] text-[color:var(--c-muted)]">{ccy}</span>
+                </span>
+              </div>
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="text-[color:var(--c-fg2)]">Charges</span>
+                <span className="text-[color:var(--c-strong)]">{fmt(brokerMargin.charges)}</span>
+              </div>
+            </>
+          </div>
+        )}
+
         <div className="space-y-1 rounded-lg bg-[color:var(--c-raised)] px-3 py-2 text-[13px]">
           <div className="flex items-baseline justify-between gap-2">
             <span className="text-[color:var(--c-fg2)]">
@@ -450,7 +507,7 @@ export function OrderPanel(p: Props) {
         )}
         <button
           type="button"
-          disabled={!!(p.blocked || p.error)}
+          disabled={!!(p.blocked || p.error || brokerOver)}
           onClick={p.onSubmit}
           className="flex w-full shrink-0 flex-col items-center justify-center rounded-lg py-2.5 text-center text-[color:var(--c-on-accent)] transition-[background-color,opacity,transform] duration-200 active:scale-[0.99] disabled:opacity-40"
           style={{ background: color }}

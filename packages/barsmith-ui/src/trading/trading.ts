@@ -377,6 +377,39 @@ export function tradeKey(sym: string): string | null {
   return null
 }
 
+export interface NaviaMargin {
+  required: number
+  available: number
+  charges: number
+}
+
+/** Margin Navia asks for this ticket, the margin available and the charges (GetOrderMargin); null when it cannot be asked. */
+export async function naviaMargin(t: Ticket, ltp: number): Promise<NaviaMargin | null> {
+  const target = naviaTarget(t.sym)
+  const a = naviaAccount()
+  if (!target || !a) return null
+  const r = await naviaOrderMargin({
+    ...a,
+    exch: target.exch,
+    tsym: target.tsym,
+    qty: String(t.qty),
+    trantype: t.side === 'BUY' ? 'Buy' : 'Sell',
+    prc: t.type === 'LIMIT' || t.type === 'STOP' ? Number(t.price) : ltp,
+    prd: t.product === 'I' ? 'MIS' : 'CNC',
+    prctyp: 'Limit'
+  }).then(
+    (x) =>
+      x.ResponceDataObject as unknown as {
+        ordermargin?: number
+        AvailableMargin?: number
+        charges?: number
+      } | null,
+    () => null
+  )
+  if (!r || r.ordermargin === undefined || r.AvailableMargin === undefined) return null
+  return { required: r.ordermargin, available: r.AvailableMargin, charges: r.charges ?? 0 }
+}
+
 async function placeNavia(t: Ticket, ltp: number): Promise<void> {
   const target = naviaTarget(t.sym)
   const a = naviaAccount()
@@ -397,27 +430,9 @@ async function placeNavia(t: Ticket, ltp: number): Promise<void> {
     t.qty <= Math.abs(held.netqty)
   // margin check before sending (a failed check does not block the order)
   if (!square) {
-    const m = await naviaOrderMargin({
-      ...a,
-      exch: target.exch,
-      tsym: target.tsym,
-      qty: String(t.qty),
-      trantype,
-      prc: t.type === 'LIMIT' ? Number(t.price) : ltp,
-      prd,
-      prctyp: 'Limit'
-    }).then(
-      (r) =>
-        r.ResponceDataObject as unknown as {
-          ordermargin?: number
-          AvailableMargin?: number
-        } | null,
-      () => null
-    )
-    if (m && m.ordermargin && m.AvailableMargin !== undefined && m.ordermargin > m.AvailableMargin)
-      throw new Error(
-        'Not enough margin: needs ' + m.ordermargin + ', available ' + m.AvailableMargin
-      )
+    const m = await naviaMargin(t, ltp)
+    if (m && m.required > m.available)
+      throw new Error('Not enough margin: needs ' + m.required + ', available ' + m.available)
   }
   const r = await naviaPlaceOrder({
     IsSquareOff: square,
