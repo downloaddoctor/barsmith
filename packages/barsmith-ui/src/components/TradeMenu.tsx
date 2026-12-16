@@ -1,9 +1,7 @@
 import { useState, useSyncExternalStore } from 'react'
 import { disconnectApi, hasCredential, onCredentialChange } from '@barsmith/data-adapters'
 import { BROKER_NAMES, brokerUsable, pickBroker, useTrading } from '../trading/trading'
-import { liveBalance } from '../trading/brokerLayer'
 import { AccountScope, useAccount } from '../trading/tradingLayer'
-import { useTradeSettings } from '../trading/tradeSettings'
 import { Icon } from './Icon'
 import { Popup, PopupDivider, PopupItem, PopupSection } from './Popup'
 import { TradeSettingsDialog } from './TradeSettingsDialog'
@@ -33,13 +31,12 @@ const Stat = ({ value, label }: { value: string | number; label: string }) => (
   </div>
 )
 
-// the same three figures for any account: demo or real is only where the data comes from
-function Stats({ cash }: { cash: number }) {
-  const { kind, data } = useAccount()
-  const balance = kind === 'paper' ? (liveBalance(cash, data.open) ?? cash) : data.balance
+// the same three figures for any account: the account card already holds its balance
+function Stats() {
+  const { data, card } = useAccount()
   return (
     <div className="grid grid-cols-3 gap-1 text-center">
-      <Stat value={balance === undefined ? '--' : fmt(balance)} label="Balance" />
+      <Stat value={card.figure === undefined ? '--' : fmt(card.figure)} label={card.figureLabel} />
       <Stat value={data.open.length} label="Positions" />
       <Stat value={data.pending.length} label="Orders" />
     </div>
@@ -53,14 +50,9 @@ export function TradeMenu({ onIntegrations }: { onIntegrations: () => void }) {
   const connected = useSyncExternalStore(onCredentialChange, hasBroker)
   const mode = useTrading((s) => s.mode)
   const setMode = useTrading((s) => s.setMode)
-  const paper = useTrading((s) => s.paper)
-  const demoAccounts = useTrading((s) => s.accounts)
-  const activeId = useTrading((s) => s.activeId)
-  const capital = useTradeSettings((s) => s.capital)
+  const demoName = useTrading((s) => s.accounts.find((a) => a.id === s.activeId)?.name ?? 'Demo')
   const rows = useAccountRows()
   const live = mode === 'live' && connected
-  const cash = capital + paper.realized
-  const demoName = demoAccounts.find((a) => a.id === activeId)?.name ?? 'Demo'
   const close = () => setOpen(false)
 
   const trade = (side: 'SELL' | 'BUY') => (
@@ -116,32 +108,34 @@ export function TradeMenu({ onIntegrations }: { onIntegrations: () => void }) {
               {live ? 'Real account · ' + brokerName() : 'Demo account · ' + demoName}
             </div>
             <AccountScope kind={live ? 'live' : 'paper'}>
-              <Stats cash={cash} />
+              <Stats />
             </AccountScope>
           </div>
           <PopupSection>Accounts</PopupSection>
-          {rows.map((r) => (
-            <PopupItem
-              key={r.id}
-              active={r.active}
-              icon={badge(
-                r.name.slice(0, 1).toUpperCase(),
-                r.active ? 'var(--c-accent)' : 'var(--c-muted)',
-                'h-6 w-6'
-              )}
-              onClick={() => {
-                close()
-                r.select()
-              }}
-            >
-              <span className="min-w-0 leading-tight">
-                <span className="block truncate">{r.name}</span>
-                <span className="block truncate text-[10px] text-[color:var(--c-muted)]">
-                  {r.sub}
+          {rows
+            .filter((r) => r.kind !== 'imported')
+            .map((r) => (
+              <PopupItem
+                key={r.id}
+                active={r.active}
+                icon={badge(
+                  r.name.slice(0, 1).toUpperCase(),
+                  r.active ? 'var(--c-accent)' : 'var(--c-muted)',
+                  'h-6 w-6'
+                )}
+                onClick={() => {
+                  close()
+                  r.select()
+                }}
+              >
+                <span className="min-w-0 leading-tight">
+                  <span className="block truncate">{r.name}</span>
+                  <span className="block truncate text-[10px] text-[color:var(--c-muted)]">
+                    {r.sub}
+                  </span>
                 </span>
-              </span>
-            </PopupItem>
-          ))}
+              </PopupItem>
+            ))}
           <PopupDivider />
           <PopupItem
             icon={<Icon name="hexagon" size={16} />}

@@ -1,27 +1,22 @@
 import { useState, useSyncExternalStore } from 'react'
 import { onCredentialChange } from '@barsmith/data-adapters'
 import { GHOST_BTN, NumberField, TextField } from './Field'
-import { isCurrent, logoutBrokerAccounts, useBrokerAccounts } from '../trading/brokerAccounts'
+import { logoutBrokerAccounts } from '../trading/brokerAccounts'
 import { Icon } from './Icon'
 import { Modal } from './Modal'
 import { AccountOrders, AccountPerformance } from './OrdersPanel'
-import { AccountScope, investedOf, useAccount } from '../trading/tradingLayer'
-import { useSplitsFor } from '../trading/splits'
+import { AccountScope, useAccount } from '../trading/tradingLayer'
+import type { FundsMove } from '../trading/accountCards'
 import { amount, ccyOf } from './TradeCard'
 import { Popup, PopupDivider, PopupHeader, PopupItem, PopupSection } from './Popup'
 import { TradeSettingsDialog } from './TradeSettingsDialog'
 import { OPEN_ORDER_EVENT } from './TradeWidget'
+import { useAccountRows } from './useAccountRows'
+import type { AccountRow } from './useAccountRows'
 import type { Order } from '../trading/orders'
-import { groupOf, useOrders } from '../trading/ordersStore'
-import {
-  BROKER_NAMES,
-  brokerUsable,
-  pickBroker,
-  storedRealized,
-  useTrading
-} from '../trading/trading'
-import { DEFAULTS, useTradeSettings } from '../trading/tradeSettings'
-import { liveBalance } from '../trading/brokerLayer'
+import { useOrders } from '../trading/ordersStore'
+import { BROKER_NAMES, brokerUsable, useTrading } from '../trading/trading'
+import { DEFAULTS } from '../trading/tradeSettings'
 
 export const INTEGRATIONS_EVENT = 'barsmith:integrations'
 
@@ -32,12 +27,7 @@ const muted = 'text-[color:var(--c-muted)]'
 const onCard = 'text-[color:var(--c-on-accent)]'
 const soft = 'color-mix(in srgb, var(--c-on-accent) 70%, transparent)'
 const glass = 'color-mix(in srgb, var(--c-on-accent) 18%, transparent)'
-
-type Funds = 'deposit' | 'withdraw'
-
-// reports write names in capitals
-const titleCase = (s: string) =>
-  s.toLowerCase().replace(/(^|[\s.-])(\p{L})/gu, (_m, a: string, b: string) => a + b.toUpperCase())
+const money = (n: number) => (n < 0 ? '-' : '') + amount(Math.abs(n))
 
 /** The trading hub: account card (switch account, Trade, Deposit / Withdraw) and the orders of the shown account. */
 export function AccountPanel(p: { symbol: string; chartKey: string; onGo: (o: Order) => void }) {
@@ -64,114 +54,38 @@ function AccountPanelBody({
   const [menu, setMenu] = useState(false)
   const [settings, setSettings] = useState(false)
   const [perf, setPerf] = useState(false)
-  const [funds, setFunds] = useState<Funds | null>(null)
+  const [funds, setFunds] = useState<FundsMove | null>(null)
   const [value, setValue] = useState('')
-  const connected = useSyncExternalStore(onCredentialChange, hasBroker)
-  const mode = useTrading((s) => s.mode)
-  const setMode = useTrading((s) => s.setMode)
-  const paper = useTrading((s) => s.paper)
-  const paperAccounts = useTrading((s) => s.accounts)
-  const activeId = useTrading((s) => s.activeId)
-  const openAccount = useTrading((s) => s.openAccount)
-  const removeAccount = useTrading((s) => s.removeAccount)
-  const switchAccount = useTrading((s) => s.switchAccount)
-  const account = paperAccounts.find((a) => a.id === activeId)
+  const [newKind, setNewKind] = useState(false)
   const [newAcc, setNewAcc] = useState(false)
   const [accName, setAccName] = useState('')
   const [accCap, setAccCap] = useState('')
   const [removing, setRemoving] = useState<string | null>(null)
-  const { summary, kind, data } = useAccount()
-  const imported = kind === 'imported'
-  const pickedBroker = useTrading((s) => s.broker)
-  const realAccounts = useBrokerAccounts((s) => s.accounts)
-  const switchBroker = useBrokerAccounts((s) => s.switchTo)
-  const [newKind, setNewKind] = useState(false)
-  const activeBroker = pickBroker(pickedBroker) ?? pickedBroker
-  const brokerName = () => BROKER_NAMES[activeBroker]
-  const capital = useTradeSettings((s) => s.capital)
-  const reports = useOrders((s) => s.reports)
-  const selected = useOrders((s) => s.selected)
-  const broker = useOrders((s) => s.broker)
+  const connected = useSyncExternalStore(onCredentialChange, hasBroker)
+  const setMode = useTrading((s) => s.setMode)
+  const demoCount = useTrading((s) => s.accounts.length)
+  const openAccount = useTrading((s) => s.openAccount)
+  const rows = useAccountRows()
+  const { card } = useAccount()
 
-  // one account per report holder and broker
-  const accounts = new Map<string, { id: string; broker: string; name: string; ucc: string }>()
-  for (const [key, r] of Object.entries(reports)) {
-    const id = groupOf(key, r)
-    accounts.set(id + '|' + r.broker, {
-      id,
-      broker: r.broker,
-      name: r.name ? titleCase(r.name) : r.broker,
-      ucc: r.ucc ?? ''
-    })
-  }
-  const list = [...accounts.values()]
-  const shown = list.filter(
-    (a) => (!selected || a.id === selected) && (!broker || a.broker === broker)
-  )
-
-  const allOrders = useOrders((s) => s.all)
-  const splits = useSplitsFor([...new Set(allOrders.map((o) => o.sym))].sort())
-  // invested amount of one imported account, or of all of them
-  const heldBy = (a?: { id: string; broker: string }) =>
-    investedOf(
-      a
-        ? allOrders.filter(
-            (o) =>
-              !!o.src &&
-              groupOf(o.src, reports[o.src]) === a.id &&
-              reports[o.src]?.broker === a.broker
-          )
-        : allOrders,
-      splits
-    )
-  const live = kind === 'live'
-  const balance = capital + paper.realized
-  // the demo card moves with the open P&L at live prices like the live brokers (liveBalance); withdraw checks keep using the cash
-  const equity = kind === 'paper' ? (liveBalance(balance, data.open) ?? balance) : balance
-  // the card keeps cash plus open P&L (paper, live) or what is invested (reports)
-  const figure = imported
-    ? summary.ready
-      ? summary.cost
-      : undefined
-    : live
-      ? data.balance
-      : equity
-  const ccy = imported || live ? 'INR' : ccyOf(Object.keys(paper.positions)[0] ?? symbol)
+  const ccy = card.ccy ?? ccyOf(card.ccyFrom ?? symbol)
   const n = Number(value)
-  const valid = n > 0 && (funds !== 'withdraw' || n <= balance)
-
-  const title = imported
-    ? shown.length === 1
-      ? shown[0].name
-      : 'All accounts'
-    : live
-      ? brokerName()
-      : (account?.name ?? 'Demo')
-  const subtitle = imported
-    ? [...new Set(shown.map((a) => a.broker))].join(', ')
-    : live
-      ? 'Standard'
-      : 'Standard · ' + (account?.number ?? '')
+  const valid = n > 0 && (funds !== 'withdraw' || n <= (card.funds?.max ?? 0))
+  const doomed = rows.find((r) => r.id === removing)
+  const own = rows.filter((r) => r.kind !== 'imported')
+  const reports = rows.filter((r) => r.kind === 'imported')
 
   const pick = (fn: () => void) => () => {
     setMenu(false)
     fn()
   }
-  const show = (next: 'paper' | 'live') => {
-    useOrders.getState().setImported(false)
-    setMode(next)
-  }
-  const showReport = (id: string, name: string) => {
-    useOrders.getState().select(id, name)
-    useOrders.getState().setImported(true)
-  }
-  const openFunds = (f: Funds) => {
+  const openFunds = (f: FundsMove) => {
     setValue('')
     setFunds(f)
   }
   const applyFunds = () => {
     if (!funds || !valid) return
-    useTradeSettings.getState().set({ capital: capital + (funds === 'deposit' ? n : -n) })
+    card.funds?.apply(funds, n)
     setFunds(null)
   }
 
@@ -191,30 +105,54 @@ function AccountPanelBody({
     </button>
   )
 
-  const base = live ? 'var(--c-up)' : 'var(--c-accent)'
-
-  // account rows of the switch popup
-  const avatar = (name: string, on: boolean) => (
-    <span
-      className={
-        'flex h-7 w-7 items-center justify-center rounded-full text-xs font-semibold ' +
-        (on
-          ? 'bg-[color:var(--c-accent)] text-[color:var(--c-on-accent)]'
-          : 'bg-[color:var(--c-raised)] text-[color:var(--c-fg)]')
-      }
-    >
-      {name.slice(0, 1).toUpperCase()}
-    </span>
-  )
-  const row = (name: string, sub: string, value?: string) => (
-    <span className="flex min-w-0 flex-1 items-center justify-between gap-2">
-      <span className="min-w-0 leading-tight">
-        <span className="block truncate">{name}</span>
-        <span className={'block truncate text-[10px] ' + muted}>{sub}</span>
-      </span>
-      {value && <span className="shrink-0 font-mono text-[11px]">{value}</span>}
-    </span>
-  )
+  // one row of the switch popup, the same for every account
+  const item = (r: AccountRow) => {
+    const figure = r.active ? (card.figure ?? r.value) : r.value
+    return (
+      <PopupItem
+        key={r.id}
+        active={r.active}
+        icon={
+          <span
+            className={
+              'flex h-7 w-7 items-center justify-center rounded-full text-xs font-semibold ' +
+              (r.active
+                ? 'bg-[color:var(--c-accent)] text-[color:var(--c-on-accent)]'
+                : 'bg-[color:var(--c-raised)] text-[color:var(--c-fg)]')
+            }
+          >
+            {r.name.slice(0, 1).toUpperCase()}
+          </span>
+        }
+        onClick={pick(r.select)}
+        action={
+          r.remove && (
+            <button
+              type="button"
+              title="Remove account"
+              onClick={pick(() => setRemoving(r.id))}
+              className={
+                'invisible group-focus-within:visible group-hover:visible max-md:visible hover:text-[color:var(--c-down)] ' +
+                muted
+              }
+            >
+              <Icon name="trash-2" size={14} />
+            </button>
+          )
+        }
+      >
+        <span className="flex min-w-0 flex-1 items-center justify-between gap-2">
+          <span className="min-w-0 leading-tight">
+            <span className="block truncate">{r.name}</span>
+            <span className={'block truncate text-[10px] ' + muted}>{r.sub}</span>
+          </span>
+          {figure !== undefined && (
+            <span className="shrink-0 font-mono text-[11px]">{money(figure)}</span>
+          )}
+        </span>
+      </PopupItem>
+    )
+  }
 
   return (
     <div className="scroll-area flex min-h-0 flex-1 flex-col overflow-y-auto !py-0">
@@ -225,9 +163,9 @@ function AccountPanelBody({
             aspectRatio: '1.9 / 1',
             background:
               'linear-gradient(135deg, ' +
-              base +
+              card.tone +
               ' 0%, color-mix(in srgb, ' +
-              base +
+              card.tone +
               ' 55%, black) 100%)'
           }}
         >
@@ -245,9 +183,9 @@ function AccountPanelBody({
           <div className="relative flex h-full flex-col justify-between">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0 leading-tight">
-                <div className={'truncate text-sm font-semibold ' + onCard}>{title}</div>
+                <div className={'truncate text-sm font-semibold ' + onCard}>{card.title}</div>
                 <div className="truncate text-[11px]" style={{ color: soft }}>
-                  {subtitle}
+                  {card.subtitle}
                 </div>
               </div>
               <div className="flex shrink-0 items-center gap-1.5">
@@ -255,7 +193,7 @@ function AccountPanelBody({
                   className={'rounded-full px-2 py-0.5 text-[11px] font-semibold ' + onCard}
                   style={{ background: glass }}
                 >
-                  {imported ? 'Imported' : live ? 'Real' : 'Demo'}
+                  {card.badge}
                 </span>
                 <button
                   type="button"
@@ -298,95 +236,9 @@ function AccountPanelBody({
                         </button>
                       </PopupHeader>
                       <PopupSection>Accounts</PopupSection>
-                      {paperAccounts.map((a) => {
-                        const on = !imported && !live && a.id === activeId
-                        const total =
-                          a.id === activeId
-                            ? equity
-                            : (a.capital ?? DEFAULTS.capital) + storedRealized(a.id)
-                        return (
-                          <PopupItem
-                            key={a.id}
-                            active={on}
-                            icon={avatar(a.name, on)}
-                            onClick={pick(() => {
-                              show('paper')
-                              switchAccount(a.id)
-                            })}
-                            action={
-                              paperAccounts.length > 1 && (
-                                <button
-                                  type="button"
-                                  title="Remove account"
-                                  onClick={pick(() => setRemoving(a.id))}
-                                  className={
-                                    'invisible group-focus-within:visible group-hover:visible max-md:visible hover:text-[color:var(--c-down)] ' +
-                                    muted
-                                  }
-                                >
-                                  <Icon name="trash-2" size={14} />
-                                </button>
-                              )
-                            }
-                          >
-                            {row(
-                              a.name,
-                              'Demo · ' + a.number,
-                              (total < 0 ? '-' : '') + amount(Math.abs(total))
-                            )}
-                          </PopupItem>
-                        )
-                      })}
-                      {realAccounts.length > 0 && (
-                        <>
-                          {/* demo and real accounts are one list */}
-                          {realAccounts.map((a) => {
-                            const on = live && activeBroker === a.broker && isCurrent(a)
-                            return (
-                              <PopupItem
-                                key={a.id}
-                                active={on}
-                                icon={avatar(a.label, on)}
-                                onClick={pick(() => {
-                                  switchBroker(a.id)
-                                  show('live')
-                                })}
-                              >
-                                {row(
-                                  a.label,
-                                  'Real · ' + BROKER_NAMES[a.broker],
-                                  on && data.balance !== undefined
-                                    ? amount(data.balance)
-                                    : undefined
-                                )}
-                              </PopupItem>
-                            )
-                          })}
-                        </>
-                      )}
-                      {list.length > 0 && <PopupSection>Imported</PopupSection>}
-                      {list.map((a) => {
-                        const on = imported && selected === a.id && broker === a.broker
-                        return (
-                          <PopupItem
-                            key={a.id + '|' + a.broker}
-                            active={on}
-                            icon={avatar(a.name, on)}
-                            onClick={pick(() => showReport(a.id, a.broker))}
-                          >
-                            {row(a.name, a.broker, amount(heldBy(a)))}
-                          </PopupItem>
-                        )
-                      })}
-                      {list.length > 1 && (
-                        <PopupItem
-                          active={imported && !selected && !broker}
-                          icon={avatar('All', imported && !selected && !broker)}
-                          onClick={pick(() => showReport('', ''))}
-                        >
-                          {row('All imported', list.length + ' reports', amount(heldBy()))}
-                        </PopupItem>
-                      )}
+                      {own.map(item)}
+                      {reports.length > 0 && <PopupSection>Imported</PopupSection>}
+                      {reports.map(item)}
                       <PopupDivider />
                       <div className="grid grid-cols-2">
                         <PopupItem
@@ -430,21 +282,21 @@ function AccountPanelBody({
 
             <div className="min-w-0 text-start">
               <div className="text-[11px]" style={{ color: soft }}>
-                {imported ? 'Invested' : 'Balance'}
+                {card.figureLabel}
               </div>
               <div className="flex items-baseline gap-1.5">
                 <span className={'truncate font-mono text-2xl font-semibold ' + onCard}>
-                  {figure === undefined ? '--' : (figure < 0 ? '-' : '') + amount(Math.abs(figure))}
+                  {card.figure === undefined ? '--' : money(card.figure)}
                 </span>
                 <span className="text-xs" style={{ color: soft }}>
                   {ccy}
                 </span>
-                {live && data.refresh && (
+                {card.refresh && (
                   <button
                     type="button"
                     title="Refresh balance"
                     aria-label="Refresh balance"
-                    onClick={() => data.refresh?.()}
+                    onClick={() => card.refresh?.()}
                     className="flex items-center self-center rounded p-1 hover:brightness-125"
                     style={{ color: soft }}
                   >
@@ -494,7 +346,8 @@ function AccountPanelBody({
                   onClose={() => setNewAcc(false)}
                   onCancel={() => setNewAcc(false)}
                   onOk={() => {
-                    show('paper')
+                    useOrders.getState().setImported(false)
+                    setMode('paper')
                     openAccount(accName, Number(accCap))
                     setNewAcc(false)
                   }}
@@ -508,7 +361,7 @@ function AccountPanelBody({
                     <span className={'mb-1 block text-xs ' + muted}>Account name</span>
                     <TextField
                       className="w-full"
-                      placeholder={'Account ' + (paperAccounts.length + 1)}
+                      placeholder={'Account ' + (demoCount + 1)}
                       value={accName}
                       onChange={(e) => setAccName(e.target.value)}
                     />
@@ -524,13 +377,13 @@ function AccountPanelBody({
                   </label>
                 </Modal>
               )}
-              {removing !== null && (
+              {doomed && (
                 <Modal
                   title="Remove account"
                   onClose={() => setRemoving(null)}
                   onCancel={() => setRemoving(null)}
                   onOk={() => {
-                    removeAccount(removing)
+                    doomed.remove?.()
                     setRemoving(null)
                   }}
                   okLabel="Remove"
@@ -539,8 +392,8 @@ function AccountPanelBody({
                   align="center"
                 >
                   <p className="text-sm text-[color:var(--c-fg)]">
-                    {paperAccounts.find((a) => a.id === removing)?.name} will be removed with its
-                    positions, orders and trade history. This cannot be undone.
+                    {doomed.name} will be removed with its positions, orders and trade history. This
+                    cannot be undone.
                   </p>
                 </Modal>
               )}
@@ -551,17 +404,17 @@ function AccountPanelBody({
                 'Trade',
                 'circle-dollar-sign',
                 () => window.dispatchEvent(new Event(OPEN_ORDER_EVENT)),
-                imported
+                !card.canTrade
               )}
-              {action('Deposit', 'arrow-down', () => openFunds('deposit'), live || imported)}
-              {action('Withdraw', 'arrow-up-right', () => openFunds('withdraw'), live || imported)}
+              {action('Deposit', 'arrow-down', () => openFunds('deposit'), !card.funds)}
+              {action('Withdraw', 'arrow-up-right', () => openFunds('withdraw'), !card.funds)}
             </div>
           </div>
         </div>
       </div>
 
       <div className="mt-3 flex flex-1 flex-col px-3 pb-2">
-        <AccountOrders active={imported ? chartKey : symbol} onGo={onGo} />
+        <AccountOrders active={card.byChart ? chartKey : symbol} onGo={onGo} />
       </div>
 
       {settings && <TradeSettingsDialog onClose={() => setSettings(false)} />}
@@ -579,7 +432,7 @@ function AccountPanelBody({
           enterOk
         >
           <label className="block">
-            <span className={'mb-1 block text-xs ' + muted}>Paper money amount ({ccy})</span>
+            <span className={'mb-1 block text-xs ' + muted}>Amount ({ccy})</span>
             <NumberField
               className="w-full"
               min={0}

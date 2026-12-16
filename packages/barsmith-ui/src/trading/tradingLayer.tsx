@@ -7,6 +7,8 @@ import type { ReactNode } from 'react'
 import { useImportedData } from './importedData'
 import { usePaperData } from './paperData'
 import { useLiveData } from './upstoxData'
+import { useBrokerCard, useImportedCard, usePaperCard } from './accountCards'
+import type { AccountCard } from './accountCards'
 import type { AccountData, OpenItem } from './accountTypes'
 import type { Order } from './orders'
 import { positionsOf } from './positions'
@@ -38,6 +40,7 @@ export interface AccountView {
   kind: AccountKind
   data: AccountData
   summary: AccountSummary
+  card: AccountCard
 }
 
 export const pnlOf = (p: OpenItem): number | null =>
@@ -66,36 +69,34 @@ export function useAccount(): AccountView {
   return v
 }
 
-function Provide({
-  kind,
-  data,
-  children
-}: {
-  kind: AccountKind
-  data: AccountData
-  children: ReactNode
-}) {
-  return <Ctx.Provider value={{ kind, data, summary: summarize(data) }}>{children}</Ctx.Provider>
+function Provide({ children, ...view }: AccountView & { children: ReactNode }) {
+  return <Ctx.Provider value={view}>{children}</Ctx.Provider>
 }
 
-// one component per source: each calls only its own hook, so the others never poll
+// one component per source: each calls only its own hooks, so the others never poll
 function PaperScope({ children }: { children: ReactNode }) {
+  const data = usePaperData()
+  const card = usePaperCard(data)
   return (
-    <Provide kind="paper" data={usePaperData()}>
+    <Provide kind="paper" data={data} summary={summarize(data)} card={card}>
       {children}
     </Provide>
   )
 }
 function UpstoxScope({ children }: { children: ReactNode }) {
+  const data = useLiveData()
+  const card = useBrokerCard(data, 'upstox')
   return (
-    <Provide kind="live" data={useLiveData()}>
+    <Provide kind="live" data={data} summary={summarize(data)} card={card}>
       {children}
     </Provide>
   )
 }
 function NaviaScope({ children }: { children: ReactNode }) {
+  const data = useNaviaData()
+  const card = useBrokerCard(data, 'navia')
   return (
-    <Provide kind="live" data={useNaviaData()}>
+    <Provide kind="live" data={data} summary={summarize(data)} card={card}>
       {children}
     </Provide>
   )
@@ -112,8 +113,11 @@ function LiveScope({ children }: { children: ReactNode }) {
   )
 }
 function ImportedScope({ children }: { children: ReactNode }) {
+  const data = useImportedData()
+  const summary = summarize(data)
+  const card = useImportedCard(summary)
   return (
-    <Provide kind="imported" data={useImportedData()}>
+    <Provide kind="imported" data={data} summary={summary} card={card}>
       {children}
     </Provide>
   )
