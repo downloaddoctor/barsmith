@@ -2,7 +2,6 @@ import { ProxyGate } from './components/ProxySetup'
 import { useProxyState } from './components/ProxyStatus'
 import { GlobalTooltip } from './components/Tooltip'
 import { Splash } from './components/Splash'
-import { demoTick } from './bars/demoData'
 import { useLayouts } from './chart/layoutManager'
 import { Fragment, Suspense, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
@@ -72,6 +71,7 @@ import { OrdersDialog } from './components/OrdersDialog'
 import { AccountPanel } from './components/AccountPanel'
 import { useOrders } from './trading/ordersStore'
 import { useSidePanels } from './components/useSidePanels'
+import { useLiveFeed } from './components/useLiveFeed'
 import { useSymInfo } from './components/useSymInfo'
 import { useAxisTicks } from './components/useAxisTicks'
 import { adjustOrders, useSplits } from './trading/splits'
@@ -117,7 +117,7 @@ import {
   nativeStep,
   parseKey
 } from './bars/remoteData'
-import { archived, fullHistory, liveFeed, openWindow, savedOlder } from './bars/barRepo'
+import { archived, fullHistory, openWindow, savedOlder } from './bars/barRepo'
 import { startTestLab, type LabView } from './dev/testLab'
 import type { Boot, Remote } from './bars/remoteData'
 import { FloatingToolbar } from './components/FloatingToolbar'
@@ -364,7 +364,6 @@ function ChartApp({ boot }: { boot: Boot }) {
   const endShownRef = useRef('')
   // key of the open provider symbol+step (changes in showRemote), so the live socket follows symbol and timeframe
   const [streamKey, setStreamKey] = useState(boot.remote?.key ?? '')
-  const streamUpRef = useRef(false)
   const [importOpen, setImportOpen] = useState(false)
   const [ordersOpen, setOrdersOpen] = useState(false)
   useEffect(() => {
@@ -596,80 +595,17 @@ function ChartApp({ boot }: { boot: Boot }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // Live feed: while Live is on and a provider symbol is open, poll every 5s for candles after the last stored
-  // one (real data, no simulation), append and persist. Disabled during replay.
-  useEffect(() => {
-    if (!liveMode || replay.active) return
-    // while the live socket is up it delivers the candles; polling stays as the fallback when it is down
-    const id = window.setInterval(() => {
-      if (!streamUpRef.current) void syncRemote(true)
-    }, 5000)
-    return () => window.clearInterval(id)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [liveMode, replay.active])
-
-  // Live stream of the chart symbol, from whatever its provider declares (DataProvider.live), independent of the Live
-  // toggle. Every (re)connect runs syncRemote to fill anything missed meanwhile.
-  useEffect(() => {
-    // a closed socket reports nothing, so clear the flag or symbols without a stream would never poll
-    streamUpRef.current = false
-    const rem = remoteRef.current
-    // null for providers without a stream, and for daily+ steps of tick feeds (they do not align to a tick bucket)
-    const feed = rem ? liveFeed(rem) : null
-    if (replay.active || !rem || !feed) return
-    // ticks carry no volume or exact OHLC, so a minute poll reconciles the forming bar
-    const reconcile = feed.ticks ? window.setInterval(() => void syncRemote(true), 60000) : 0
-    let lastFix = 0
-    const stop = feed.open(
-      () => (remoteRef.current === rem ? rawBarsRef.current : null),
-      (next) => {
-        rawBarsRef.current = next
-        setBaseBars(closeGaps(next))
-      },
-      () => {
-        if (Date.now() - lastFix > 5000) {
-          lastFix = Date.now()
-          void syncRemote()
-        }
-      },
-      (up) => {
-        streamUpRef.current = up
-        if (up) void syncRemote()
-      }
-    )
-    return () => {
-      window.clearInterval(reconcile)
-      stop()
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [streamKey, replay.active])
-
-  // Live off: a provider chart without a connected stream still refreshes its forming candle every minute.
-  useEffect(() => {
-    if (liveMode || replay.active) return
-    // aligned to the wall-clock minute change (+0.3 s), so the new candle lands as the countdown ends
-    let id = 0
-    const tick = () => {
-      if (!streamUpRef.current) void syncRemote(true)
-      id = window.setTimeout(tick, 60000 - (Date.now() % 60000) + 300)
-    }
-    id = window.setTimeout(tick, 60000 - (Date.now() % 60000) + 300)
-    return () => window.clearTimeout(id)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [liveMode, replay.active])
-
-  // Demo feed: moves the last candle and opens a new one every minute, like a live stream.
-  useEffect(() => {
-    if (!demoRef.current || replay.active) return
-    const id = window.setInterval(() => {
-      if (!demoRef.current || remoteRef.current) return
-      const next = demoTick(rawBarsRef.current)
-      rawBarsRef.current = next
-      setBaseBars(closeGaps(next))
-    }, 700)
-    return () => window.clearInterval(id)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [replay.active])
+  useLiveFeed({
+    liveMode,
+    replayActive: replay.active,
+    streamKey,
+    remoteRef,
+    rawBarsRef,
+    demoRef,
+    closeGaps,
+    setBaseBars,
+    syncRemote
+  })
 
   // The proxy came up while demo candles are shown: open the real default symbol (the chart dims while it loads).
   const proxyUp = useProxyState().up
