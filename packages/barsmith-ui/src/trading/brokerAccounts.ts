@@ -17,7 +17,7 @@ import type { Broker } from './trading'
 // the app (shared cache, cash, broker layer) keeps reading one active login per broker and drops its caches on change.
 const KEY = 'brokerAccounts'
 const SLOTS: Record<Broker, string[]> = {
-  upstox: ['upstox'],
+  upstox: ['upstox', 'upstox:caps'],
   navia: ['navia', 'navia:account', 'navia:apikey']
 }
 

@@ -181,7 +181,7 @@ export async function upstoxConnect(token: string): Promise<void> {
   try {
     await upstoxCall('ltp', { query: { instrument_key: 'NSE_INDEX|Nifty 50' } })
     // the quote call proves the token; the profile call throws for an Analytics Token (data only), else it names the user
-    // UDAPI1221 = an Access Token used from an IP that is not the account's static IP: still an account token
+    // UDAPI1221 (static IP) is also sent for an Analytics Token, so a failed profile call can only mean data only
     let ipBlocked = false
     const profile = await upstoxCall<{ data?: { user_id?: string; user_name?: string } }>(
       'profile'
@@ -189,10 +189,10 @@ export async function upstoxConnect(token: string): Promise<void> {
       ipBlocked = e.code === 'UDAPI1221'
       return null
     })
-    const portfolio = !!profile || ipBlocked
+    const portfolio = !!profile && !ipBlocked
     try {
-      localStorage.setItem(
-        'barsmith.upstoxCaps',
+      setCredential(
+        'upstox:caps',
         JSON.stringify({
           tok: token.trim().slice(-12),
           portfolio,
@@ -215,7 +215,7 @@ export async function upstoxConnect(token: string): Promise<void> {
 /** What the stored Upstox token can do; null when unknown (older connection). portfolio=false: data only (Analytics Token). */
 export function upstoxCaps(): { portfolio: boolean; id?: string; name?: string } | null {
   try {
-    const c = JSON.parse(localStorage.getItem('barsmith.upstoxCaps') ?? 'null') as {
+    const c = JSON.parse(getCredential('upstox:caps') ?? 'null') as {
       tok: string
       portfolio: boolean
       id?: string
