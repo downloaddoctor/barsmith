@@ -1,5 +1,6 @@
 import { apiCall, getCredential, hasCredential, registerApi, setCredential, wsTarget } from '../api'
 import { openSocket } from './live'
+import { normalizeExchange } from '../exchange'
 import { protoFields } from './proto'
 import type { ApiEndpoint, CallArgs } from '../api'
 import { finalize, toBar } from '../normalize'
@@ -375,7 +376,7 @@ async function search(query: string, signal?: AbortSignal): Promise<ProviderSymb
     id: x.instrument_key,
     label: x.trading_symbol,
     name: x.name,
-    exchange: x.segment,
+    exchange: normalizeExchange(x.segment),
     type: x.segment.endsWith('_INDEX')
       ? 'INDEX'
       : x.segment.endsWith('_EQ')
@@ -429,7 +430,7 @@ async function info(
     }
   }
   const type = segment.endsWith('_INDEX') ? 'INDEX' : segment.endsWith('_EQ') ? 'EQUITY' : undefined
-  return { type, exchange: segment, open: indiaMarketOpen(segment), label }
+  return { type, exchange: normalizeExchange(segment), open: indiaMarketOpen(segment), label }
 }
 
 // Upstox sends no market status, so the fixed Indian session hours (IST, Mon-Fri) decide: NSE/BSE 09:15-15:30,

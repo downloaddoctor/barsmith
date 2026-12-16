@@ -13,6 +13,7 @@ export {
   DEFAULT_TICK_SIZE
 } from './instrument'
 export type { Instrument } from './instrument'
+export { normalizeExchange, cleanTicker } from './exchange'
 export { market } from './market'
 export type { SearchHit } from './market'
 export { PROVIDERS, applyUpdate } from './providers'

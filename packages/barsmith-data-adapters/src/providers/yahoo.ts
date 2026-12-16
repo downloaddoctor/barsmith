@@ -1,6 +1,7 @@
 import { finalize, toBar } from '../normalize'
 import { apiFetch, registerApi, wsTarget } from '../api'
 import { openSocket } from './live'
+import { cleanTicker, normalizeExchange } from '../exchange'
 import { protoFields } from './proto'
 import type { Bar } from '../types'
 import type { DataProvider, FetchRange, ProviderSymbol, Quote } from './types'
@@ -237,9 +238,9 @@ async function search(query: string, signal?: AbortSignal): Promise<ProviderSymb
     if (!x.symbol || (x.quoteType && !TYPES.has(x.quoteType))) continue
     out.push({
       id: x.symbol,
-      label: x.symbol,
+      label: cleanTicker(x.symbol),
       name: x.longname ?? x.shortname,
-      exchange: x.exchDisp,
+      exchange: normalizeExchange(x.exchDisp),
       type: x.quoteType
     })
   }
@@ -284,7 +285,11 @@ async function info(
     reg && typeof reg.start === 'number' && typeof reg.end === 'number'
       ? now >= reg.start && now < reg.end
       : null
-  return { type: m?.instrumentType, exchange: m?.fullExchangeName ?? m?.exchangeName, open }
+  return {
+    type: m?.instrumentType,
+    exchange: normalizeExchange(m?.fullExchangeName ?? m?.exchangeName),
+    open
+  }
 }
 
 // Unofficial quote stream: JSON {type:'pricing', message:<base64 protobuf PricingData>}; id (1), price (2) and

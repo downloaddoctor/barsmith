@@ -1,4 +1,5 @@
 import { PROVIDERS } from './providers'
+import { cleanTicker } from './exchange'
 
 // One identity per instrument across the app: '<provider>:<symbol>'. Imported datasets keep their plain name.
 export const instrumentId = (providerId: string, symbol: string) => providerId + ':' + symbol
@@ -34,5 +35,5 @@ export function instrumentLabel(id: string): string {
   const x = parseInstrument(id)
   if (!x) return id
   const listed = x.provider.symbols.find((s) => s.id === x.symbol)?.label
-  return listed ?? x.provider.labelOf?.(x.symbol) ?? x.symbol
+  return cleanTicker(listed ?? x.provider.labelOf?.(x.symbol) ?? x.symbol)
 }
