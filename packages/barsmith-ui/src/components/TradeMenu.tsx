@@ -1,19 +1,23 @@
 import { useState, useSyncExternalStore } from 'react'
 import { disconnectApi, hasCredential, onCredentialChange } from '@barsmith/data-adapters'
+import { BROKER_NAMES, pickBroker, useTrading as useBrokerPick } from '../trading/trading'
 import { Icon } from './Icon'
 import { Popup, PopupDivider, PopupItem } from './Popup'
 import { TradeSettingsDialog } from './TradeSettingsDialog'
 import { useTrading } from '../trading/trading'
 import { useTradeSettings } from '../trading/tradeSettings'
 
-const BROKER = 'upstox'
+const BROKERS = ['upstox', 'navia'] as const
+const hasBroker = () => BROKERS.some((b) => hasCredential(b))
+const brokerName = () => BROKER_NAMES[pickBroker(useBrokerPick.getState().broker) ?? 'upstox']
 const fmt = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 2 })
 
 /** TopBar 'Trade' pill: broker badge + label, chevron opens the account menu. With a broker connected, the menu starts with a Paper / Live switch. */
 export function TradeMenu({ onIntegrations }: { onIntegrations: () => void }) {
   const [open, setOpen] = useState(false)
   const [settings, setSettings] = useState(false)
-  const connected = useSyncExternalStore(onCredentialChange, () => hasCredential(BROKER))
+  const connected = useSyncExternalStore(onCredentialChange, hasBroker)
+  useBrokerPick((s) => s.broker)
   const mode = useTrading((s) => s.mode)
   const setMode = useTrading((s) => s.setMode)
   const paper = useTrading((s) => s.paper)
@@ -85,7 +89,7 @@ export function TradeMenu({ onIntegrations }: { onIntegrations: () => void }) {
       <div className="flex h-7 items-center overflow-hidden rounded-full border border-[color:var(--c-border2)] bg-[color:var(--c-raised)]">
         <button
           type="button"
-          title={'Trade (' + (live ? 'Upstox' : 'Paper') + ')'}
+          title={'Trade (' + (live ? brokerName() : 'Paper') + ')'}
           onClick={() => setOpen((v) => !v)}
           className="flex h-full items-center gap-1.5 pl-1.5 pr-2 text-xs font-semibold text-[color:var(--c-strong)] transition-colors hover:bg-[color:var(--c-border)]"
         >
@@ -113,7 +117,7 @@ export function TradeMenu({ onIntegrations }: { onIntegrations: () => void }) {
             {connected && (
               <div className="flex gap-0.5 rounded-full bg-[color:var(--c-border)] p-0.5">
                 {seg('paper', 'Paper', 'P')}
-                {seg('live', 'Upstox', 'U')}
+                {seg('live', brokerName(), brokerName()[0])}
               </div>
             )}
             <div className="flex items-center justify-between text-[11px]">
@@ -124,7 +128,7 @@ export function TradeMenu({ onIntegrations }: { onIntegrations: () => void }) {
                     background: live ? 'var(--c-down)' : 'var(--c-accent)'
                   }}
                 />
-                {live ? 'Live account · Upstox' : 'Paper account'}
+                {live ? 'Live account · ' + brokerName() : 'Paper account'}
               </span>
               {!connected && (
                 <button
@@ -159,7 +163,7 @@ export function TradeMenu({ onIntegrations }: { onIntegrations: () => void }) {
           <PopupDivider />
           <PopupItem
             icon={<Icon name="folder" size={16} />}
-            hint={connected ? undefined : 'Upstox'}
+            hint={connected ? undefined : 'Upstox, Navia'}
             onClick={() => {
               close()
               onIntegrations()
@@ -176,7 +180,7 @@ export function TradeMenu({ onIntegrations }: { onIntegrations: () => void }) {
                 onClick={() => {
                   close()
                   setMode('paper')
-                  void disconnectApi(BROKER)
+                  for (const b of BROKERS) if (hasCredential(b)) void disconnectApi(b)
                 }}
               >
                 Log out

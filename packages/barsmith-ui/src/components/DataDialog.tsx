@@ -92,7 +92,7 @@ function Flow({ api, onDone }: { api: ProviderApi; onDone: () => void }) {
     setErr('')
     try {
       const out = await step.run(values)
-      if (i + 1 >= steps.length) onDone()
+      if (i + 1 >= steps.length || step.skipRest?.(values)) onDone()
       else {
         setMsg(out ?? '')
         setI(i + 1)

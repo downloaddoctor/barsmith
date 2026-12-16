@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { formatPrice } from '@barsmith/chart-engine'
 import { hasCredential, parseInstrument } from '@barsmith/data-adapters'
+import { liveBrokerNow } from '../trading/trading'
 import { Modal } from './Modal'
 import { OrderPanel } from './OrderPanel'
 import { useGrowOnly } from './useGrowOnly'
@@ -16,7 +17,7 @@ import {
   liveRows,
   placeLive,
   placePaper,
-  upstoxKey,
+  tradeKey,
   usePaperTicker,
   usePrice,
   useTrading
@@ -72,7 +73,7 @@ export function TradeWidget({ symbol, dock }: { symbol: string; dock?: HTMLEleme
   const [cancel, setCancel] = useState<LiveRow | null>(null)
 
   const live = mode === 'live'
-  const key = upstoxKey(symbol)
+  const key = tradeKey(symbol)
   const ticket = draft && draft.sym === symbol ? draft : null
 
   useEffect(() => {
@@ -84,7 +85,7 @@ export function TradeWidget({ symbol, dock }: { symbol: string; dock?: HTMLEleme
   }, [symbol, mode, setDraft])
 
   const refresh = useCallback(async () => {
-    if (!live || !key || !hasCredential('upstox')) return
+    if (!live || !key || liveBrokerNow() !== 'upstox') return
     try {
       setRows(await liveRows(key))
     } catch (e) {
@@ -145,9 +146,9 @@ export function TradeWidget({ symbol, dock }: { symbol: string; dock?: HTMLEleme
   const error = ticket ? check(ticket, ltp, live) : null
   const blocked =
     live && !key
-      ? 'Open an Upstox stock or contract to trade live'
-      : live && !hasCredential('upstox')
-        ? 'Connect Upstox in Integrations'
+      ? 'Open an Upstox stock or contract (or an NSE stock for Navia) to trade live'
+      : live && !hasCredential('upstox') && !hasCredential('navia')
+        ? 'Connect a broker in Integrations'
         : !live && !loaded
           ? 'Loading paper account'
           : null
@@ -176,7 +177,7 @@ export function TradeWidget({ symbol, dock }: { symbol: string; dock?: HTMLEleme
       await placeLive(confirm.ticket, confirm.ltp)
       tradeToast({
         kind: 'placed',
-        title: 'Order sent to Upstox for',
+        title: 'Order sent to your broker for',
         symbol,
         side: confirm.ticket.side,
         detail: confirm.ticket.qty + ' ' + confirm.ticket.type.toLowerCase()

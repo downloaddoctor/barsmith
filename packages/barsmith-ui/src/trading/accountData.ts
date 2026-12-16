@@ -59,6 +59,8 @@ export interface AccountData {
   closed: ClosedItem[]
   orders: Order[]
   realized: number
+  // cash available in the live broker account; undefined when the source has no balance
+  balance?: number
   loading: boolean
   error: string
   empty: string

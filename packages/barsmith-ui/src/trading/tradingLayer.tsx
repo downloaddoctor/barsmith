@@ -1,4 +1,7 @@
-import { createContext, useContext } from 'react'
+import { createContext, useContext, useSyncExternalStore } from 'react'
+import { hasCredential, onCredentialChange } from '@barsmith/data-adapters'
+import { useNaviaData } from './naviaData'
+import { useTrading } from './trading'
 import type { ReactNode } from 'react'
 import { useImportedData, useLiveData, usePaperData } from './accountData'
 import type { AccountData, OpenItem } from './accountData'
@@ -80,11 +83,29 @@ function PaperScope({ children }: { children: ReactNode }) {
     </Provide>
   )
 }
-function LiveScope({ children }: { children: ReactNode }) {
+function UpstoxScope({ children }: { children: ReactNode }) {
   return (
     <Provide kind="live" data={useLiveData()}>
       {children}
     </Provide>
+  )
+}
+function NaviaScope({ children }: { children: ReactNode }) {
+  return (
+    <Provide kind="live" data={useNaviaData()}>
+      {children}
+    </Provide>
+  )
+}
+// Navia is shown when it is connected and either Upstox is not or Navia is the picked broker
+function LiveScope({ children }: { children: ReactNode }) {
+  const navia = useSyncExternalStore(onCredentialChange, () => hasCredential('navia'))
+  const upstox = useSyncExternalStore(onCredentialChange, () => hasCredential('upstox'))
+  const pref = useTrading((s) => s.broker)
+  return navia && (!upstox || pref === 'navia') ? (
+    <NaviaScope>{children}</NaviaScope>
+  ) : (
+    <UpstoxScope>{children}</UpstoxScope>
   )
 }
 function ImportedScope({ children }: { children: ReactNode }) {

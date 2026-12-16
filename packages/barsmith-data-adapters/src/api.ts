@@ -67,6 +67,8 @@ export interface ConnectStep {
   fields: ConnectField[]
   submit: string
   run: (values: Record<string, string>) => Promise<string | void>
+  // true = this step already finished the login, so the remaining steps are skipped
+  skipRest?: (values: Record<string, string>) => boolean
 }
 
 // browser-identifying headers that must not reach a third-party provider

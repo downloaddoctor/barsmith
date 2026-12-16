@@ -20,6 +20,15 @@ const ACTIVITIES = [
   'ProductConversion',
   'ModifyOrder',
   'CancelOrder',
+  'Limits',
+  'ActivityOrderBook',
+  'GetLastOrderStatus',
+  'GetLastAMOOrderStatus',
+  'SingleOrdHist',
+  'GetSecurityInfo',
+  'GetMTFBasket',
+  'GetAPIKeys',
+  'CreateAPIKey',
   'GetMarketWatchNames',
   'GetMarketWatchSymbolList',
   'CreateMarketWatch',
@@ -56,23 +65,36 @@ registerApi({
     steps: [
       {
         title: 'Sign in',
-        hint: 'Navia sends a one-time code to your registered mobile and email.',
+        hint: 'Navia sends a one-time code to your registered mobile and email. With an authenticator app (TOTP), fill its code below and log in directly.',
         fields: [
           { name: 'uid', label: 'Client code' },
           { name: 'pwd', label: 'Password', type: 'password' },
+          {
+            name: 'totp',
+            label: 'Authenticator code (TOTP, optional)',
+            type: 'otp',
+            optional: true
+          },
           { name: 'apikey', label: 'API key (optional)', type: 'password', optional: true }
         ],
-        submit: 'Send OTP',
-        run: (v) => {
+        submit: 'Continue',
+        run: async (v) => {
           // left empty = keep the key stored earlier
           const key = v.apikey?.trim()
           if (key) naviaSetApiKey(key)
+          const totp = v.totp?.trim()
+          // TOTP: the authenticator code goes in the same Login call as the SMS/email OTP, no SendOTP needed
+          if (totp) {
+            await naviaLogin(v.uid, v.pwd, totp)
+            return ''
+          }
           return naviaSendOtp(v.uid, v.pwd)
-        }
+        },
+        skipRest: (v) => !!v.totp?.trim()
       },
       {
         title: 'Enter the OTP',
-        fields: [{ name: 'otp', label: 'OTP', type: 'otp' }],
+        fields: [{ name: 'otp', label: 'OTP (SMS/email, or authenticator code)', type: 'otp' }],
         submit: 'Log in',
         run: (v) => naviaLogin(v.uid, v.pwd, v.otp)
       }
@@ -84,7 +106,7 @@ registerApi({
 interface NaviaReply {
   Status?: string
   Message?: string
-  ResponceDataObject?: { susertoken?: string } | null
+  ResponceDataObject?: { susertoken?: string; uid?: string; Clients?: string[] } | null
 }
 
 /** Calls any Navia activity by name (see ACTIVITIES), e.g. naviaCall('Holdings', { uid, actid }). */
@@ -197,14 +219,41 @@ export const naviaHoldings = ({ uid, actid }: NaviaAccount) => naviaCall('Holdin
 export const naviaOrderBook = ({ uid, actid }: NaviaAccount) =>
   naviaCall('OrderBook', { uid, actid, status: 'order' })
 export const naviaPositionBook = ({ uid, actid }: NaviaAccount) =>
-  naviaCall('PositionBook', { uid, actid })
+  naviaCall('PositionBook', { uid, actid, prd: '' })
 export const naviaTradeBook = ({ uid, actid }: NaviaAccount) =>
-  naviaCall('TradeBook', { uid, actid })
+  naviaCall('TradeBook', { uid, actid, prd: '' })
+
+// seen in the web client HAR (temp/navia-api-doc): funds, order book with activity, last order status, order history, symbol details
+export const naviaLimits = ({ uid, actid }: NaviaAccount) => naviaCall('Limits', { uid, actid })
+export const naviaActivityOrderBook = ({ uid, actid }: NaviaAccount) =>
+  naviaCall('ActivityOrderBook', { uid, actid, prd: '', status: 'ALL' })
+export const naviaLastOrderStatus = ({ uid, actid }: NaviaAccount) =>
+  naviaCall('GetLastOrderStatus', { uid, actid, prd: '', status: 'ORDER' })
+export const naviaLastAmoOrderStatus = ({ uid, actid }: NaviaAccount) =>
+  naviaCall('GetLastAMOOrderStatus', { uid, actid, prd: '', status: 'AMO' })
+export const naviaOrderHistory = ({ uid, actid, ordno }: NaviaAccount & { ordno: string }) =>
+  naviaCall('SingleOrdHist', { uid, actid, ordno })
+/** exch e.g. 'NSE' or 'BSE', token the exchange token, e.g. { exch: 'BSE', token: '542649' }. */
+export const naviaSecurityInfo = (exch: string, token: string) =>
+  naviaCall('GetSecurityInfo', { exch, token })
+export const naviaMtfBasket = () => naviaCall('GetMTFBasket')
 
 export const naviaModifyOrder = (o: NaviaModifyOrder) =>
-  naviaCall('ModifyOrder', { trgprc: '0', dscqty: 0, ret: 'DAY', ordersource: 'Web', ...o })
+  naviaCall('ModifyOrder', {
+    trgprc: '0',
+    dscqty: 0,
+    ret: '',
+    mkt_protection: '0',
+    bpprc: '0',
+    blprc: '0',
+    trailprc: '0',
+    ext_remarks: '',
+    orderactivity: 2,
+    ordersource: 'Web',
+    ...o
+  })
 export const naviaCancelOrder = ({ uid, actid, ordno, cl_ord_id }: NaviaOrderRef) =>
-  naviaCall('CancelOrder', { uid, actid, ordno, cl_ord_id })
+  naviaCall('CancelOrder', { uid, actid, ordno, cl_ord_id, ext_remarks: 'remarks' })
 export const naviaConvertProduct = (c: NaviaConversion) =>
   naviaCall('ProductConversion', { ordersource: 'WEB', ...c })
 
@@ -231,15 +280,94 @@ export async function naviaSendOtp(uid: string, pwd: string): Promise<string> {
 /** Step 2: logs in with the OTP and stores the session token for every later Navia call. */
 export async function naviaLogin(uid: string, pwd: string, otp: string): Promise<void> {
   const r = await naviaCall('Login', { uid, pwd, otp })
-  const token = r.ResponceDataObject?.susertoken
+  const d = r.ResponceDataObject
+  const token = d?.susertoken
   if (r.Status !== 'OK' || !token) throw new Error(r.Message ?? 'Login failed')
+  // account ids are not secrets; the HAR shows actid = the client code in Clients[0]
+  setCredential(ACCOUNT_KEY, JSON.stringify({ uid: d?.uid ?? uid, actid: d?.Clients?.[0] ?? uid }))
   setCredential('navia', token)
+}
+
+const ACCOUNT_KEY = 'navia:account'
+
+/** uid / actid of the logged-in client (stored by naviaLogin), or null before login. */
+export function naviaAccount(): NaviaAccount | null {
+  try {
+    const a = JSON.parse(getCredential(ACCOUNT_KEY) ?? 'null') as NaviaAccount | null
+    return a && a.uid && a.actid ? a : null
+  } catch {
+    return null
+  }
+}
+
+// row shapes seen in the PositionBook / Limits replies of the web client HAR
+export interface NaviaPosition {
+  exch: string
+  tsym: string
+  token: number
+  prd: string
+  netqty: number
+  netavgprc: number
+  daybuyqty: number
+  daysellqty: number
+  daybuyavgprc: number
+  daysellavgprc: number
+  lp: number
+  rpnl: number
+  urmtom: number
+  mult: number
+  ls: number
+  [k: string]: unknown
+}
+
+export interface NaviaFunds {
+  available: number
+  used: number
+  remaining: number
+}
+
+interface Wrapped<K extends string, V> {
+  Status?: string
+  Message?: string
+  ResponceDataObject?: { [P in K]?: V } | null
+}
+
+function unwrap<K extends string, V>(r: Wrapped<K, V>, key: K): V | [] {
+  if (r.Status && r.Status.toUpperCase() !== 'OK') throw new Error(r.Message ?? 'Navia error')
+  return r.ResponceDataObject?.[key] ?? []
+}
+
+/** Today's positions (net and intraday); netqty 0 = closed, its rpnl is the day's realized P&L. */
+export async function naviaPositions(): Promise<NaviaPosition[]> {
+  const a = naviaAccount()
+  if (!a) throw new Error('Navia not logged in')
+  const r = await naviaCall<Wrapped<'Positions', NaviaPosition[]>>('PositionBook', {
+    ...a,
+    prd: ''
+  })
+  return unwrap(r, 'Positions') as NaviaPosition[]
+}
+
+/** Cash margin of the client from the Limits reply (AllMargins[0]). */
+export async function naviaFunds(): Promise<NaviaFunds> {
+  const a = naviaAccount()
+  if (!a) throw new Error('Navia not logged in')
+  const r = await naviaCall<Wrapped<'AllMargins', Array<Record<string, number>>>>('Limits', {
+    ...a
+  })
+  const m = (unwrap(r, 'AllMargins') as Array<Record<string, number>>)[0] ?? {}
+  return {
+    available: m.Cash_Margin_Available ?? 0,
+    used: m.UsedMargin ?? 0,
+    remaining: m.ReamainingMargin ?? 0
+  }
 }
 
 export async function naviaLogout(): Promise<void> {
   try {
     await naviaCall('Logout')
   } finally {
+    setCredential(ACCOUNT_KEY, null)
     setCredential('navia', null)
   }
 }

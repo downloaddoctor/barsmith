@@ -25,6 +25,16 @@ export {
   naviaOrderBook,
   naviaPositionBook,
   naviaTradeBook,
+  naviaLimits,
+  naviaActivityOrderBook,
+  naviaLastOrderStatus,
+  naviaLastAmoOrderStatus,
+  naviaOrderHistory,
+  naviaSecurityInfo,
+  naviaMtfBasket,
+  naviaAccount,
+  naviaPositions,
+  naviaFunds,
   naviaModifyOrder,
   naviaCancelOrder,
   naviaConvertProduct,
@@ -40,7 +50,9 @@ export type {
   NaviaAccount,
   NaviaOrderRef,
   NaviaModifyOrder,
-  NaviaConversion
+  NaviaConversion,
+  NaviaPosition,
+  NaviaFunds
 } from './providers/navia'
 export {
   upstoxCall,

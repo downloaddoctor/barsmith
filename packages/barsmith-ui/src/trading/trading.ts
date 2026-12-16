@@ -1,6 +1,13 @@
 import { useEffect, useState } from 'react'
 import { create } from 'zustand'
-import { market, upstoxCall, upstoxPlaceOrder } from '@barsmith/data-adapters'
+import {
+  hasCredential,
+  market,
+  naviaAccount,
+  naviaPlaceOrder,
+  upstoxCall,
+  upstoxPlaceOrder
+} from '@barsmith/data-adapters'
 import { loadKv, saveKv } from '../data/storage'
 import { emptyPaper, fill, tick } from './paperEngine'
 import { tradeToast } from './tradeToasts'
@@ -90,6 +97,9 @@ interface TradingState {
   // ticket being edited; TradeLines draws and drags its levels
   draft: Ticket | null
   setMode: (mode: 'paper' | 'live') => void
+  // which connected broker is the live account when several are connected
+  broker: Broker
+  setBroker: (broker: Broker) => void
   setDraft: (draft: Ticket | null) => void
   update: (fn: (s: PaperState) => PaperState) => void
   accounts: PaperAccountMeta[]
@@ -109,6 +119,8 @@ export const useTrading = create<TradingState>((set, get) => ({
   activeId: MAIN.id,
   draft: null,
   setMode: (mode) => set({ mode }),
+  broker: 'upstox',
+  setBroker: (broker) => set({ broker }),
   setDraft: (draft) => set({ draft }),
   switchAccount: (id) => {
     const s = get()
@@ -335,8 +347,58 @@ export function upstoxKey(sym: string): string | null {
   return key.split('|')[0].endsWith('_INDEX') ? null : key
 }
 
+/** Navia contract of a chart symbol: only NSE equity ('yahoo:RVNL.NS' = NSE 'RVNL-EQ'); BSE series suffixes vary. */
+export function naviaTarget(sym: string): { exch: string; tsym: string } | null {
+  const m = /^yahoo:([A-Z0-9&_]+)\.NS$/.exec(sym)
+  return m ? { exch: 'NSE', tsym: m[1] + '-EQ' } : null
+}
+
+export type Broker = 'upstox' | 'navia'
+export const BROKER_NAMES: Record<Broker, string> = { upstox: 'Upstox', navia: 'Navia' }
+
+/** The live broker: the picked one when it is connected, else the other connected one, else null. */
+export function pickBroker(pref: Broker): Broker | null {
+  const other: Broker = pref === 'upstox' ? 'navia' : 'upstox'
+  if (hasCredential(pref)) return pref
+  return hasCredential(other) ? other : null
+}
+
+/** pickBroker with the broker picked in the account panel. */
+export const liveBrokerNow = (): Broker | null => pickBroker(useTrading.getState().broker)
+
+/** Key of the symbol for the live broker (the one picked in the account panel), else null. */
+export function tradeKey(sym: string): string | null {
+  const b = liveBrokerNow()
+  if (b === 'upstox') return upstoxKey(sym)
+  if (b === 'navia') return naviaTarget(sym)?.tsym ?? null
+  return null
+}
+
+async function placeNavia(t: Ticket): Promise<void> {
+  const target = naviaTarget(t.sym)
+  const a = naviaAccount()
+  if (!target || !a) throw new Error('Open an NSE stock and log in to Navia to trade live')
+  if (t.sl !== undefined || t.tp !== undefined)
+    throw new Error('Navia orders here have no stop loss or target: send a plain order')
+  const r = await naviaPlaceOrder({
+    ...a,
+    exch: target.exch,
+    tsym: target.tsym,
+    qty: t.qty,
+    trantype: t.side === 'BUY' ? 'Buy' : 'Sell',
+    prc: t.type === 'LIMIT' ? String(t.price) : '0',
+    trgprc: t.type === 'STOP' ? String(t.price) : '0',
+    prd: t.product === 'I' ? 'MIS' : 'CNC',
+    prctyp: t.type === 'MARKET' ? 'MARKET' : t.type === 'LIMIT' ? 'LIMIT' : 'SL_M',
+    segment: 'EQ',
+    ext_remarks: 'Barsmith'
+  })
+  if (r.Status && r.Status.toUpperCase() !== 'OK') throw new Error(r.Message ?? 'Order rejected')
+}
+
 /** Sends a real order. With stop loss or target it is a GTT order (executes as LIMIT), else a regular v3 order. */
 export async function placeLive(t: Ticket, ltp: number): Promise<void> {
+  if (liveBrokerNow() === 'navia') return placeNavia(t)
   const key = upstoxKey(t.sym)
   if (!key) throw new Error('Open an Upstox stock, future or option to trade live')
   if (t.sl === undefined && t.tp === undefined) {

@@ -12,12 +12,14 @@ import { TradeSettingsDialog } from './TradeSettingsDialog'
 import { OPEN_ORDER_EVENT } from './TradeWidget'
 import type { Order } from '../trading/orders'
 import { groupOf, useOrders } from '../trading/ordersStore'
-import { storedRealized, useTrading } from '../trading/trading'
+import { BROKER_NAMES, pickBroker, storedRealized, useTrading } from '../trading/trading'
 import { DEFAULTS, useTradeSettings } from '../trading/tradeSettings'
 
 export const INTEGRATIONS_EVENT = 'barsmith:integrations'
 
-const BROKER = 'upstox'
+// Upstox wins when both are connected (same rule as tradingLayer LiveScope)
+const BROKERS = ['upstox', 'navia'] as const
+const hasBroker = () => BROKERS.some((b) => hasCredential(b))
 const muted = 'text-[color:var(--c-muted)]'
 const onCard = 'text-[color:var(--c-on-accent)]'
 const soft = 'color-mix(in srgb, var(--c-on-accent) 70%, transparent)'
@@ -33,7 +35,7 @@ const titleCase = (s: string) =>
 export function AccountPanel(p: { symbol: string; chartKey: string; onGo: (o: Order) => void }) {
   const mode = useTrading((s) => s.mode)
   const imported = useOrders((s) => s.imported && s.all.length > 0)
-  const connected = useSyncExternalStore(onCredentialChange, () => hasCredential(BROKER))
+  const connected = useSyncExternalStore(onCredentialChange, hasBroker)
   const kind = imported ? 'imported' : mode === 'live' && connected ? 'live' : 'paper'
   return (
     <AccountScope kind={kind}>
@@ -56,7 +58,7 @@ function AccountPanelBody({
   const [perf, setPerf] = useState(false)
   const [funds, setFunds] = useState<Funds | null>(null)
   const [value, setValue] = useState('')
-  const connected = useSyncExternalStore(onCredentialChange, () => hasCredential(BROKER))
+  const connected = useSyncExternalStore(onCredentialChange, hasBroker)
   const mode = useTrading((s) => s.mode)
   const setMode = useTrading((s) => s.setMode)
   const paper = useTrading((s) => s.paper)
@@ -70,8 +72,12 @@ function AccountPanelBody({
   const [accName, setAccName] = useState('')
   const [accCap, setAccCap] = useState('')
   const [removing, setRemoving] = useState<string | null>(null)
-  const { summary, kind } = useAccount()
+  const { summary, kind, data } = useAccount()
   const imported = kind === 'imported'
+  const pickedBroker = useTrading((s) => s.broker)
+  const setBroker = useTrading((s) => s.setBroker)
+  const activeBroker = pickBroker(pickedBroker) ?? pickedBroker
+  const brokerName = () => BROKER_NAMES[activeBroker]
   const capital = useTradeSettings((s) => s.capital)
   const reports = useOrders((s) => s.reports)
   const selected = useOrders((s) => s.selected)
@@ -111,7 +117,13 @@ function AccountPanelBody({
   const live = kind === 'live'
   const balance = capital + paper.realized
   // the open P&L is shown in the orders list; the card keeps cash (paper) or what is invested (reports)
-  const figure = imported ? (summary.ready ? summary.cost : undefined) : live ? undefined : balance
+  const figure = imported
+    ? summary.ready
+      ? summary.cost
+      : undefined
+    : live
+      ? data.balance
+      : balance
   const ccy = imported || live ? 'INR' : ccyOf(Object.keys(paper.positions)[0] ?? symbol)
   const n = Number(value)
   const valid = n > 0 && (funds !== 'withdraw' || n <= balance)
@@ -121,7 +133,7 @@ function AccountPanelBody({
       ? shown[0].name
       : 'All accounts'
     : live
-      ? 'Upstox'
+      ? brokerName()
       : (account?.name ?? 'Paper')
   const subtitle = imported
     ? [...new Set(shown.map((a) => a.broker))].join(', ')
@@ -320,13 +332,19 @@ function AccountPanelBody({
                       {connected && (
                         <>
                           <PopupSection>Real</PopupSection>
-                          <PopupItem
-                            active={live}
-                            icon={avatar('Upstox', live)}
-                            onClick={pick(() => show('live'))}
-                          >
-                            {row('Upstox', 'Connected')}
-                          </PopupItem>
+                          {BROKERS.filter((b) => hasCredential(b)).map((b) => (
+                            <PopupItem
+                              key={b}
+                              active={live && activeBroker === b}
+                              icon={avatar(BROKER_NAMES[b], live && activeBroker === b)}
+                              onClick={pick(() => {
+                                setBroker(b)
+                                show('live')
+                              })}
+                            >
+                              {row(BROKER_NAMES[b], 'Connected')}
+                            </PopupItem>
+                          ))}
                         </>
                       )}
                       {list.length > 0 && <PopupSection>Imported</PopupSection>}
@@ -380,7 +398,7 @@ function AccountPanelBody({
                             className="text-[color:var(--c-down)]"
                             onClick={pick(() => {
                               setMode('paper')
-                              void disconnectApi(BROKER)
+                              for (const b of BROKERS) if (hasCredential(b)) void disconnectApi(b)
                             })}
                           >
                             Log out
