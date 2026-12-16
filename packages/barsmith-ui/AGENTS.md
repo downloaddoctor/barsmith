@@ -182,6 +182,7 @@ sync duplicate id (second tab) — hub closes the older connection with 4001 (SS
  src/data/storage.ts — IndexedDB kv helpers loadKv/saveKv + loadDrawings/saveDrawings; keys 'drawingsBySymbol' (Record<chartSymbol, Drawing[]>; the legacy 'drawings' list migrates to the first symbol shown) and 'templates' ({templates, defaults}; loaded and subscribed in main.tsx); failures swallowed
  state/store.ts toolFlags — magnet/lockAll/hideAll persisted in localStorage 'barsmith.toolFlags'; lastStyles — per-tool last drawing colour+style (localStorage 'barsmith.lastStyles', recorded by commitDrawing/updateDrawing/updateStyle) applied to new drawings by addDrawing and drawn by the DrawingOverlay preview through newDrawingLook (last look beats starred default template, then defaults)
  state/types.ts — shared UI types and default constants (drawings, indicators, canvas settings, alerts); re-exported by state/store.ts
+ state/drawingsSlice.ts — drawingsSlice(set): drawings, drawingsBySymbol, undo/redo (past/future), selection, templates, lastStyles and drawing edit actions; spread into useStore in store.ts
  state/store.ts — zustand: script/console (append/clear/running/plots/hlines/series/liveMode/inputDefs/inputValues) + tool/drawings (visible/locked/style)/past/future/selectedId
  styles.css — Tailwind v4 entry (@import "tailwindcss") + base dark theme
 
