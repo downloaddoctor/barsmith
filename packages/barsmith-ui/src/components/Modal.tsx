@@ -36,7 +36,8 @@ export function Modal({
   children,
   width = 'w-[30rem]',
   align = 'top',
-  z = 'z-50',
+  // above the phone sheets (z 60), which a modal can be opened from
+  z = 'z-[70]',
   bodyClassName = 'px-6 py-4 ' + SHEET_BODY,
   footerLeft,
   onDefaults,

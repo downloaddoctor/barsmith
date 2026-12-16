@@ -36,7 +36,7 @@ export function IntervalDialog({
 
   return (
     <div
-      className="pointer-events-auto fixed inset-0 z-50 flex items-center justify-center bg-[color:var(--c-scrim)]/60 max-md:items-end"
+      className="pointer-events-auto fixed inset-0 z-[70] flex items-center justify-center bg-[color:var(--c-scrim)]/60 max-md:items-end"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose()
       }}

@@ -383,7 +383,7 @@ function ChartApp({ boot }: { boot: Boot }) {
     mcpOpen,
     strategyOpen,
     watchlistOpen,
-    setStrategyOpen,
+    openStrategy,
     orderOpen,
     orderDock,
     setOrderDock,
@@ -1282,7 +1282,7 @@ function ChartApp({ boot }: { boot: Boot }) {
     alerts,
     draws,
     trades,
-    onReportStart: () => setStrategyOpen(true)
+    onReportStart: openStrategy
   })
 
   // Navigator: start a paused replay at the given chart time (clamped to the loaded data).
@@ -2007,26 +2007,12 @@ function ChartApp({ boot }: { boot: Boot }) {
             <div ref={setOrderDock} className="flex min-h-0 flex-1 flex-col" />
           )}
           {accountsOpen && !orderOpen && (
-            <div
-              className={
-                'flex min-h-0 w-full flex-col ' +
-                (consoleOpen
-                  ? 'max-h-96 shrink-0 border-t border-[color:var(--c-border)]'
-                  : 'flex-1')
-              }
-            >
+            <div className="flex min-h-0 w-full flex-1 flex-col">
               <AccountPanel symbol={symbolName} chartKey={chartKey} onGo={onGoOrder} />
             </div>
           )}
           {(watchlistOpen || objectsOpen || alertsOpen || journalOpen) && (
-            <div
-              className={
-                'flex min-h-0 w-full flex-col ' +
-                (consoleOpen
-                  ? 'max-h-64 shrink-0 border-t border-[color:var(--c-border)]'
-                  : 'flex-1')
-              }
-            >
+            <div className="flex min-h-0 w-full flex-1 flex-col">
               {watchlistOpen && <Watchlist grow active={symbolName} onSelect={onSelectSymbol} />}
               <Suspense fallback={null}>
                 {objectsOpen && <ObjectsPanel />}
