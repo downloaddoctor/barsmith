@@ -42,6 +42,8 @@ interface RawOrder {
   // running number of the activity row
   OrderId?: number
   trgprc?: number
+  blprc?: number
+  bpprc?: number
   remarks?: string
   rejreason?: string | null
   fillshares?: number
@@ -76,37 +78,67 @@ interface Working {
   log: OrderEvent[]
 }
 
-// the activity rows of one or more orders, oldest first, each as Navia reported it
+// values of an order that can change, with the name shown for each; blprc / bpprc = stop loss / target of a bracket order
+const FIELDS = [
+  ['qty', 'qty'],
+  ['prc', 'price'],
+  ['trgprc', 'trigger'],
+  ['blprc', 'SL'],
+  ['bpprc', 'TP']
+] as const
+
+// one activity row in plain words, against the row before it of the same order; null = nothing changed
+function event(r: RawOrder, old: RawOrder | undefined): { title: string; detail: string } | null {
+  const state = r.exchsts ?? ''
+  const side = r.trantype?.toUpperCase() === 'SELL' ? 'Sell' : 'Buy'
+  if (/traded/i.test(state))
+    return {
+      title: side === 'Buy' ? 'Bought' : 'Sold',
+      detail: (r.fillshares || r.qty) + (r.prc ? ' @ ' + r.prc : '')
+    }
+  if (/reject/i.test(state)) return { title: side + ' rejected', detail: r.rejreason ?? '' }
+  if (/cancel|expired/i.test(state))
+    return { title: side + (/expired/i.test(state) ? ' expired' : ' cancelled'), detail: '' }
+  if (old) {
+    const changed: string[] = FIELDS.filter(([k]) => (old[k] || 0) !== (r[k] || 0)).map(
+      ([k, label]) => label + ' ' + (old[k] || '-') + ' → ' + (r[k] || '-')
+    )
+    if (old.prctyp !== r.prctyp) changed.push('type ' + old.prctyp + ' → ' + r.prctyp)
+    return changed.length ? { title: 'Modified', detail: changed.join(' · ') } : null
+  }
+  const levels = FIELDS.slice(2)
+    .filter(([k]) => r[k])
+    .map(([k, label]) => label + ' ' + r[k])
+  return {
+    title:
+      side + (r.prctyp === 'LIMIT' ? ' limit' : r.prctyp === 'MKT' ? ' market' : '') + ' order',
+    detail: [r.qty + (r.prc ? ' @ ' + r.prc : ''), ...levels].join(' · ')
+  }
+}
+
+// What happened to one or more orders, oldest first. TradeBook's OrderNo is the client order id (cl_ord_id), not the
+// exchange ordno; a modify changes it, so it is first resolved to the ordno and every row of that order is taken.
 function timeline(rows: RawOrder[], orderNos: (string | undefined)[]): OrderEvent[] {
-  // TradeBook's OrderNo is the client order id (cl_ord_id), not the exchange ordno; a modify changes it, so it is
-  // first resolved to the ordno and every row of that order is taken
   const nos = new Set(orderNos.filter(Boolean))
   const ordnos = new Set(
     rows.filter((r) => r.ordno && (nos.has(r.cl_ord_id) || nos.has(r.ordno))).map((r) => r.ordno)
   )
-  // the first 'received' row has no ordno yet: it is matched by client order id
-  const ids = new Set(rows.filter((r) => ordnos.has(r.ordno)).map((r) => r.cl_ord_id))
-  return rows
-    .filter((r) => (r.ordno ? ordnos.has(r.ordno) : !!r.cl_ord_id && ids.has(r.cl_ord_id)))
+  const all = rows
+    .filter((r) => ordnos.has(r.ordno))
     .sort(
       (a, b) =>
         (a.ordenttm ?? '').localeCompare(b.ordenttm ?? '') || (a.OrderId ?? 0) - (b.OrderId ?? 0)
     )
-    .map((r) => ({
-      time: (r.ordenttm ?? '').slice(11, 19),
-      // a 'received' row says in remarks whether it is the order, a modification or a cancellation
-      title: (/received/i.test(r.exchsts ?? '') ? r.remarks : r.exchsts) || r.remarks || '',
-      detail: [
-        r.trantype,
-        r.qty,
-        r.prc ? '@ ' + r.prc : '',
-        r.trgprc ? 'trigger ' + r.trgprc : '',
-        r.prctyp,
-        r.rejreason
-      ]
-        .filter(Boolean)
-        .join(' ')
-    }))
+  // 'received' rows only acknowledge a request and already carry its new values: the confirmation row shows them
+  const done = all.filter((r) => !/received/i.test(r.exchsts ?? ''))
+  const prev = new Map<string, RawOrder>()
+  const out: OrderEvent[] = []
+  for (const r of done.length ? done : all) {
+    const e = event(r, prev.get(r.ordno ?? ''))
+    prev.set(r.ordno ?? '', r)
+    if (e) out.push({ time: (r.ordenttm ?? '').slice(11, 19), ...e })
+  }
+  return out
 }
 
 function workingOrders(rows: RawOrder[]): Working[] {
