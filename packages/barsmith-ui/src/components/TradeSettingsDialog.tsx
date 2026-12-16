@@ -28,9 +28,9 @@ export function TradeSettingsDialog({ onClose }: { onClose: () => void }) {
       width="w-96"
       align="center"
       onDefaults={() => {
-        setCapital(String(DEFAULTS.capital))
         setQty(String(DEFAULTS.qty))
         setProduct(DEFAULTS.product)
+        setCapital(String(DEFAULTS.capital))
         setLeverage(String(DEFAULTS.leverage))
       }}
       onCancel={onClose}

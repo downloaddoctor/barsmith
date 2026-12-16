@@ -180,6 +180,17 @@ export async function upstoxCall<T = unknown>(name: UpstoxEndpoint, args?: CallA
   return json as T
 }
 
+/** Available margin; login = the saved credentials of an account that is not the logged in one. */
+export async function upstoxFunds(login?: Record<string, string>): Promise<number> {
+  const r = await upstoxCall<{ data?: Record<string, any> }>(
+    'funds',
+    // quiet: a dead saved login must not log out the current one
+    login ? { headers: { authorization: 'Bearer ' + login.upstox }, quiet: true } : undefined
+  )
+  const d = r.data ?? {}
+  return Number(d.available_margin ?? d.equity?.available_margin ?? 0)
+}
+
 /** Stores the token after one quote call proves Upstox accepts it. */
 export async function upstoxConnect(token: string): Promise<void> {
   setCredential('upstox', token.trim())

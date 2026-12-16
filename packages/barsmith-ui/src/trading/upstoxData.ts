@@ -1,4 +1,5 @@
-import { hasCredential, upstoxCall } from '@barsmith/data-adapters'
+import { useSyncExternalStore } from 'react'
+import { getCredential, onCredentialChange, upstoxCall, upstoxFunds } from '@barsmith/data-adapters'
 import { nameOf } from './format'
 import { ORDER_TZ } from './orders'
 import type { Order } from './orders'
@@ -124,11 +125,7 @@ export async function upstoxFills(): Promise<Order[]> {
 // visit; past trades are read once (10 min cache); an order placed or cancelled reloads the shown tab. No timer.
 const UPSTOX: BrokerSource = {
   id: 'upstox',
-  funds: async () => {
-    const r = await upstoxCall<{ data?: Record<string, any> }>('funds')
-    const d = r.data ?? {}
-    return Number(d.available_margin ?? d.equity?.available_margin ?? 0)
-  },
+  funds: () => upstoxFunds(),
   closedCount: (d): Record<string, number> =>
     d.past && d.today
       ? {
@@ -153,7 +150,9 @@ const UPSTOX: BrokerSource = {
 }
 
 export function useLiveData(): AccountData {
-  const b = useBrokerSource(UPSTOX, hasCredential('upstox') ? 'upstox' : null)
+  // keyed by the login: another Upstox account must never show (or save) this one's cash
+  const token = useSyncExternalStore(onCredentialChange, () => getCredential('upstox'))
+  const b = useBrokerSource(UPSTOX, token || null)
   const past = rowsOf<Raw>(b.data, 'past')
   const snap = {
     positions: rowsOf<Raw>(b.data, 'positions'),

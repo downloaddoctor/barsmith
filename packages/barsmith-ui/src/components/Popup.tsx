@@ -170,7 +170,12 @@ export function PopupItem({
       onDragStart={onDragStart}
       onDragOver={onDragOver}
       onDrop={onDrop}
-      className={menuRow(active) + (action ? ' pe-8 ' : ' ') + className}
+      className={
+        menuRow(active) +
+        // the action lies over the row, not inside it: keep the row lit while the pointer is on the action
+        (action ? ' pe-8 ' + (active ? '' : 'group-hover:bg-[color:var(--c-border)] ') : ' ') +
+        className
+      }
     >
       {icon && <span className="flex shrink-0 items-center text-[color:var(--c-fg2)]">{icon}</span>}
       {children}

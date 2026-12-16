@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react'
 import { getCredential, onCredentialChange } from '@barsmith/data-adapters'
 import { BROKER_NAMES, pickBroker, storedRealized, useTrading } from '../trading/trading'
 import { isCurrent, useBrokerAccounts } from '../trading/brokerAccounts'
+import { useLoginCash } from '../trading/brokerLayer'
 import { groupOf, useOrders } from '../trading/ordersStore'
 import { reportAccounts } from '../trading/accountCards'
 import { investedOf } from '../trading/tradingLayer'
@@ -17,15 +18,17 @@ export interface AccountRow {
   value?: number
   active: boolean
   select: () => void
-  // present when the account can be removed
-  remove?: () => void
+  // present when the account has trading settings
+  settings?: boolean
+  // delete or log out, present when the account allows it
+  remove?: { label: string; icon: string; warning: string; run: () => void }
 }
 
 // changes whenever a broker login is added, removed or switched
 const logins = () => ['upstox', 'navia'].map((b) => getCredential(b) ?? '').join('|')
 
 /** Every account of the user in one list: picking one makes it the shown account. */
-export function useAccountRows(): AccountRow[] {
+export function useAccountRows(open: boolean): AccountRow[] {
   useSyncExternalStore(onCredentialChange, logins)
   const mode = useTrading((s) => s.mode)
   const setMode = useTrading((s) => s.setMode)
@@ -37,7 +40,10 @@ export function useAccountRows(): AccountRow[] {
   const removeAccount = useTrading((s) => s.removeAccount)
   const capital = useTradeSettings((s) => s.capital)
   const real = useBrokerAccounts((s) => s.accounts)
+  const cash = useLoginCash(real, open)
   const switchTo = useBrokerAccounts((s) => s.switchTo)
+  const removeLogin = useBrokerAccounts((s) => s.remove)
+  const removeReport = useOrders((s) => s.removeReport)
   const imported = useOrders((s) => s.imported && s.all.length > 0)
   const reports = useOrders((s) => s.reports)
   const selected = useOrders((s) => s.selected)
@@ -67,7 +73,16 @@ export function useAccountRows(): AccountRow[] {
       setMode('paper')
       switchAccount(a.id)
     },
-    remove: demo.length > 1 ? () => removeAccount(a.id) : undefined
+    settings: true,
+    remove:
+      demo.length > 1
+        ? {
+            label: 'Delete',
+            icon: 'trash-2',
+            warning: 'its positions, orders and trade history are deleted. This cannot be undone.',
+            run: () => removeAccount(a.id)
+          }
+        : undefined
   }))
   for (const a of real) {
     rows.push({
@@ -75,11 +90,22 @@ export function useAccountRows(): AccountRow[] {
       kind: 'real',
       name: a.label,
       sub: 'Real · ' + BROKER_NAMES[a.broker],
+      value: cash[a.id],
       active: !imported && mode === 'live' && activeBroker === a.broker && isCurrent(a),
       select: () => {
         leaveReports()
         switchTo(a.id)
         setMode('live')
+      },
+      remove: {
+        label: 'Log out',
+        icon: 'log-out',
+        warning: 'the saved login is removed from this device. Nothing changes at the broker.',
+        run: () => {
+          // leaving the shown account goes back to demo, not silently to another broker
+          if (mode === 'live' && activeBroker === a.broker && isCurrent(a)) setMode('paper')
+          removeLogin(a.id)
+        }
       }
     })
   }
@@ -93,10 +119,16 @@ export function useAccountRows(): AccountRow[] {
       id: 'imported:' + a.id + '|' + a.broker,
       kind: 'imported',
       name: a.name,
-      sub: a.broker,
+      sub: 'Imported · ' + a.broker,
       value: investedOf(mine, splits),
       active: imported && selected === a.id && broker === a.broker,
-      select: showReport(a.id, a.broker)
+      select: showReport(a.id, a.broker),
+      remove: {
+        label: 'Delete',
+        icon: 'trash-2',
+        warning: 'its imported orders are deleted. Import the report again to get them back.',
+        run: () => removeReport(a.id, a.broker)
+      }
     })
   }
   if (list.length > 1) {

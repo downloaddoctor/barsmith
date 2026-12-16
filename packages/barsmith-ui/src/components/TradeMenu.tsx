@@ -1,10 +1,10 @@
 import { useState, useSyncExternalStore } from 'react'
-import { disconnectApi, hasCredential, onCredentialChange } from '@barsmith/data-adapters'
+import { onCredentialChange } from '@barsmith/data-adapters'
 import { BROKER_NAMES, brokerUsable, pickBroker, useTrading } from '../trading/trading'
 import { AccountScope, useAccount } from '../trading/tradingLayer'
 import { Icon } from './Icon'
 import { Popup, PopupDivider, PopupItem, PopupSection } from './Popup'
-import { TradeSettingsDialog } from './TradeSettingsDialog'
+import { useAccountItems } from './useAccountItems'
 import { useAccountRows } from './useAccountRows'
 
 const BROKERS = ['upstox', 'navia'] as const
@@ -46,14 +46,13 @@ function Stats() {
 /** TopBar 'Trade' pill: account badge + label, chevron opens the account menu (the same list of demo and real accounts as the accounts panel). */
 export function TradeMenu({ onIntegrations }: { onIntegrations: () => void }) {
   const [open, setOpen] = useState(false)
-  const [settings, setSettings] = useState(false)
   const connected = useSyncExternalStore(onCredentialChange, hasBroker)
   const mode = useTrading((s) => s.mode)
-  const setMode = useTrading((s) => s.setMode)
   const demoName = useTrading((s) => s.accounts.find((a) => a.id === s.activeId)?.name ?? 'Demo')
-  const rows = useAccountRows()
+  const rows = useAccountRows(open)
   const live = mode === 'live' && connected
   const close = () => setOpen(false)
+  const accounts = useAccountItems(rows, close)
 
   const trade = (side: 'SELL' | 'BUY') => (
     <button
@@ -112,40 +111,8 @@ export function TradeMenu({ onIntegrations }: { onIntegrations: () => void }) {
             </AccountScope>
           </div>
           <PopupSection>Accounts</PopupSection>
-          {rows
-            .filter((r) => r.kind !== 'imported')
-            .map((r) => (
-              <PopupItem
-                key={r.id}
-                active={r.active}
-                icon={badge(
-                  r.name.slice(0, 1).toUpperCase(),
-                  r.active ? 'var(--c-accent)' : 'var(--c-muted)',
-                  'h-6 w-6'
-                )}
-                onClick={() => {
-                  close()
-                  r.select()
-                }}
-              >
-                <span className="min-w-0 leading-tight">
-                  <span className="block truncate">{r.name}</span>
-                  <span className="block truncate text-[10px] text-[color:var(--c-muted)]">
-                    {r.sub}
-                  </span>
-                </span>
-              </PopupItem>
-            ))}
+          {rows.filter((r) => r.kind !== 'imported').map(accounts.item)}
           <PopupDivider />
-          <PopupItem
-            icon={<Icon name="hexagon" size={16} />}
-            onClick={() => {
-              close()
-              setSettings(true)
-            }}
-          >
-            Trading settings...
-          </PopupItem>
           <PopupItem
             icon={<Icon name="folder" size={16} />}
             hint={connected ? undefined : 'Upstox, Navia'}
@@ -156,25 +123,9 @@ export function TradeMenu({ onIntegrations }: { onIntegrations: () => void }) {
           >
             {connected ? 'Connect another broker...' : 'Connect a broker...'}
           </PopupItem>
-          {connected && (
-            <>
-              <PopupDivider />
-              <PopupItem
-                icon={<Icon name="log-out" size={16} />}
-                className="text-[color:var(--c-down)]"
-                onClick={() => {
-                  close()
-                  setMode('paper')
-                  for (const b of BROKERS) if (hasCredential(b)) void disconnectApi(b)
-                }}
-              >
-                Log out
-              </PopupItem>
-            </>
-          )}
         </Popup>
       )}
-      {settings && <TradeSettingsDialog onClose={() => setSettings(false)} />}
+      {accounts.dialogs}
     </div>
   )
 }

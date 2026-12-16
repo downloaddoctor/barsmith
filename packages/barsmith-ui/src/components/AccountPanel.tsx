@@ -1,18 +1,16 @@
 import { useState, useSyncExternalStore } from 'react'
 import { onCredentialChange } from '@barsmith/data-adapters'
 import { GHOST_BTN, NumberField, TextField } from './Field'
-import { logoutBrokerAccounts } from '../trading/brokerAccounts'
 import { Icon } from './Icon'
 import { Modal } from './Modal'
 import { AccountOrders, AccountPerformance } from './OrdersPanel'
 import { AccountScope, useAccount } from '../trading/tradingLayer'
 import type { FundsMove } from '../trading/accountCards'
 import { amount, ccyOf } from './TradeCard'
-import { Popup, PopupDivider, PopupHeader, PopupItem, PopupSection } from './Popup'
-import { TradeSettingsDialog } from './TradeSettingsDialog'
+import { Popup, PopupHeader, PopupItem, PopupSection } from './Popup'
 import { OPEN_ORDER_EVENT } from './TradeWidget'
 import { useAccountRows } from './useAccountRows'
-import type { AccountRow } from './useAccountRows'
+import { useAccountItems } from './useAccountItems'
 import type { Order } from '../trading/orders'
 import { useOrders } from '../trading/ordersStore'
 import { BROKER_NAMES, brokerUsable, useTrading } from '../trading/trading'
@@ -52,7 +50,6 @@ function AccountPanelBody({
   onGo: (o: Order) => void
 }) {
   const [menu, setMenu] = useState(false)
-  const [settings, setSettings] = useState(false)
   const [perf, setPerf] = useState(false)
   const [funds, setFunds] = useState<FundsMove | null>(null)
   const [value, setValue] = useState('')
@@ -60,21 +57,17 @@ function AccountPanelBody({
   const [newAcc, setNewAcc] = useState(false)
   const [accName, setAccName] = useState('')
   const [accCap, setAccCap] = useState('')
-  const [removing, setRemoving] = useState<string | null>(null)
   const connected = useSyncExternalStore(onCredentialChange, hasBroker)
   const setMode = useTrading((s) => s.setMode)
   const demoCount = useTrading((s) => s.accounts.length)
   const openAccount = useTrading((s) => s.openAccount)
-  const rows = useAccountRows()
+  const rows = useAccountRows(menu)
   const { card } = useAccount()
 
   const ccy = card.ccy ?? ccyOf(card.ccyFrom ?? symbol)
   const n = Number(value)
   const valid = n > 0 && (funds !== 'withdraw' || n <= (card.funds?.max ?? 0))
-  const doomed = rows.find((r) => r.id === removing)
-  const own = rows.filter((r) => r.kind !== 'imported')
   const reports = rows.filter((r) => r.kind === 'imported')
-
   const pick = (fn: () => void) => () => {
     setMenu(false)
     fn()
@@ -105,54 +98,7 @@ function AccountPanelBody({
     </button>
   )
 
-  // one row of the switch popup, the same for every account
-  const item = (r: AccountRow) => {
-    const figure = r.active ? (card.figure ?? r.value) : r.value
-    return (
-      <PopupItem
-        key={r.id}
-        active={r.active}
-        icon={
-          <span
-            className={
-              'flex h-7 w-7 items-center justify-center rounded-full text-xs font-semibold ' +
-              (r.active
-                ? 'bg-[color:var(--c-accent)] text-[color:var(--c-on-accent)]'
-                : 'bg-[color:var(--c-raised)] text-[color:var(--c-fg)]')
-            }
-          >
-            {r.name.slice(0, 1).toUpperCase()}
-          </span>
-        }
-        onClick={pick(r.select)}
-        action={
-          r.remove && (
-            <button
-              type="button"
-              title="Remove account"
-              onClick={pick(() => setRemoving(r.id))}
-              className={
-                'invisible group-focus-within:visible group-hover:visible max-md:visible hover:text-[color:var(--c-down)] ' +
-                muted
-              }
-            >
-              <Icon name="trash-2" size={14} />
-            </button>
-          )
-        }
-      >
-        <span className="flex min-w-0 flex-1 items-center justify-between gap-2">
-          <span className="min-w-0 leading-tight">
-            <span className="block truncate">{r.name}</span>
-            <span className={'block truncate text-[10px] ' + muted}>{r.sub}</span>
-          </span>
-          {figure !== undefined && (
-            <span className="shrink-0 font-mono text-[11px]">{money(figure)}</span>
-          )}
-        </span>
-      </PopupItem>
-    )
-  }
+  const accounts = useAccountItems(rows, () => setMenu(false), card.figure)
 
   return (
     <div className="scroll-area flex min-h-0 flex-1 flex-col overflow-y-auto !py-0">
@@ -236,44 +182,7 @@ function AccountPanelBody({
                         </button>
                       </PopupHeader>
                       <PopupSection>Accounts</PopupSection>
-                      {own.map(item)}
-                      {reports.length > 0 && <PopupSection>Imported</PopupSection>}
-                      {reports.map(item)}
-                      <PopupDivider />
-                      <div className="grid grid-cols-2">
-                        <PopupItem
-                          icon={<Icon name="upload" size={14} />}
-                          onClick={pick(() =>
-                            window.dispatchEvent(new Event('barsmith:import-orders'))
-                          )}
-                        >
-                          Import orders
-                        </PopupItem>
-                        <PopupItem
-                          icon={<Icon name="plus" size={14} />}
-                          onClick={pick(() => window.dispatchEvent(new Event(INTEGRATIONS_EVENT)))}
-                        >
-                          Add broker
-                        </PopupItem>
-                        <PopupItem
-                          icon={<Icon name="hexagon" size={14} />}
-                          onClick={pick(() => setSettings(true))}
-                        >
-                          Settings
-                        </PopupItem>
-                        {connected && (
-                          <PopupItem
-                            icon={<Icon name="log-out" size={14} />}
-                            className="text-[color:var(--c-down)]"
-                            onClick={pick(() => {
-                              setMode('paper')
-                              logoutBrokerAccounts()
-                            })}
-                          >
-                            Log out
-                          </PopupItem>
-                        )}
-                      </div>
+                      {rows.map(accounts.item)}
                     </Popup>
                   )}
                 </div>
@@ -323,6 +232,16 @@ function AccountPanelBody({
                       }}
                     >
                       Demo account
+                    </button>
+                    <button
+                      type="button"
+                      className={GHOST_BTN}
+                      onClick={() => {
+                        setNewKind(false)
+                        window.dispatchEvent(new Event('barsmith:import-orders'))
+                      }}
+                    >
+                      Imported orders
                     </button>
                     {BROKERS.map((b) => (
                       <button
@@ -377,26 +296,6 @@ function AccountPanelBody({
                   </label>
                 </Modal>
               )}
-              {doomed && (
-                <Modal
-                  title="Remove account"
-                  onClose={() => setRemoving(null)}
-                  onCancel={() => setRemoving(null)}
-                  onOk={() => {
-                    doomed.remove?.()
-                    setRemoving(null)
-                  }}
-                  okLabel="Remove"
-                  danger
-                  width="w-80"
-                  align="center"
-                >
-                  <p className="text-sm text-[color:var(--c-fg)]">
-                    {doomed.name} will be removed with its positions, orders and trade history. This
-                    cannot be undone.
-                  </p>
-                </Modal>
-              )}
             </div>
 
             <div className="flex justify-end gap-1.5">
@@ -417,7 +316,7 @@ function AccountPanelBody({
         <AccountOrders active={card.byChart ? chartKey : symbol} onGo={onGo} />
       </div>
 
-      {settings && <TradeSettingsDialog onClose={() => setSettings(false)} />}
+      {accounts.dialogs}
       {perf && <AccountPerformance onClose={() => setPerf(false)} />}
       {funds && (
         <Modal

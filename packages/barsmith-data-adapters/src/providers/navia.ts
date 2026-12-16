@@ -395,12 +395,25 @@ export async function naviaPositions(): Promise<NaviaPosition[]> {
 }
 
 /** Cash margin of the client from the Limits reply (AllMargins[0]). */
-export async function naviaFunds(): Promise<NaviaFunds> {
-  const a = naviaAccount()
+export async function naviaFunds(login?: Record<string, string>): Promise<NaviaFunds> {
+  // login = the saved credentials of an account that is not the logged in one
+  const a = login
+    ? (JSON.parse(login[ACCOUNT_KEY] ?? 'null') as NaviaAccount | null)
+    : naviaAccount()
   if (!a) throw new Error('Navia not logged in')
-  const r = await naviaCall<Wrapped<'AllMargins', Array<Record<string, number>>>>('Limits', {
-    ...a
-  })
+  type Limits = Wrapped<'AllMargins', Array<Record<string, number>>>
+  const body = { uid: a.uid, actid: a.actid }
+  const r = login
+    ? await apiJson<Limits>('navia', 'Limits', {
+        body,
+        headers: {
+          authtoken: login.navia,
+          ...(login[API_KEY] ? { apikey: login[API_KEY] } : {})
+        },
+        // a dead saved login must not log out the current one
+        quiet: true
+      })
+    : await naviaCall<Limits>('Limits', body)
   const m = (unwrap(r, 'AllMargins') as Array<Record<string, number>>)[0] ?? {}
   return {
     available: m.Cash_Margin_Available ?? 0,

@@ -64,6 +64,7 @@ export type {
 } from './providers/navia'
 export {
   upstoxCall,
+  upstoxFunds,
   upstoxConnect,
   upstoxCaps,
   upstoxLoginUrl,

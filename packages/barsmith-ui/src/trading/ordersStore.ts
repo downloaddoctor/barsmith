@@ -26,6 +26,8 @@ interface OrdersState {
   setImported: (imported: boolean) => void
   addManual: (order: Order) => void
   removeOrder: (id: string) => void
+  // deletes one imported account: its reports and their orders
+  removeReport: (group: string, broker: string) => void
   clearOrders: () => void
   /** Device sync: merge keeps both sides' orders, replace takes the other device's state. */
   syncIn: (d: SyncOrders, merge: boolean) => void
@@ -99,6 +101,35 @@ export const useOrders = create<OrdersState>((set, get) => ({
     const { reports, selected, broker } = get()
     set({ all, orders: view(all, reports, selected, broker) })
     void saveKv(KEY, all)
+  },
+  removeReport: (group, broker) => {
+    const cur = get()
+    const gone = new Set(
+      Object.entries(cur.reports)
+        .filter(([k, r]) => groupOf(k, r) === group && r.broker === broker)
+        .map(([k]) => k)
+    )
+    if (gone.size === 0) return
+    const all = cur.all.filter((o) => !o.src || !gone.has(o.src))
+    const reports = Object.fromEntries(Object.entries(cur.reports).filter(([k]) => !gone.has(k)))
+    // the deleted account was the shown one: show all that are left
+    const wasShown = cur.selected === group && cur.broker === broker
+    const selected = wasShown ? '' : cur.selected
+    const shownBroker = wasShown ? '' : cur.broker
+    const imported = cur.imported && all.length > 0
+    set({
+      all,
+      reports,
+      selected,
+      broker: shownBroker,
+      imported,
+      orders: view(all, reports, selected, shownBroker)
+    })
+    void saveKv(KEY, all)
+    void saveKv(REPORTS_KEY, reports)
+    void saveKv(SELECTED_KEY, selected)
+    void saveKv(BROKER_KEY, shownBroker)
+    void saveKv(IMPORTED_KEY, imported)
   },
   syncIn: (d, merge) => {
     if (!Array.isArray(d.all)) return

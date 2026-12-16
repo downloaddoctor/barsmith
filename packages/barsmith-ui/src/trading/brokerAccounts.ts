@@ -130,13 +130,6 @@ function capture(): void {
   if (changed) save(accounts)
 }
 
-/** Log out of every broker: the logins that are active now are forgotten too. */
-export function logoutBrokerAccounts(): void {
-  const s = useBrokerAccounts.getState()
-  save(s.accounts.filter((a) => !isCurrent(a)))
-  for (const b of Object.keys(SLOTS) as Broker[]) if (hasCredential(b)) void disconnectApi(b)
-}
-
 // a connect flow changes the credential several times: look once it settled
 let timer: ReturnType<typeof setTimeout> | undefined
 onCredentialChange(() => {

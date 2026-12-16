@@ -1,6 +1,45 @@
 import { useEffect, useRef, useState } from 'react'
-import { onCredentialChange } from '@barsmith/data-adapters'
-import { onForget } from './shared'
+import { getCredential, naviaFunds, upstoxFunds } from '@barsmith/data-adapters'
+import { onForget, shared } from './shared'
+
+// cash of any saved login, asked with its own credentials
+const LOGIN_FUNDS = {
+  navia: (login: Record<string, string>) => naviaFunds(login).then((f) => f.available),
+  upstox: (login: Record<string, string>) => upstoxFunds(login)
+}
+
+export interface Login {
+  id: string
+  broker: keyof typeof LOGIN_FUNDS
+  creds: Record<string, string>
+}
+
+/** Cash of every saved login, asked while the account list is open. */
+export function useLoginCash(logins: Login[], open: boolean): Record<string, number> {
+  const [out, setOut] = useState<Record<string, number>>({})
+  const key = logins.map((l) => l.id + l.creds[l.broker]).join()
+  useEffect(() => {
+    if (!open) return
+    let off = false
+    for (const l of logins) {
+      const token = l.creds[l.broker]
+      void shared('funds:' + l.broker + ':' + token, 30000, () =>
+        LOGIN_FUNDS[l.broker](l.creds)
+      ).then(
+        (n) => {
+          cashOf(l.broker, token).balance = n
+          if (!off) setOut((o) => ({ ...o, [l.id]: n }))
+        },
+        // dead login or offline: the row stays without a figure
+        () => undefined
+      )
+    }
+    return () => {
+      off = true
+    }
+  }, [open, key])
+  return out
+}
 
 // THE data layer of a live broker account. A broker only says what its API serves (sets), what each tab needs and how
 // the cash is read; when to ask, what to cache and when to ask again is decided here, so every broker behaves the same:
@@ -44,11 +83,9 @@ interface Cash {
   pending?: Promise<number>
 }
 const cashes = new Map<string, Cash>()
-// another login must not see the previous account's cash
-onCredentialChange(() => cashes.clear())
-
-function cashOf(src: BrokerSource, account: string): Cash {
-  const key = src.id + ':' + account
+// keyed by the login token, so another login never sees it and the account list and the card share one amount
+function cashOf(broker: string, account: string): Cash {
+  const key = broker + ':' + account
   let c = cashes.get(key)
   if (!c) cashes.set(key, (c = { signals: {} }))
   return c
@@ -68,7 +105,7 @@ async function cash(
   signals: Record<string, number>
 ): Promise<number | undefined> {
   if (!src.funds) return undefined
-  const c = cashOf(src, account)
+  const c = cashOf(src.id, getCredential(src.id) ?? account)
   const grew = Object.entries(signals).some(
     ([k, n]) => c.signals[k] !== undefined && c.signals[k] !== n
   )
@@ -181,7 +218,7 @@ export function useBrokerSource(src: BrokerSource, account: string | null): Brok
 
   const refreshBalance = async () => {
     if (!src.funds || !account) return
-    const c = cashOf(src, account)
+    const c = cashOf(src.id, getCredential(src.id) ?? account)
     try {
       c.balance = await readCash(src, c)
       const balance = c.balance
