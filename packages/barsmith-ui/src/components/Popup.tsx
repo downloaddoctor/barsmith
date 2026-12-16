@@ -51,10 +51,16 @@ export function Popup({ onClose, className = '', role, children, anchorRef, axis
   // the element the panel hangs from: the given anchor, else the wrapper that holds the trigger
   const anchorEl = () => (anchorRef ? anchorRef.current : markerRef.current?.parentElement) ?? null
   // measured placement (see placePopup): below the trigger, else above it, else centred in the window
+  const runs = useRef(0)
   const place = () => {
     const el = ref.current
     const a = anchorEl()
     if (!el || !a) return
+    // a size that flips with the position would re-place forever: stop after a few placements in one frame
+    if (runs.current++ > 4) return
+    requestAnimationFrame(() => {
+      runs.current = 0
+    })
     const w = el.offsetWidth
     const h = el.offsetHeight
     // orientation comes from the bar the trigger sits in (its parent's width and height) unless the caller sets axis
