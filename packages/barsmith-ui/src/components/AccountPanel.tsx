@@ -21,6 +21,7 @@ import {
   useTrading
 } from '../trading/trading'
 import { DEFAULTS, useTradeSettings } from '../trading/tradeSettings'
+import { liveBalance } from '../trading/brokerLayer'
 
 export const INTEGRATIONS_EVENT = 'barsmith:integrations'
 
@@ -125,14 +126,16 @@ function AccountPanelBody({
     )
   const live = kind === 'live'
   const balance = capital + paper.realized
-  // the open P&L is shown in the orders list; the card keeps cash (paper) or what is invested (reports)
+  // the demo card moves with the open P&L at live prices like the live brokers (liveBalance); withdraw checks keep using the cash
+  const equity = kind === 'paper' ? (liveBalance(balance, data.open) ?? balance) : balance
+  // the card keeps cash plus open P&L (paper, live) or what is invested (reports)
   const figure = imported
     ? summary.ready
       ? summary.cost
       : undefined
     : live
       ? data.balance
-      : balance
+      : equity
   const ccy = imported || live ? 'INR' : ccyOf(Object.keys(paper.positions)[0] ?? symbol)
   const n = Number(value)
   const valid = n > 0 && (funds !== 'withdraw' || n <= balance)
@@ -299,7 +302,7 @@ function AccountPanelBody({
                         const on = !imported && !live && a.id === activeId
                         const total =
                           a.id === activeId
-                            ? balance
+                            ? equity
                             : (a.capital ?? DEFAULTS.capital) + storedRealized(a.id)
                         return (
                           <PopupItem
