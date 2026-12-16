@@ -164,10 +164,13 @@ export async function upstoxCall<T = unknown>(name: UpstoxEndpoint, args?: CallA
   const res = await apiCall('upstox', name, args)
   const json = (await res.json().catch(() => null)) as {
     data?: unknown
-    errors?: Array<{ message?: string }>
+    errors?: Array<{ message?: string; errorCode?: string }>
   } | null
   if (!res.ok || !json) {
-    throw new Error(json?.errors?.[0]?.message ?? 'Upstox HTTP ' + res.status)
+    const e = json?.errors?.[0]
+    throw Object.assign(new Error(e?.message ?? 'Upstox HTTP ' + res.status), {
+      code: e?.errorCode
+    })
   }
   return json as T
 }
@@ -178,10 +181,15 @@ export async function upstoxConnect(token: string): Promise<void> {
   try {
     await upstoxCall('ltp', { query: { instrument_key: 'NSE_INDEX|Nifty 50' } })
     // the quote call proves the token; the profile call throws for an Analytics Token (data only), else it names the user
+    // UDAPI1221 = an Access Token used from an IP that is not the account's static IP: still an account token
+    let ipBlocked = false
     const profile = await upstoxCall<{ data?: { user_id?: string; user_name?: string } }>(
       'profile'
-    ).catch(() => null)
-    const portfolio = !!profile
+    ).catch((e: { code?: string }) => {
+      ipBlocked = e.code === 'UDAPI1221'
+      return null
+    })
+    const portfolio = !!profile || ipBlocked
     try {
       localStorage.setItem(
         'barsmith.upstoxCaps',
