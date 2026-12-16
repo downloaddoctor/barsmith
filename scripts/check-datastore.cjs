@@ -66,7 +66,8 @@ function load(file, deps) {
 const merge = load('packages/barsmith-data-adapters/src/merge.ts', {})
 const store = load('packages/barsmith-ui/src/data/datasetStore.ts', {
   '@barsmith/data-adapters': merge,
-  './storage': storage
+  './storage': storage,
+  './datasetCodec': load('packages/barsmith-ui/src/data/datasetCodec.ts', {})
 })
 
 let fail = 0
