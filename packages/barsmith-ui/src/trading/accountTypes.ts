@@ -56,6 +56,19 @@ export interface ClosedItem {
   log?: OrderEvent[]
 }
 
+// an order that ended without any trade (cancelled, rejected, expired)
+export interface DroppedItem {
+  id: string
+  sym: string
+  name: string
+  side: 'BUY' | 'SELL'
+  text: string
+  price: number | null
+  status: string
+  time: number
+  log?: OrderEvent[]
+}
+
 export type OrdersView = 'open' | 'pending' | 'closed'
 
 export interface AccountData {
@@ -68,6 +81,8 @@ export interface AccountData {
   open: OpenItem[]
   pending: PendingItem[]
   closed: ClosedItem[]
+  // listed under the Closed tab; never counted in performance
+  dropped?: DroppedItem[]
   orders: Order[]
   realized: number
   // cash available in the live broker account; undefined when the source has no balance

@@ -159,6 +159,23 @@ function workingOrders(rows: RawOrder[]): Working[] {
   }
   return out
 }
+// orders that ended with no fill at all: they have no trade, so no other tab lists them
+function droppedOrders(rows: RawOrder[]): Working[] {
+  const by = new Map<string, RawOrder[]>()
+  for (const o of rows) {
+    if (!o.ordno) continue
+    const a = by.get(o.ordno)
+    if (a) a.push(o)
+    else by.set(o.ordno, [o])
+  }
+  const out: Working[] = []
+  for (const list of by.values()) {
+    if (list.some((o) => /traded/i.test(o.exchsts ?? '') || (o.fillshares ?? 0) > 0)) continue
+    const end = list.find((o) => /reject|cancel|expired/i.test(o.exchsts ?? ''))
+    if (end) out.push({ o: end, log: timeline(rows, [end.ordno]) })
+  }
+  return out
+}
 const EPS = 1e-6
 
 /** Chart symbol of a Navia instrument: NSE 'RVNL-EQ' = 'navia:RVNL-EQ' (the Navia provider); BSE needs the row token ('navia:BSE:<tsym>:<token>'), else null (row not listed). */
@@ -295,6 +312,24 @@ export function useNaviaData(): AccountData {
       }
     }))
 
+  const dropped = droppedOrders(rawOrders)
+    .filter(({ o }) => naviaChartSym(o.exch, o.tsym ?? ''))
+    .map(({ o, log }) => ({
+      log,
+      id: o.ordno!,
+      sym: naviaChartSym(o.exch, o.tsym ?? '') ?? '',
+      name: o.tsym ?? '',
+      side: o.trantype?.toUpperCase() === 'SELL' ? ('SELL' as const) : ('BUY' as const),
+      text: String(o.qty ?? ''),
+      price: o.prc || o.trgprc || null,
+      time: tradeTime(o.ordenttm),
+      status: /reject/i.test(o.exchsts ?? '')
+        ? 'Rejected'
+        : /expired/i.test(o.exchsts ?? '')
+          ? 'Expired'
+          : 'Cancelled'
+    }))
+
   // realized P&L of today comes from the position rows (closed ones keep their rpnl)
   const realized = positions.reduce((s, p) => s + (p.rpnl || 0), 0)
 
@@ -302,6 +337,7 @@ export function useNaviaData(): AccountData {
     open,
     pending,
     closed,
+    dropped,
     orders,
     realized,
     balance: liveBalance(b.balance, open),

@@ -20,7 +20,7 @@ function Coin({ name }: { name: string }) {
   )
 }
 
-/** Activity history of an order as a vertical timeline, oldest first. */
+/** Activity history of an order as a vertical timeline, newest first. */
 export function Timeline({
   events
 }: {
@@ -28,7 +28,7 @@ export function Timeline({
 }) {
   return (
     <ol className="border-t border-[color:var(--c-border)] px-3 py-2 font-mono text-[11px]">
-      {events.map((e, i) => (
+      {[...events].reverse().map((e, i) => (
         <li key={i} className="relative pb-2 ps-4 last:pb-0">
           <span className="absolute start-0 top-1 h-2 w-2 rounded-full bg-[color:var(--c-accent)]" />
           {i < events.length - 1 && (

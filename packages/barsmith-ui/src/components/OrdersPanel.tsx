@@ -5,7 +5,13 @@ import { Popup, PopupItem } from './Popup'
 import { Card, Timeline } from './TradeCard'
 import { pnlOf, useAccount } from '../trading/tradingLayer'
 import { Modal } from './Modal'
-import type { AccountData, ClosedItem, OpenItem, PendingItem } from '../trading/accountTypes'
+import type {
+  AccountData,
+  ClosedItem,
+  DroppedItem,
+  OpenItem,
+  PendingItem
+} from '../trading/accountTypes'
 import type { Order } from '../trading/orders'
 
 import {
@@ -118,10 +124,11 @@ function OrdersPanel({ active, onGo }: Props) {
   }
   const [, sortLabel, sortIcon] = SORTS.find(([k]) => k === sort.key)!
   const flipSort = () => setSort((s) => ({ ...s, dir: s.dir === 1 ? -1 : 1 }))
-  const days: { key: string; items: ClosedItem[]; pnl: number }[] = []
+  const days: { key: string; items: (ClosedItem | DroppedItem)[]; pnl: number }[] = []
   if (tab === 'closed') {
     const byTime = sort.key === 'time' ? -sort.dir : 1
-    for (const t of data.closed.filter(hit).sort((a, b) => (b.time - a.time) * byTime)) {
+    const ended: (ClosedItem | DroppedItem)[] = [...data.closed, ...(data.dropped ?? [])]
+    for (const t of ended.filter(hit).sort((a, b) => (b.time - a.time) * byTime)) {
       const key = dayKey(t.time)
       let g = days[days.length - 1]
       if (!g || g.key !== key) {
@@ -129,19 +136,21 @@ function OrdersPanel({ active, onGo }: Props) {
         days.push(g)
       }
       g.items.push(t)
-      g.pnl += t.pnl
+      g.pnl += 'pnl' in t ? t.pnl : 0
     }
   }
 
   // inside a day the trades follow the chosen sort (Latest keeps them in time order)
   if (sort.key !== 'time')
     for (const g of days)
-      g.items = sorted(g.items, (t: ClosedItem) =>
-        sort.key === 'pct'
-          ? t.pnl / (t.entry * t.qty || 1)
-          : sort.key === 'value'
-            ? t.entry * t.qty
-            : t.pnl
+      g.items = sorted(g.items, (t: ClosedItem | DroppedItem) =>
+        !('pnl' in t)
+          ? 0
+          : sort.key === 'pct'
+            ? t.pnl / (t.entry * t.qty || 1)
+            : sort.key === 'value'
+              ? t.entry * t.qty
+              : t.pnl
       )
 
   const tabs: [Tab, string][] = [
@@ -454,27 +463,50 @@ function OrdersPanel({ active, onGo }: Props) {
                 {money(g.pnl)}
               </span>
             </div>
-            {g.items.map((t) => (
-              <Card
-                key={'closed|' + t.id}
-                name={t.name}
-                title={stamp(t.time)}
-                right={money(t.pnl)}
-                rightColor={tone(t.pnl)}
-                action={
-                  <>
-                    <span style={{ color: sideColor(t.side) }}>
-                      {sideName(t.side)} {qty(t.qty)}
-                    </span>{' '}
-                    at {num(t.entry)}
-                  </>
-                }
-                subRight={num(t.exit)}
-                onOpen={() => goTo(t.sym, t.side === 'BUY' ? 'SELL' : 'BUY', t.qty, t.exit, t.time)}
-              >
-                {t.log && t.log.length > 0 ? <Timeline events={t.log} /> : null}
-              </Card>
-            ))}
+            {g.items.map((t) =>
+              'status' in t ? (
+                <Card
+                  key={'dropped|' + t.id}
+                  name={t.name}
+                  title={stamp(t.time)}
+                  highlight={t.sym === active}
+                  right={t.status}
+                  subRight=""
+                  action={
+                    <>
+                      <span style={{ color: sideColor(t.side) }}>{sideName(t.side)} </span>
+                      {t.text}
+                      {t.price === null ? '' : ' at ' + num(t.price)}
+                    </>
+                  }
+                  onOpen={() => goTo(t.sym, t.side, 0, t.price ?? 0, 0)}
+                >
+                  {t.log && t.log.length > 0 ? <Timeline events={t.log} /> : null}
+                </Card>
+              ) : (
+                <Card
+                  key={'closed|' + t.id}
+                  name={t.name}
+                  title={stamp(t.time)}
+                  right={money(t.pnl)}
+                  rightColor={tone(t.pnl)}
+                  action={
+                    <>
+                      <span style={{ color: sideColor(t.side) }}>
+                        {sideName(t.side)} {qty(t.qty)}
+                      </span>{' '}
+                      at {num(t.entry)}
+                    </>
+                  }
+                  subRight={num(t.exit)}
+                  onOpen={() =>
+                    goTo(t.sym, t.side === 'BUY' ? 'SELL' : 'BUY', t.qty, t.exit, t.time)
+                  }
+                >
+                  {t.log && t.log.length > 0 ? <Timeline events={t.log} /> : null}
+                </Card>
+              )
+            )}
           </div>
         ))}
         {shown === 0 && (
