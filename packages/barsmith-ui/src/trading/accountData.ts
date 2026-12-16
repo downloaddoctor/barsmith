@@ -37,6 +37,8 @@ export interface PendingItem {
   price: number | null
   ltp: number | null
   detail: string
+  // history of the order, one short line per event with only what changed
+  log?: { time: string; text: string }[]
   cancel: () => Promise<void> | void
 }
 
@@ -53,7 +55,13 @@ export interface ClosedItem {
   time: number
 }
 
+export type OrdersView = 'open' | 'pending' | 'closed'
+
 export interface AccountData {
+  // the orders tab being shown; sources that load per view (Navia) fetch only what it needs
+  setView?: (view: OrdersView) => void
+  // a position card was opened: load the executions listed inside it
+  loadTrades?: () => void
   open: OpenItem[]
   pending: PendingItem[]
   closed: ClosedItem[]

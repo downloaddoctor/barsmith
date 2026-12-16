@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { TextField } from './Field'
 import { Icon } from './Icon'
 import { Popup, PopupItem } from './Popup'
@@ -55,6 +55,8 @@ function OrdersPanel({ active, onGo }: Props) {
   const { data, summary } = useAccount()
   const { floating, ready } = summary
   const [tab, setTab] = useState<Tab>('open')
+  const setView = data.setView
+  useEffect(() => setView?.(tab), [tab, setView])
   const [q, setQ] = useState('')
   const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: 'pnl', dir: -1 })
   const [sortMenu, setSortMenu] = useState(false)
@@ -294,7 +296,10 @@ function OrdersPanel({ active, onGo }: Props) {
                 ['Value', p.ltp === null ? '...' : num(r2(Math.abs(p.net) * p.ltp * p.mult))]
               ]}
 
-              onOpen={() => goTo(p.sym, side, Math.abs(p.net), p.avg, p.time)}
+              onOpen={() => {
+                data.loadTrades?.()
+                goTo(p.sym, side, Math.abs(p.net), p.avg, p.time)
+              }}
               pinned={
                 data.closeAt && p.sym === active ? (
                   <div className={'border-t px-3 pb-3 pt-2 ' + line}>
@@ -421,9 +426,24 @@ function OrdersPanel({ active, onGo }: Props) {
             }
             subRight={o.ltp === null ? '' : num(o.ltp)}
             footLeft={o.detail}
-            onOpen={() => goTo(o.sym, o.side ?? 'BUY', 0, o.price ?? 0, 0)}
           >
-            <div className={'flex justify-end border-t px-3 py-2 ' + line}>
+            {o.log?.map((l, i) => (
+              <div
+                key={i}
+                className={'flex gap-2 border-t px-3 py-1 font-mono text-[11px] ' + line}
+              >
+                <span className={'shrink-0 ' + muted}>{l.time}</span>
+                <span className={'min-w-0 truncate ' + fg}>{l.text}</span>
+              </div>
+            ))}
+            <div className={'flex justify-end gap-2 border-t px-3 py-2 ' + line}>
+              <button
+                type="button"
+                onClick={() => goTo(o.sym, o.side ?? 'BUY', 0, o.price ?? 0, 0)}
+                className={actionBtn}
+              >
+                Open chart
+              </button>
               <button
                 type="button"
                 onClick={() => (data.confirmCancel ? setCancel(o) : void drop(o))}

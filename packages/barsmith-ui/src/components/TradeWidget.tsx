@@ -18,6 +18,7 @@ import {
   placeLive,
   placePaper,
   tradeKey,
+  BROKER_NAMES,
   usePaperTicker,
   usePrice,
   useTrading
@@ -185,7 +186,12 @@ export function TradeWidget({ symbol, dock }: { symbol: string; dock?: HTMLEleme
       setMsg('Order sent. Check its status below.')
       setDraft(null)
     } catch (e) {
-      setMsg((e as Error).message + ' (check your Upstox order book before retrying)')
+      setMsg(
+        (e as Error).message +
+          ' (check your ' +
+          BROKER_NAMES[liveBrokerNow() ?? 'upstox'] +
+          ' order book before retrying)'
+      )
     }
     setBusy(false)
     setConfirm(null)
@@ -301,7 +307,7 @@ export function TradeWidget({ symbol, dock }: { symbol: string; dock?: HTMLEleme
           onClose={() => setConfirm(null)}
           onCancel={() => setConfirm(null)}
           onOk={() => void send()}
-          okLabel={busy ? 'Sending...' : 'Send to Upstox'}
+          okLabel={busy ? 'Sending...' : 'Send to ' + BROKER_NAMES[liveBrokerNow() ?? 'upstox']}
           okDisabled={busy}
           danger
           align="center"

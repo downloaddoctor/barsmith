@@ -82,9 +82,9 @@ Unverified: the HARs only show an SMS/email Login (the login reply has `TOTPEnab
 
 ## App integration
 
-- `useNaviaData()` (naviaData.ts) returns AccountData, refreshed every 10 s while the tab is visible:
+- `useNaviaData()` (naviaData.ts) returns AccountData and loads per view: the orders panel calls `AccountData.setView(tab)`, and only that tab's calls run (open: PositionBook, plus TradeBook once a position card is opened for its execution rows; pending: ActivityOrderBook; closed: TradeBook), once on switching tab, then every 10 s while the tab is visible and no refresh is still running. Limits (balance) loads with every refresh because the account card always shows it:
   - open positions from PositionBook (netqty not 0, avg netavgprc, ltp lp)
-  - pending orders from ActivityOrderBook (not traded, rejected, cancelled or expired), with cancel via CancelOrder
+  - pending orders from ActivityOrderBook, which is an activity log (several rows per order: 'Order Received', 'ORDER PENDING', 'ORDER MODIFIED', 'ORDER TRADED'): rows are grouped by ordno, an order is pending only when none of its rows is traded, rejected, cancelled or expired and one row is pending or modified; the newest such row gives price and cl_ord_id; cancel via CancelOrder; clicking a pending order expands a compact log and an Open chart button (next to Cancel order; the card has no onOpen, so expanding never moves the chart) (PendingItem.log) with one line per event, the first showing the order and the next ones only the fields that changed (price, qty, trigger, type, status)
   - closed trades from TradeBook
   - realized P&L is the sum of rpnl
   - balance is `naviaFunds().available` (AccountData.balance); the account panel shows it as Balance in live mode (`--` until loaded or when Limits fails)
@@ -96,20 +96,22 @@ Unverified: the HARs only show an SMS/email Login (the login reply has `TOTPEnab
 
 ## placeNavia mapping
 
-| Ticket        | Navia field                          |
-| ------------- | ------------------------------------ |
-| side BUY/SELL | trantype `Buy`/`Sell`                |
-| product I/D   | prd `MIS`/`CNC`                      |
-| MARKET        | prctyp `MARKET`, prc `0`             |
-| LIMIT         | prctyp `LIMIT`, prc = price          |
-| STOP          | prctyp `SL_M`, trgprc = price        |
-| fixed         | segment `EQ`, ext_remarks `Barsmith` |
+| Ticket                                                                                         | Navia field                                                                                                                                                                                        |
+| ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| side BUY/SELL                                                                                  | trantype `Buy`/`Sell`                                                                                                                                                                              |
+| product I/D                                                                                    | prd `MIS`/`CNC`                                                                                                                                                                                    |
+| MARKET                                                                                         | prctyp `MARKET`, prc `0`                                                                                                                                                                           |
+| LIMIT                                                                                          | prctyp `LIMIT`, prc = price                                                                                                                                                                        |
+| STOP                                                                                           | prctyp `SL_M`, trgprc = price                                                                                                                                                                      |
+| fixed                                                                                          | segment `EQ`, ext_remarks `Barsmith`                                                                                                                                                               |
+| closes a held position (opposite side, qty up to the net qty, same product, from PositionBook) | `IsSquareOff: true`, as the web client sends                                                                                                                                                       |
+| any other order                                                                                | GetOrderMargin first (prctyp `Limit`, prc = limit price or ltp); `ordermargin` above `AvailableMargin` throws 'Not enough margin' before PlaceOrder; a failed margin call does not block the order |
 
 A ticket with stop loss or target is rejected (no bracket support).
 
 ## Known limits
 
-- Not tested live. The HAR PlaceOrder used `MARKET` and ModifyOrder used `LMT`. `SL_M` is a guess from `orarr` in the login reply.
+- Not tested live. The HAR PlaceOrder used `MARKET` and ModifyOrder used `LMT`. `SL_M` is listed in `orarr` of the login reply (MKT, LIMIT, SL_M, SL_L), but no HAR order used it. The HAR closing order (Sell, MARKET) also sent `IsSquareOff: true`; placeNavia now sends it for orders that close a held position (unverified live). Full HAR dumps: temp/web.navia.co.in-api.md (Navia API calls only) and temp/web.navia.co.in-full.md (all hosts), made by scripts/har-to-md.cjs (generic: node scripts/har-to-md.cjs in.har out.md --host=a,b --keys=regex; same secret value = same <REDACTED_n>).
 - Holdings have no UI (funds show only as the account panel Balance). The HAR Holdings reply was empty, so its row shape is unverified.
 - BSE live orders are unsupported (series suffixes vary).
 - `liveRows` and `cancelLive` in TradeWidget are Upstox-only; Navia pending orders show only in the account panel.

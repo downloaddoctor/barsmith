@@ -4,7 +4,9 @@ import {
   hasCredential,
   market,
   naviaAccount,
+  naviaOrderMargin,
   naviaPlaceOrder,
+  naviaPositions,
   upstoxCall,
   upstoxPlaceOrder
 } from '@barsmith/data-adapters'
@@ -374,13 +376,50 @@ export function tradeKey(sym: string): string | null {
   return null
 }
 
-async function placeNavia(t: Ticket): Promise<void> {
+async function placeNavia(t: Ticket, ltp: number): Promise<void> {
   const target = naviaTarget(t.sym)
   const a = naviaAccount()
   if (!target || !a) throw new Error('Open an NSE stock and log in to Navia to trade live')
   if (t.sl !== undefined || t.tp !== undefined)
     throw new Error('Navia orders here have no stop loss or target: send a plain order')
+  const prd = t.product === 'I' ? 'MIS' : 'CNC'
+  const trantype = t.side === 'BUY' ? 'Buy' : 'Sell'
+  // an order that closes an open position of the same product is flagged like the web client does (IsSquareOff)
+  const held = await naviaPositions().then(
+    (p) => p.find((x) => x.tsym === target.tsym && x.prd === prd),
+    () => undefined
+  )
+  const square =
+    !!held &&
+    held.netqty !== 0 &&
+    held.netqty > 0 !== (t.side === 'BUY') &&
+    t.qty <= Math.abs(held.netqty)
+  // margin check before sending (a failed check does not block the order)
+  if (!square) {
+    const m = await naviaOrderMargin({
+      ...a,
+      exch: target.exch,
+      tsym: target.tsym,
+      qty: String(t.qty),
+      trantype,
+      prc: t.type === 'LIMIT' ? Number(t.price) : ltp,
+      prd,
+      prctyp: 'Limit'
+    }).then(
+      (r) =>
+        r.ResponceDataObject as unknown as {
+          ordermargin?: number
+          AvailableMargin?: number
+        } | null,
+      () => null
+    )
+    if (m && m.ordermargin && m.AvailableMargin !== undefined && m.ordermargin > m.AvailableMargin)
+      throw new Error(
+        'Not enough margin: needs ' + m.ordermargin + ', available ' + m.AvailableMargin
+      )
+  }
   const r = await naviaPlaceOrder({
+    IsSquareOff: square,
     ...a,
     exch: target.exch,
     tsym: target.tsym,
@@ -398,7 +437,7 @@ async function placeNavia(t: Ticket): Promise<void> {
 
 /** Sends a real order. With stop loss or target it is a GTT order (executes as LIMIT), else a regular v3 order. */
 export async function placeLive(t: Ticket, ltp: number): Promise<void> {
-  if (liveBrokerNow() === 'navia') return placeNavia(t)
+  if (liveBrokerNow() === 'navia') return placeNavia(t, ltp)
   const key = upstoxKey(t.sym)
   if (!key) throw new Error('Open an Upstox stock, future or option to trade live')
   if (t.sl === undefined && t.tp === undefined) {
