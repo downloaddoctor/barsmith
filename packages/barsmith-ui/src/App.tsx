@@ -6,9 +6,6 @@ import { Splash } from './components/Splash'
 import { useLayouts } from './chart/layoutManager'
 import { Fragment, Suspense, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
-  aggregateBars,
-  aggregateTail,
-  setTimeShiftsFromBars,
   axisTicks,
   formatPrice,
   niceStep,
@@ -61,7 +58,7 @@ import { DEFAULT_CHART_ID as CHART_ID } from './state/chartId'
 import { ScriptIndicatorRunners } from './components/ScriptIndicatorRunners'
 import { scriptIndicatorOverlays, lowerBound } from './script/scriptIndicatorOverlays'
 import { scriptPlotOverlays } from './chart/overlayCache'
-import { replayCount, replayCut, replayStep } from './chart/replayFeed'
+import { replayStep } from './chart/replayFeed'
 import { useStore } from './state/store'
 import type { TradeUi } from './state/store'
 import { OrdersOverlay } from './components/OrdersOverlay'
@@ -142,6 +139,7 @@ import { useWatchlistKeys } from './components/useWatchlistKeys'
 import { useOrderNav } from './components/useOrderNav'
 import { useNavSources } from './components/useNavSources'
 import { useReplayClock } from './chart/useReplayClock'
+import { useChartBars } from './chart/useChartBars'
 import { profEnd, profStart, withProf } from './dev/prof'
 import { local } from './data'
 
@@ -424,46 +422,7 @@ function ChartApp({ boot }: { boot: Boot }) {
   // Replay clock and clamp live in useReplayClock.ts
   useReplayClock(baseBars, baseRef)
 
-  // Full series of the whole data at the current timeframe. Replay steps slice this prefix
-  // (replayFeed.ts) instead of re-aggregating the history up to the cursor.
-  const aggCacheRef = useRef<{ base: Bar[]; tf: number; series: Bar[] } | null>(null)
-  const fullBars = useMemo(() => {
-    let series: Bar[]
-    if (timeframe === 60) {
-      series = baseBars
-      aggCacheRef.current = null
-    } else {
-      const c = aggCacheRef.current
-      const n = c ? c.base.length : 0
-      // Same history, only the forming bar changed and/or bars were appended: re-aggregate the tail only.
-      series =
-        c &&
-        c.tf === timeframe &&
-        n >= 2 &&
-        baseBars.length >= n &&
-        baseBars[0] === c.base[0] &&
-        baseBars[n - 2] === c.base[n - 2]
-          ? aggregateTail(c.series, baseBars, n - 1, timeframe)
-          : aggregateBars(baseBars, timeframe)
-      aggCacheRef.current = { base: baseBars, tf: timeframe, series }
-    }
-    const out = series.length > 0 ? series : baseBars
-    setTimeShiftsFromBars(out)
-    return out
-  }, [baseBars, timeframe])
-  const replayCutRes = useMemo(
-    () =>
-      replay.active
-        ? replayCut(baseBars, fullBars, timeframe, replayCount(baseBars, replay.time))
-        : null,
-    [baseBars, fullBars, timeframe, replay.active, replay.time]
-  )
-
-  const bars: Bar[] = useMemo(
-    () => (replayCutRes ? replayCutRes.bars : fullBars),
-    [replayCutRes, fullBars]
-  )
-
+  const { bars } = useChartBars(baseBars, timeframe, replay)
   const displayBars = bars
 
   // Stable refs mirroring the latest bars/displayBars. `onViewport` and `clampViewport`
