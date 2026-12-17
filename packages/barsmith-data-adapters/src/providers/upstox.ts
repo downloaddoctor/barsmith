@@ -398,7 +398,10 @@ async function search(query: string, signal?: AbortSignal): Promise<ProviderSymb
       instrument_type?: string
     }>
   }>('searchInstruments', { query: { query: q.slice(0, 50), records: 20 }, signal })
-  for (const x of json.data ?? []) remember(x.instrument_key, x.trading_symbol)
+  for (const x of json.data ?? []) {
+    remember(x.instrument_key, x.trading_symbol)
+    keepLimits(x)
+  }
   return (json.data ?? []).map((x) => ({
     id: x.instrument_key,
     label: x.trading_symbol,
@@ -437,12 +440,51 @@ function remember(symbol: string, label: string): void {
   }
 }
 
+interface Limits {
+  tickSize?: number
+  lotSize?: number
+  freezeQty?: number
+}
+const limits = new Map<string, Limits>()
+
+// the instrument reply gives tick_size in paise (5.0 = 0.05)
+function keepLimits(x: {
+  instrument_key: string
+  tick_size?: number
+  lot_size?: number
+  freeze_quantity?: number
+}): void {
+  limits.set(x.instrument_key, {
+    tickSize: x.tick_size ? x.tick_size / 100 : undefined,
+    lotSize: x.lot_size || undefined,
+    freezeQty: x.freeze_quantity || undefined
+  })
+}
+
+// an equity key is found by its ISIN, a contract only by its trading symbol
+async function loadLimits(symbol: string, label?: string, signal?: AbortSignal): Promise<Limits> {
+  const [segment, code] = symbol.split('|')
+  const query = segment.endsWith('_EQ') ? code : label
+  if (!limits.has(symbol) && query && !segment.endsWith('_INDEX') && hasCredential('upstox')) {
+    try {
+      const json = await upstoxCall<{ data?: Array<Parameters<typeof keepLimits>[0]> }>(
+        'searchInstruments',
+        { query: { query: query.slice(0, 50), records: 30 }, signal }
+      )
+      for (const x of json.data ?? []) keepLimits(x)
+    } catch {
+      // without limits the order form uses its defaults
+    }
+  }
+  return limits.get(symbol) ?? {}
+}
+
 // An instrument key (NSE_EQ|INE002A01018) is unreadable. The LTP reply is keyed 'SEGMENT:TRADINGSYMBOL', which names
 // any instrument, including derivatives.
 async function info(
   symbol: string,
   signal?: AbortSignal
-): Promise<{ type?: string; exchange?: string; open: boolean | null; label?: string }> {
+): Promise<Awaited<ReturnType<NonNullable<DataProvider['info']>>>> {
   const segment = symbol.split('|')[0]
   let label = upstox.symbols.find((s) => s.id === symbol)?.label ?? labels.get(symbol)
   if (!label && hasCredential('upstox')) {
@@ -457,7 +499,13 @@ async function info(
     }
   }
   const type = segment.endsWith('_INDEX') ? 'INDEX' : segment.endsWith('_EQ') ? 'EQUITY' : undefined
-  return { type, exchange: normalizeExchange(segment), open: indiaMarketOpen(segment), label }
+  return {
+    type,
+    exchange: normalizeExchange(segment),
+    open: indiaMarketOpen(segment),
+    label,
+    ...(await loadLimits(symbol, label, signal))
+  }
 }
 
 // Upstox sends no market status, so the fixed Indian session hours (IST, Mon-Fri) decide: NSE/BSE 09:15-15:30,

@@ -18,6 +18,7 @@ import { tradeToast } from './tradeToasts'
 import { firePriceToast } from '../alerts/toastEvents'
 import { DEFAULTS, useTradeSettings } from './tradeSettings'
 import type { PaperState, Side } from './paperEngine'
+import type { OrderRules } from './orderRules'
 
 const KEY = 'paperTrading'
 const META_KEY = 'paperAccounts'
@@ -556,10 +557,36 @@ async function placeNavia(t: Ticket, ltp: number): Promise<void> {
 
 // Indian exchanges take prices in multiples of the tick (0.05 on most stocks, 0.01 on some): a multiple of 0.05 is valid for both, so it is the floor; a provider that reports a larger tick wins
 const INDIA_TICK = 0.05
-function liveTick(sym: string): number {
+export function liveTick(sym: string): number {
   const reported = market.tickSize(sym)
   const indian = /^(upstox|navia):/.test(sym)
   return indian ? Math.max(INDIA_TICK, reported) : reported
+}
+
+/** Order limits of an instrument: what its provider reports, else one unit and the default tick. */
+export function useOrderRules(sym: string): OrderRules {
+  const [got, setGot] = useState<{ sym: string; info: Awaited<ReturnType<typeof market.info>> }>()
+  useEffect(() => {
+    let off = false
+    void market.info(sym).then(
+      (info) => {
+        if (!off) setGot({ sym, info })
+      },
+      // offline or not connected: the defaults stay
+      () => undefined
+    )
+    return () => {
+      off = true
+    }
+  }, [sym])
+  const i = got?.sym === sym ? got.info : null
+  return {
+    tick: liveTick(sym),
+    lot: i?.lotSize ?? 1,
+    maxQty: i?.freezeQty,
+    minPrice: i?.minPrice,
+    maxPrice: i?.maxPrice
+  }
 }
 
 /** A price on the tick grid of its instrument (nearest tick). */

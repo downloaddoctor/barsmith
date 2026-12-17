@@ -81,5 +81,11 @@ export interface DataProvider {
     label?: string
     // smallest price step, only when the provider reports it (default 0.01)
     tickSize?: number
+    // order limits, only when the provider reports them: quantity goes in multiples of lotSize up to freezeQty, the price
+    // stays inside minPrice..maxPrice (circuit limits)
+    lotSize?: number
+    freezeQty?: number
+    minPrice?: number
+    maxPrice?: number
   }>
 }

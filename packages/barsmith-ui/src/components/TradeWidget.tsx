@@ -24,9 +24,12 @@ import {
   tradeKey,
   BROKER_NAMES,
   usePaperTicker,
+  useOrderRules,
   usePrice,
   useTrading
 } from '../trading/trading'
+import { ruleError } from '../trading/orderRules'
+import type { OrderRules } from '../trading/orderRules'
 import type { LiveRow, OrderType, Ticket } from '../trading/trading'
 
 const muted = 'text-[color:var(--c-muted)]'
@@ -51,11 +54,16 @@ function restingPrice(
   return round(ltp * (1 - 0.001 * dir))
 }
 
-function check(t: Ticket, ltp: number | null, live: boolean): string | null {
+function check(t: Ticket, ltp: number | null, live: boolean, rules: OrderRules): string | null {
   if (ltp === null) return 'Waiting for a price'
   if (!(t.qty > 0) || (live && !Number.isInteger(t.qty)))
     return live ? 'Quantity must be a whole number' : 'Enter a quantity'
   if (t.type !== 'MARKET' && !(t.price! > 0)) return 'Enter a price'
+  // exchange limits apply to Indian instruments; other demo symbols may trade fractions
+  const broken = /^(upstox|navia):/.test(t.sym)
+    ? ruleError(rules, t.qty, t.type === 'MARKET' ? undefined : t.price)
+    : null
+  if (broken) return broken
   if (t.type === 'STOP' && (t.price! - ltp) * (t.side === 'BUY' ? 1 : -1) <= 0)
     return 'Stop entry must be ' + (t.side === 'BUY' ? 'above' : 'below') + ' the market'
   return levelError(t.side, t.type === 'MARKET' ? ltp : t.price!, t.sl, t.tp)
@@ -85,6 +93,14 @@ export function TradeWidget({ symbol, dock }: { symbol: string; dock?: HTMLEleme
   const live = mode === 'live'
   const key = tradeKey(symbol)
   const ticket = draft && draft.sym === symbol ? draft : null
+  const rules = useOrderRules(symbol)
+
+  // a contract traded in lots starts at one lot, not at the default quantity
+  useEffect(() => {
+    const d = useTrading.getState().draft
+    if (d && d.sym === symbol && rules.lot > 1 && d.qty < rules.lot)
+      setDraft({ ...d, qty: rules.lot })
+  }, [symbol, rules.lot, !!ticket, setDraft])
 
   useEffect(() => {
     setDraft(null)
@@ -156,7 +172,7 @@ export function TradeWidget({ symbol, dock }: { symbol: string; dock?: HTMLEleme
         )
   if (!tradable || replaying) return null
   const patch = (p: Partial<Ticket>) => ticket && setDraft({ ...ticket, ...p })
-  const error = ticket ? check(ticket, ltp, live) : null
+  const error = ticket ? check(ticket, ltp, live, rules) : null
   const blocked = imported
     ? 'An imported report is shown: pick a demo or real account to trade'
     : live && !key

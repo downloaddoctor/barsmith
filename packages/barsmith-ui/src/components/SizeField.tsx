@@ -27,6 +27,8 @@ interface Props {
   live: boolean
   // whole units only (live and Indian instruments)
   whole: boolean
+  // units added by one arrow key press (the lot size)
+  step: number
   over: boolean
   onQty: (q: number) => void
   onUnitsText: (v: string) => void
@@ -161,7 +163,7 @@ export function SizeField(p: Props) {
           onFocus={() => setText(plain(primary))}
           onBlur={() => setText(null)}
           onChange={(e) => edit(e.target.value)}
-          onKeyDown={stepKeys(text ?? plain(primary), 1, edit)}
+          onKeyDown={stepKeys(text ?? plain(primary), primary === 'units' ? p.step : 1, edit)}
         />
         <button
           type="button"

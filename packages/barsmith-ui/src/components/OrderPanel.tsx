@@ -3,13 +3,21 @@ import type { ReactNode } from 'react'
 import { Icon } from './Icon'
 import { stepKeys, TextField } from './Field'
 import { SizeField } from './SizeField'
-import { brokerMargin as askBroker, liveBrokerNow, useTrading } from '../trading/trading'
+import {
+  brokerMargin as askBroker,
+  liveBrokerNow,
+  snapPrice,
+  useOrderRules,
+  useTrading
+} from '../trading/trading'
+import { estimateCharges } from '../trading/orderRules'
+import type { Segment } from '../trading/orderRules'
+import { instrumentLabel } from '@barsmith/data-adapters'
 import type { BrokerMargin } from '../trading/trading'
 import { useTradeSettings } from '../trading/tradeSettings'
 import type { OrderType, Ticket } from '../trading/trading'
 import type { Side } from '../trading/paperEngine'
 
-const TICK = 0.05
 // the quote feed carries a single last price (no bid / ask), so buy and sell are the same price
 const SPREAD = 0
 const TYPES: OrderType[] = ['MARKET', 'LIMIT', 'STOP']
@@ -75,8 +83,21 @@ export function OrderPanel(p: Props) {
 
   const side = ticket.side
   const color = sideColor(side)
-  const indian = p.sym.startsWith('upstox:')
+  const indian = /^(upstox|navia):/.test(p.sym)
   const ccy = indian ? 'INR' : 'USD'
+  const rules = useOrderRules(p.sym)
+  const derivative = /^upstox:(NSE|BSE)_FO\|/.test(p.sym)
+  const option = derivative && /(\b|\d)(CE|PE)\b/.test(instrumentLabel(p.sym))
+  // the rates are NSE / BSE ones: none for commodity and currency contracts
+  const rated = indian && !/^upstox:(MCX|NCD|BCD|NSE_COM)/.test(p.sym)
+  const segment: Segment = derivative
+    ? option
+      ? 'option'
+      : 'future'
+    : ticket.product === 'I'
+      ? 'intraday'
+      : 'delivery'
+  const brokerage = useTradeSettings((s) => s.brokerage)
   const whole = live || indian
   const ref = ticket.type === 'MARKET' ? ltp : (ticket.price ?? null)
   const qty = ticket.qty
@@ -125,7 +146,15 @@ export function OrderPanel(p: Props) {
   ])
   const brokerOver = !!brokerMargin && brokerMargin.required > brokerMargin.available
 
-  const setQ = (q: number) => {
+  // the broker's own figure wins; the demo account simulates none, so it shows the estimate
+  const estimate =
+    rated && !(live && brokerMargin) && value !== null
+      ? estimateCharges(segment, side, value, brokerage)
+      : null
+
+  const setQ = (n: number) => {
+    // whole lots only, rounded down
+    const q = indian && rules.lot > 1 ? Math.floor(n / rules.lot) * rules.lot : n
     p.setQty(String(q))
     p.patch({ qty: q })
   }
@@ -137,12 +166,12 @@ export function OrderPanel(p: Props) {
   }
   const ticksOf = (k: 'sl' | 'tp') => {
     const v = ticket[k]
-    return v === undefined || ref === null ? '' : String(Math.round(Math.abs(v - ref) / TICK))
+    return v === undefined || ref === null ? '' : String(Math.round(Math.abs(v - ref) / rules.tick))
   }
   const setTicks = (k: 'sl' | 'tp', t: number) => {
     if (ref === null || !(t >= 0)) return
     const away = (k === 'sl' ? -1 : 1) * (side === 'BUY' ? 1 : -1)
-    p.patch({ [k]: round2(ref + away * t * TICK) })
+    p.patch({ [k]: snapPrice(p.sym, ref + away * t * rules.tick) })
   }
 
   // what the exits are worth at this size, and their ratio
@@ -197,7 +226,7 @@ export function OrderPanel(p: Props) {
         disabled={!on}
         value={Number.isFinite(ticket[k]) ? String(ticket[k]) : ''}
         onChange={(e) => p.patch({ [k]: num(e.target.value) })}
-        onKeyDown={stepKeys(String(ticket[k] ?? ''), TICK, (v) => p.patch({ [k]: num(v) }))}
+        onKeyDown={stepKeys(String(ticket[k] ?? ''), rules.tick, (v) => p.patch({ [k]: num(v) }))}
       />
     )
     const ticksBox = (
@@ -317,7 +346,7 @@ export function OrderPanel(p: Props) {
                 inputMode="decimal"
                 value={Number.isFinite(ticket.price) ? String(ticket.price) : ''}
                 onChange={(e) => p.patch({ price: num(e.target.value) })}
-                onKeyDown={stepKeys(String(ticket.price ?? ''), TICK, (v) =>
+                onKeyDown={stepKeys(String(ticket.price ?? ''), rules.tick, (v) =>
                   p.patch({ price: num(v) })
                 )}
               />
@@ -343,6 +372,7 @@ export function OrderPanel(p: Props) {
           available={available}
           live={live}
           whole={whole}
+          step={indian ? rules.lot : 1}
           over={over}
           onQty={setQ}
           onUnitsText={(v) => {
@@ -406,7 +436,7 @@ export function OrderPanel(p: Props) {
                     : 'text-[color:var(--c-fg2)]')
                 }
               >
-                {pr === 'I' ? 'Intraday' : 'Delivery'}
+                {pr === 'I' ? 'Intraday' : derivative ? 'Carry forward' : 'Delivery'}
               </button>
             ))}
           </div>
@@ -453,6 +483,20 @@ export function OrderPanel(p: Props) {
               <span style={{ color: over ? 'var(--c-down)' : 'var(--c-strong)' }}>
                 {fmt(available)}{' '}
                 <span className="text-[10px] text-[color:var(--c-muted)]">{ccy}</span>
+              </span>
+            </div>
+          )}
+          {estimate !== null && (
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="text-[color:var(--c-fg2)]">Charges (estimate)</span>
+              <span className="text-[color:var(--c-strong)]">{fmt(estimate)}</span>
+            </div>
+          )}
+          {indian && (
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="text-[color:var(--c-fg2)]">Tick / lot / max qty</span>
+              <span className="text-[color:var(--c-strong)]">
+                {rules.tick} / {rules.lot} / {rules.maxQty ?? '-'}
               </span>
             </div>
           )}

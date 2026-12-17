@@ -15,10 +15,18 @@ export function TradeSettingsDialog({ onClose }: { onClose: () => void }) {
   const [qty, setQty] = useState(String(saved.qty))
   const [product, setProduct] = useState(saved.product)
   const [leverage, setLeverage] = useState(String(saved.leverage))
-  const ok = Number(capital) > 0 && Number(qty) > 0 && Number(leverage) >= 1
+  const [brokerage, setBrokerage] = useState(String(saved.brokerage))
+  const ok =
+    Number(capital) > 0 && Number(qty) > 0 && Number(leverage) >= 1 && Number(brokerage) >= 0
   const apply = () => {
     if (!ok) return
-    saved.set({ capital: Number(capital), qty: Number(qty), product, leverage: Number(leverage) })
+    saved.set({
+      capital: Number(capital),
+      qty: Number(qty),
+      product,
+      leverage: Number(leverage),
+      brokerage: Number(brokerage)
+    })
     onClose()
   }
   return (
@@ -32,6 +40,7 @@ export function TradeSettingsDialog({ onClose }: { onClose: () => void }) {
         setProduct(DEFAULTS.product)
         setCapital(String(DEFAULTS.capital))
         setLeverage(String(DEFAULTS.leverage))
+        setBrokerage(String(DEFAULTS.brokerage))
       }}
       onCancel={onClose}
       onOk={apply}
@@ -65,6 +74,15 @@ export function TradeSettingsDialog({ onClose }: { onClose: () => void }) {
             min={0}
             value={qty}
             onChange={(e) => setQty(e.target.value)}
+          />
+        </label>
+        <label className="block">
+          <span className={'mb-1 block text-xs ' + muted}>Brokerage per order (INR)</span>
+          <NumberField
+            className="w-full"
+            min={0}
+            value={brokerage}
+            onChange={(e) => setBrokerage(e.target.value)}
           />
         </label>
         <div>

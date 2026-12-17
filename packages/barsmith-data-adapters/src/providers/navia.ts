@@ -507,6 +507,26 @@ function naviaToken(sym: string): Promise<string> {
   return p
 }
 
+// order limits from GetSecurityInfo (ti tick, ls lot, frzqty freeze quantity, lc / uc circuit prices); a field the reply
+// does not carry stays unset
+async function naviaLimitsOf(exch: string, token: string) {
+  if (!hasCredential('navia')) return {}
+  try {
+    const r = (await naviaSecurityInfo(exch, token)) as unknown as Record<string, unknown>
+    const d = (r.ResponceDataObject ?? r) as Record<string, unknown>
+    const n = (v: unknown) => (Number(v) > 0 ? Number(v) : undefined)
+    return {
+      tickSize: n(d.ti),
+      lotSize: n(d.ls),
+      freezeQty: n(d.frzqty),
+      minPrice: n(d.lc),
+      maxPrice: n(d.uc)
+    }
+  } catch {
+    return {}
+  }
+}
+
 // Candles (napi.nscript.com) and live ticks (socket.io on broadcast.navia.co.in) are Navia's own (naviaMarket.ts), and so are quotes (one-shot socket snapshot), info (session hours) and search. Symbol id = Navia trading symbol ('RVNL-EQ').
 export const navia: DataProvider = {
   id: 'navia',
@@ -527,11 +547,11 @@ export const navia: DataProvider = {
     })
     return out
   },
-  info: async (s) => ({
-    type: 'EQUITY',
-    exchange: (await naviaToken(s)).startsWith('BSE') ? 'BSE' : 'NSE',
-    open: istOpen()
-  }),
+  info: async (s) => {
+    // 'NSE_EQ_9552' -> exchange NSE, token 9552
+    const [exchange, , token] = (await naviaToken(s)).split('_')
+    return { type: 'EQUITY', exchange, open: istOpen(), ...(await naviaLimitsOf(exchange, token)) }
+  },
   live: {
     kind: 'ticks',
     maxSockets: 3,
