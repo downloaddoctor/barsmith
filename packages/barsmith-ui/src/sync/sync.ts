@@ -18,7 +18,8 @@ import {
   saveMetaWhen
 } from './syncSections'
 import type { Entry, Sec } from './syncModel'
-import { getSocket, sendText, setRest, setSocket, usingRest } from './syncTransport'
+import { sendText, usingRest } from './syncTransport'
+import { connectHub } from './syncConnect'
 import { SECTION_LABELS, PRIVATE_SECS, cleanFinder, KEY, load } from './syncConfig'
 import type { Peer, TheirLayouts, Choice, Change, SyncState } from './syncConfig'
 export { SECTION_LABELS, PRIVATE_SECS } from './syncConfig'
@@ -443,9 +444,7 @@ export function startSync(): void {
   // every device of the last presence list; a linked one that newly shows up gets a 'relink'
   const seen = new Set<string>()
   // fresh connection (first load or the server restarted): nobody is verified until the keys are shown again
-  let delay = 1000
   const opened = () => {
-    delay = 1000
     seen.clear()
     verified.clear()
     online = new Set()
@@ -501,88 +500,13 @@ export function startSync(): void {
       (s.sharing ? '1' : '0')
     )
   }
-  const retry = () => {
-    window.setTimeout(connect, delay)
-    delay = Math.min(delay * 2, 30000)
-  }
-  // replaced by another tab: stay idle (retrying would kick that tab out again) until this one is focused
-  const park = () => useSync.setState({ online: false, elsewhere: true })
-  const resume = () => {
-    if (document.visibilityState !== 'visible' || !useSync.getState().elsewhere) return
-    useSync.setState({ elsewhere: false })
-    connect()
-  }
-  window.addEventListener('focus', resume)
-  document.addEventListener('visibilitychange', resume)
-
-  // REST fallback (server-sent events down, POST up) for networks that block WebSockets
-  const fallback = () => {
-    if (typeof EventSource === 'undefined') return void retry()
-    const es = new EventSource('/sync/events' + query())
-    es.onopen = () => {
-      setRest(true)
-      opened()
-    }
-    es.addEventListener('replaced', () => {
-      setRest(false)
-      es.close()
-      park()
-    })
-    es.onerror = () => {
-      setRest(false)
-      useSync.setState({ online: false })
-      // no hub on this server (static host): stop retrying
-      if (es.readyState === EventSource.CLOSED) return useSync.setState({ hub: false })
-      // lost connection: start over, WebSocket first
-      es.close()
-      retry()
-    }
-    for (const ev of ['peers', 'msg'])
-      es.addEventListener(ev, (e) => {
-        try {
-          onEvent(ev, JSON.parse((e as MessageEvent<string>).data))
-        } catch {
-          // malformed message: ignored
-        }
-      })
-  }
-
-  const connect = () => {
-    const scheme = window.location.protocol === 'https:' ? 'wss://' : 'ws://'
-    let ws: WebSocket
-    try {
-      ws = new WebSocket(scheme + window.location.host + '/sync/ws' + query())
-    } catch {
-      // blocked (an https page may not open ws:// to a network address)
-      useSync.setState({ online: false })
-      return retry()
-    }
-    let up = false
-    const limit = window.setTimeout(() => ws.close(), 4000)
-    ws.onopen = () => {
-      up = true
-      window.clearTimeout(limit)
-      setSocket(ws)
-      opened()
-    }
-    ws.onmessage = (e: MessageEvent<string>) => {
-      try {
-        const m = JSON.parse(e.data) as { ev: string; data: unknown }
-        onEvent(m.ev, m.data)
-      } catch {
-        // malformed message: ignored
-      }
-    }
-    ws.onclose = (e) => {
-      window.clearTimeout(limit)
-      if (getSocket() === ws) setSocket(null)
-      if (e.code === 4001) return park()
-      if (!up) return fallback()
-      useSync.setState({ online: false })
-      retry()
-    }
-  }
-  connect()
+  connectHub({
+    query,
+    opened,
+    event: onEvent,
+    status: (patch) => useSync.setState(patch),
+    parked: () => useSync.getState().elsewhere
+  })
 }
 
 startSync()
