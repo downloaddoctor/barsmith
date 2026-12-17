@@ -3,6 +3,7 @@ import type { PointerEvent } from 'react'
 import { formatPrice } from '@barsmith/chart-engine'
 import type { Viewport } from '@barsmith/chart-engine'
 import { useStore } from '../state/store'
+import { isIndianSym } from '../trading/brokerTraders'
 import { exitsAllowed, placeLive, placePaper, useTrading, usePrice } from '../trading/trading'
 import { AccountScope, useAccount, useActiveKind, useAdapter } from '../trading/tradingLayer'
 import type { OpenItem, PendingItem } from '../trading/accountTypes'
@@ -123,7 +124,7 @@ function TradeLinesView({
     const gain = ltp === null ? null : (ltp - pos.avg) * pos.qty
     const currency = symbol.startsWith('binance:')
       ? 'USD'
-      : /^(upstox|navia):|\.(NS|BO)$/.test(symbol)
+      : isIndianSym(symbol) || /\.(NS|BO)$/.test(symbol)
         ? 'INR'
         : ''
     groups.push({
@@ -324,7 +325,7 @@ function TradeLinesView({
   if (!pos && !livePos && imp && openImp && !replaying) {
     const side: Side = imp.net > 0 ? 'BUY' : 'SELL'
     const gain = ltp === null ? null : (ltp - imp.avg) * imp.net
-    const ccy = /\.(NS|BO)$/.test(symbol) || /^(upstox|navia):/.test(symbol) ? 'INR' : ''
+    const ccy = /\.(NS|BO)$/.test(symbol) || isIndianSym(symbol) ? 'INR' : ''
     groups.push({
       key: 'pos',
       side,
@@ -426,7 +427,7 @@ function TradeLinesView({
 
   const currency = symbol.startsWith('binance:')
     ? 'USD'
-    : /^(upstox|navia):|\.(NS|BO)$/.test(symbol)
+    : isIndianSym(symbol) || /\.(NS|BO)$/.test(symbol)
       ? 'INR'
       : ''
 

@@ -11,6 +11,7 @@ import {
   upstoxPlaceOrder
 } from '@barsmith/data-adapters'
 import { getBroker, listBrokers } from '@barsmith/data-adapters'
+import { getTrader, isIndianSym, registerTrader } from './brokerTraders'
 import { loadKv, saveKv } from '../data/storage'
 import { ordersChanged } from './shared'
 import { emptyPaper, fill, tick } from './paperEngine'
@@ -425,10 +426,7 @@ export const exitsAllowed = (sym: string): boolean => {
 
 /** Key of the symbol for the live broker (the one picked in the account panel), else null. */
 export function tradeKey(sym: string): string | null {
-  const b = liveBrokerNow()
-  if (b === 'upstox') return upstoxKey(sym)
-  if (b === 'navia') return naviaTarget(sym)?.tsym ?? null
-  return null
+  return getTrader(liveBrokerNow())?.key(sym) ?? null
 }
 
 export interface NaviaMargin {
@@ -512,10 +510,8 @@ export async function upstoxMargin(t: Ticket, ltp: number): Promise<BrokerMargin
 
 /** Margin, available margin and charges of the live broker for this ticket (one shape for every broker). */
 export function brokerMargin(t: Ticket, ltp: number): Promise<BrokerMargin | null> {
-  const b = liveBrokerNow()
-  if (b === 'navia') return naviaMargin(t, ltp)
-  if (b === 'upstox') return upstoxMargin(t, ltp)
-  return Promise.resolve(null)
+  const tr = getTrader(liveBrokerNow())
+  return tr ? tr.margin(t, ltp) : Promise.resolve(null)
 }
 
 async function placeNavia(t: Ticket, ltp: number): Promise<void> {
@@ -563,8 +559,7 @@ async function placeNavia(t: Ticket, ltp: number): Promise<void> {
 const INDIA_TICK = 0.05
 export function liveTick(sym: string): number {
   const reported = market.tickSize(sym)
-  const indian = /^(upstox|navia):/.test(sym)
-  return indian ? Math.max(INDIA_TICK, reported) : reported
+  return isIndianSym(sym) ? Math.max(INDIA_TICK, reported) : reported
 }
 
 /** Order limits of an instrument: what its provider reports, else one unit and the default tick. */
@@ -601,7 +596,7 @@ export function snapPrice(sym: string, price: number): number {
 
 /** The price a menu shows: on the tick grid for Indian symbols; others stay as read, since their tick may be unknown. */
 export function menuPrice(sym: string, price: number): number {
-  return /^(upstox|navia):/.test(sym) ? snapPrice(sym, price) : price
+  return isIndianSym(sym) ? snapPrice(sym, price) : price
 }
 
 /** The ticket with its entry price, stop loss and target on the tick grid, so the broker does not reject it. */
@@ -614,19 +609,14 @@ export function snapTicket(t: Ticket): Ticket {
 /** Sends a real order. With stop loss or target it is a GTT order (executes as LIMIT), else a regular v3 order. */
 export async function placeLive(ticket: Ticket, ltp: number): Promise<void> {
   const t = snapTicket(ticket)
-  if (brokerOfSym(t.sym) === 'upstox') {
-    // same pre-check as Navia: a failed margin read does not block the order
-    const m = await upstoxMargin(t, ltp)
-    if (m && m.required > m.available)
-      throw new Error('Not enough margin: needs ' + m.required + ', available ' + m.available)
-  }
-  await sendLive(t, ltp)
+  const tr = getTrader(brokerOfSym(t.sym))
+  if (!tr) throw new Error('Log in to a broker to trade live')
+  await tr.place(t, ltp)
   // the account data (and the chart arrows) are asked again now, not by a timer
   ordersChanged()
 }
 
-async function sendLive(t: Ticket, ltp: number): Promise<void> {
-  if (brokerOfSym(t.sym) === 'navia') return placeNavia(t, ltp)
+async function sendUpstox(t: Ticket, ltp: number): Promise<void> {
   const key = upstoxKey(t.sym)
   if (!key) throw new Error('Open an Upstox stock, future or option to trade live')
   if (t.sl === undefined && t.tp === undefined) {
@@ -671,6 +661,28 @@ export interface LiveRow {
   kind: 'order' | 'gtt' | 'position'
   text: string
 }
+registerTrader({
+  id: 'upstox',
+  indian: true,
+  key: upstoxKey,
+  margin: upstoxMargin,
+  place: async (t, ltp) => {
+    // same pre-check as Navia: a failed margin read does not block the order
+    const m = await upstoxMargin(t, ltp)
+    if (m && m.required > m.available)
+      throw new Error('Not enough margin: needs ' + m.required + ', available ' + m.available)
+    await sendUpstox(t, ltp)
+  },
+  rows: (key) => liveRows(key)
+})
+
+registerTrader({
+  id: 'navia',
+  indian: true,
+  key: (sym) => naviaTarget(sym)?.tsym ?? null,
+  margin: naviaMargin,
+  place: placeNavia
+})
 
 interface LiveJson {
   data?: Array<{

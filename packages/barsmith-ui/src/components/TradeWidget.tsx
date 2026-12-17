@@ -8,6 +8,7 @@ import {
   parseInstrument
 } from '@barsmith/data-adapters'
 import { useAdapter } from '../trading/tradingLayer'
+import { getTrader, isIndianSym } from '../trading/brokerTraders'
 import { liveBrokerNow } from '../trading/trading'
 import { onForget } from '../trading/shared'
 import { Modal } from './Modal'
@@ -65,7 +66,7 @@ function check(t: Ticket, ltp: number | null, live: boolean, rules: OrderRules):
     return live ? 'Quantity must be a whole number' : 'Enter a quantity'
   if (t.type !== 'MARKET' && !(t.price! > 0)) return 'Enter a price'
   // exchange limits apply to Indian instruments; other demo symbols may trade fractions
-  const broken = /^(upstox|navia):/.test(t.sym)
+  const broken = isIndianSym(t.sym)
     ? ruleError(rules, t.qty, t.type === 'MARKET' ? undefined : t.price)
     : null
   if (broken) return broken
@@ -117,9 +118,10 @@ export function TradeWidget({ symbol, dock }: { symbol: string; dock?: HTMLEleme
   }, [symbol, adapter.kind, loginKey, pickedBroker, setDraft])
 
   const refresh = useCallback(async () => {
-    if (!live || !key || liveBrokerNow() !== 'upstox') return
+    const rowsOf = getTrader(liveBrokerNow())?.rows
+    if (!live || !key || !rowsOf) return
     try {
-      setRows(await liveRows(key))
+      setRows(await rowsOf(key))
     } catch (e) {
       setMsg((e as Error).message)
     }

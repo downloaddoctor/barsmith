@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { Icon } from './Icon'
 import { stepKeys, TextField } from './Field'
 import { SizeField } from './SizeField'
+import { isIndianSym } from '../trading/brokerTraders'
 import { liveBrokerNow, snapPrice, useOrderRules, useTrading } from '../trading/trading'
 import { useAdapter } from '../trading/tradingLayer'
 import { estimateCharges } from '../trading/orderRules'
@@ -78,7 +79,7 @@ export function OrderPanel(p: Props) {
 
   const side = ticket.side
   const color = sideColor(side)
-  const indian = /^(upstox|navia):/.test(p.sym)
+  const indian = isIndianSym(p.sym)
   const ccy = indian ? 'INR' : 'USD'
   const rules = useOrderRules(p.sym)
   // Navia stock orders carry no stop loss / target
