@@ -1,0 +1,92 @@
+'use strict'
+// Device hub check: only this server's own page may open the server to the network or link other servers.
+const assert = require('node:assert')
+const http = require('node:http')
+const { randomBytes } = require('node:crypto')
+const { attach } = require('./sync-hub.cjs')
+
+let lanCalls = 0
+let middleware
+const server = http.createServer((req, res) => middleware(req, res, () => res.end()))
+attach({
+  middlewares: { use: (fn) => (middleware = fn) },
+  httpServer: server,
+  lan: () => lanCalls++
+})
+
+// a masked client text frame (short payloads only)
+function frame(text) {
+  const data = Buffer.from(text)
+  const mask = randomBytes(4)
+  const body = Buffer.from(data.map((b, i) => b ^ mask[i & 3]))
+  return Buffer.concat([Buffer.from([0x81, 0x80 | data.length]), mask, body])
+}
+
+function open(id, origin) {
+  return new Promise((resolve, reject) => {
+    const headers = {
+      connection: 'Upgrade',
+      upgrade: 'websocket',
+      'sec-websocket-key': randomBytes(16).toString('base64'),
+      'sec-websocket-version': '13'
+    }
+    if (origin) headers.origin = origin
+    const req = http.request({
+      host: '127.0.0.1',
+      port: server.address().port,
+      path: '/sync/ws?id=' + id,
+      headers
+    })
+    req.on('upgrade', (res, socket) => {
+      socket.resume()
+      resolve(socket)
+    })
+    req.on('error', reject)
+    req.end()
+  })
+}
+
+const wait = () => new Promise((resolve) => setTimeout(resolve, 200))
+
+async function sendLan(id, origin) {
+  const socket = await open(id, origin)
+  socket.write(frame(JSON.stringify({ type: 'lan' })))
+  await wait()
+  socket.destroy()
+}
+
+// the REST fallback: an event stream registers the device, a POST carries the message
+function sendLanRest(id) {
+  const base = 'http://127.0.0.1:' + server.address().port
+  return new Promise((resolve, reject) => {
+    const events = http.get(base + '/sync/events?id=' + id, (stream) => {
+      stream.once('data', async () => {
+        const res = await fetch(base + '/sync/send', {
+          method: 'POST',
+          body: JSON.stringify({ from: id, type: 'lan' })
+        })
+        events.destroy()
+        resolve(res.status)
+      })
+    })
+    events.on('error', reject)
+  })
+}
+
+server.listen(0, '127.0.0.1', async () => {
+  try {
+    await sendLan('foreign-page', 'http://example.com')
+    assert.strictEqual(lanCalls, 0, 'a page of another origin must not open the server')
+    await sendLan('own-page-1', 'http://127.0.0.1:' + server.address().port)
+    assert.strictEqual(lanCalls, 1, 'the own page opens the server')
+    await sendLan('no-origin', '')
+    assert.strictEqual(lanCalls, 2, 'a non-browser client opens the server')
+    assert.strictEqual(await sendLanRest('rest-page'), 204, 'the REST fallback delivers')
+    assert.strictEqual(lanCalls, 3, 'the REST fallback opens the server')
+    console.log('SYNC OK')
+    process.exit(0)
+  } catch (e) {
+    console.error(e)
+    process.exit(1)
+  }
+})

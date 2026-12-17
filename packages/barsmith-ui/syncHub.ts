@@ -18,6 +18,8 @@ interface Dev {
   id: string
   name: string
   sharing: boolean
+  // opened by this server's own page (or a non-browser client): may open the server to the network or link servers
+  trusted: boolean
   send: (ev: string, data: unknown) => void
   close: () => void
 }
@@ -342,13 +344,14 @@ function discover(): void {
   })
 }
 
-function join(q: URLSearchParams, send: Dev['send'], close: Dev['close']): Dev {
+function join(q: URLSearchParams, trusted: boolean, send: Dev['send'], close: Dev['close']): Dev {
   const id = q.get('id') ?? ''
   devices.get(id)?.close()
   const dev: Dev = {
     id,
     name: (q.get('name') ?? 'Device').slice(0, 40),
     sharing: q.get('sharing') === '1',
+    trusted,
     send,
     close
   }
@@ -374,6 +377,8 @@ function relay(from: Dev, m: Msg): number {
     presence()
     return 204
   }
+  // these change what the server itself does, so another site's page may not send them
+  if ((m.type === 'lan' || m.type === 'connect') && !from.trusted) return 403
   if (m.type === 'lan') {
     if (lanHook && webPort() === 0) lanHook(() => announce())
     return 204
@@ -558,6 +563,7 @@ function upgrade(req: IncomingMessage, socket: Duplex, head: Buffer): void {
   let alive = true
   const dev = join(
     url.searchParams,
+    sameOrigin(req),
     (ev, data) => write(1, Buffer.from(JSON.stringify({ ev, data }))),
     // another connection took this id: close code 4001 tells the client not to reconnect
     () => {
@@ -636,6 +642,8 @@ function events(req: IncomingMessage, res: ServerResponse): void {
   const beat = setInterval(() => res.write(': ping\n\n'), BEAT)
   const dev = join(
     q,
+    // the request passed the same-origin check of the middleware
+    true,
     (ev, data) => res.write('event: ' + ev + '\ndata: ' + JSON.stringify(data) + '\n\n'),
     () => {
       clearInterval(beat)
