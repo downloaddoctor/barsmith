@@ -258,6 +258,8 @@ const SOURCE: BrokerSource = {
       ),
     trades: () => withAccount((a) => pull<'AllTrades', RawTrade>(a, 'TradeBook', 'AllTrades', {}))
   },
+  // while an order waits only the one-row-per-order status is polled
+  watchKey: 'navia:GetLastOrderStatus',
   watch: (d) => {
     if (rowsOf<RawOrder>(d, 'status').some((o) => o.status === WORKING)) return true
     const rows = rowsOf<RawOrder>(d, 'orders')

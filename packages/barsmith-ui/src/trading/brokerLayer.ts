@@ -63,6 +63,8 @@ export interface BrokerSource {
   funds?: () => Promise<number>
   // true while an order of the loaded sets is still on its way to the exchange or waiting there: the sets are then asked again every WATCH_MS while the page is visible
   watch?: (data: Record<string, unknown[]>) => boolean
+  // cache prefix dropped on each watch round (default: every set of the broker); a broker names the one cheap set that shows the status change, and the rest is read once when watching ends
+  watchKey?: string
   // counts of closed positions / trades in the sets loaded this round, by name: the cash is read again when one changes
   closedCount?: (fresh: Record<string, unknown[]>) => Record<string, number>
 }
@@ -219,10 +221,18 @@ export function useBrokerSource(src: BrokerSource, account: string | null): Brok
 
   // an order that is not settled yet: its status changes at the exchange, so the shown tab asks again while it waits
   const watching = !!account && !!state && state.account === account && !!src.watch?.(state.data)
+  const polled = useRef(false)
   useEffect(() => {
-    if (!watching) return
+    if (!watching) {
+      // the status settled: read every set once, so the trade, position and cash catch up
+      if (polled.current && src.watchKey) forget(src.id + ':')
+      polled.current = false
+      return
+    }
     const t = setInterval(() => {
-      if (document.visibilityState !== 'hidden') forget(src.id + ':')
+      if (document.visibilityState === 'hidden') return
+      polled.current = true
+      forget(src.watchKey ?? src.id + ':')
     }, WATCH_MS)
     return () => clearInterval(t)
   }, [src, watching, state])
