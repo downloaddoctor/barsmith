@@ -107,110 +107,161 @@ export function istOpen(): boolean {
   return day >= 1 && day <= 5 && m >= 555 && m < 930
 }
 
-/** One-shot prices: opens the quote socket, subscribes the keys and resolves with the first trade record of each (6 s at most). */
-export function naviaSnapshot(
-  keys: string[],
-  signal?: AbortSignal
-): Promise<Record<string, { price: number; changePct: number; time: number }>> {
-  return new Promise((resolve) => {
-    const out: Record<string, { price: number; changePct: number; time: number }> = {}
-    if (!keys.length || typeof WebSocket === 'undefined') return resolve(out)
-    let ws: WebSocket
-    try {
-      ws = new WebSocket(wsTarget('navia', '/socket.io/?EIO=4&transport=websocket'))
-    } catch {
-      return resolve(out)
+type Tick = { price: number; changePct: number; time: number }
+
+// One socket.io connection serves every Navia consumer (chart, watchlist streams, alert feeds, snapshots): the server
+// takes the whole key list in one LTP subscription, so a change of the key set re-sends it on the open socket.
+const subs = new Map<string, Set<(t: Tick) => void>>()
+const lastTick = new Map<string, Tick>()
+const stateFns = new Set<(up: boolean) => void>()
+let users = 0
+let closeHub: (() => void) | null = null
+let hubWs: WebSocket | null = null
+let ready = false
+let hubUp = false
+
+function sendKeys(): void {
+  const s = hubWs
+  if (!s || !ready || s.readyState !== 1) return
+  s.send('42["LTP","CLEAR SYMBOLS"]')
+  if (subs.size) s.send('42["LTP",' + JSON.stringify(JSON.stringify([...subs.keys()])) + ']')
+}
+
+function hubMessage(data: string | ArrayBuffer): boolean {
+  const d = String(data)
+  // engine.io: server ping '2' is answered '3'; open packet '0{...}' is answered '40' (socket.io connect)
+  if (d === '2') {
+    hubWs?.send('3')
+    return false
+  }
+  if (d[0] === '0') {
+    hubWs?.send('40')
+    return false
+  }
+  if (d.startsWith('40')) {
+    ready = true
+    sendKeys()
+    return false
+  }
+  if (!d.startsWith('42')) return false
+  const m = JSON.parse(d.slice(2)) as [string, unknown]
+  if (m[0] !== 'LTP' || typeof m[1] !== 'string') return false
+  // 'NSE_EQ_9552 0 ltp ltp qty istTime vol <sign> <abs change %> ...': type 0 = trade
+  const f = m[1].trim().split(/\s+/)
+  if (f[1] !== '0') return false
+  const price = Number(f[2])
+  const time = Number(f[5]) - IST
+  if (!(price > 0) || !(time > 0)) return false
+  const pct = Math.abs(Number(f[8]) || 0)
+  const tick = { price, changePct: f[7] === '-' ? -pct : pct, time }
+  lastTick.set(f[0], tick)
+  for (const fn of [...(subs.get(f[0]) ?? [])]) fn(tick)
+  return true
+}
+
+function retain(): void {
+  users++
+  if (closeHub) return
+  closeHub = openSocket({
+    url: () => wsTarget('navia', '/socket.io/?EIO=4&transport=websocket'),
+    hello: (s) => {
+      hubWs = s
+      ready = false
+    },
+    message: hubMessage,
+    onState: (up) => {
+      hubUp = up
+      if (!up) ready = false
+      for (const fn of [...stateFns]) fn(up)
     }
+  })
+}
+
+function release(): void {
+  users = Math.max(0, users - 1)
+  if (users > 0 || !closeHub) return
+  const c = closeHub
+  closeHub = null
+  c()
+  // a closed hub gets no more ticks, so a kept last trade would go stale
+  lastTick.clear()
+  hubWs = null
+  ready = false
+  hubUp = false
+}
+
+function listen(key: string, fn: (t: Tick) => void): () => void {
+  let set = subs.get(key)
+  if (!set) subs.set(key, (set = new Set()))
+  const isNew = set.size === 0
+  set.add(fn)
+  if (isNew) sendKeys()
+  return () => {
+    const s = subs.get(key)
+    if (!s) return
+    s.delete(fn)
+    if (s.size === 0) {
+      subs.delete(key)
+      sendKeys()
+    }
+  }
+}
+
+/** One-shot prices over the shared quote socket: the last known trade of each key, else the first one to arrive (6 s at most). */
+export function naviaSnapshot(keys: string[], signal?: AbortSignal): Promise<Record<string, Tick>> {
+  return new Promise((resolve) => {
+    const out: Record<string, Tick> = {}
+    if (!keys.length || typeof WebSocket === 'undefined') return resolve(out)
+    const offs: Array<() => void> = []
     let done = false
     const finish = () => {
       if (done) return
       done = true
       clearTimeout(timer)
-      try {
-        ws.close()
-      } catch {
-        // already closed
-      }
+      for (const off of offs) off()
+      release()
       resolve(out)
     }
     const timer = setTimeout(finish, 6000)
     signal?.addEventListener('abort', finish)
-    ws.onerror = finish
-    ws.onclose = finish
-    ws.onmessage = (e) => {
-      const d = String(e.data)
-      if (d === '2') ws.send('3')
-      else if (d[0] === '0') ws.send('40')
-      else if (d.startsWith('40')) {
-        ws.send('42["LTP","CLEAR SYMBOLS"]')
-        ws.send('42["LTP",' + JSON.stringify(JSON.stringify(keys)) + ']')
-      } else if (d.startsWith('42')) {
-        try {
-          const m = JSON.parse(d.slice(2)) as [string, unknown]
-          if (m[0] !== 'LTP' || typeof m[1] !== 'string') return
-          // 'NSE_EQ_9552 0 ltp ltp qty istTime vol <sign> <abs change %> ...'
-          const f = m[1].trim().split(/\s+/)
-          if (f[1] !== '0' || !keys.includes(f[0])) return
-          const price = Number(f[2])
-          if (!(price > 0)) return
-          const pct = Math.abs(Number(f[8]) || 0)
-          out[f[0]] = { price, changePct: f[7] === '-' ? -pct : pct, time: Number(f[5]) - IST }
-          if (keys.every((k) => out[k])) finish()
-        } catch {
-          // malformed frame
-        }
-      }
+    retain()
+    for (const k of keys) {
+      const hit = lastTick.get(k)
+      if (hit) out[k] = hit
+      else
+        offs.push(
+          listen(k, (t) => {
+            out[k] = t
+            if (keys.every((x) => out[x])) finish()
+          })
+        )
     }
+    if (keys.every((k) => out[k])) finish()
   })
 }
 
-/** Last-price stream of one stock: engine.io handshake, then the LTP subscription of its key ('NSE_EQ_9552' / 'BSE_EQ_541450'). */
+/** Last-price stream of one stock ('NSE_EQ_9552' / 'BSE_EQ_541450') on the shared socket. */
 export function openNaviaLive(
   token: () => Promise<string>,
   onUpdate: (u: LiveUpdate) => void,
   onState: (up: boolean) => void
 ): () => void {
-  let ws: WebSocket | null = null
-  let id = ''
-  return openSocket({
-    url: () => wsTarget('navia', '/socket.io/?EIO=4&transport=websocket'),
-    hello: (s) => {
-      ws = s
-      id = ''
-    },
-    message: (data) => {
-      const d = String(data)
-      // engine.io: server ping '2' is answered '3'; open packet '0{...}' is answered '40' (socket.io connect)
-      if (d === '2') {
-        ws?.send('3')
-        return false
-      }
-      if (d[0] === '0') {
-        ws?.send('40')
-        return false
-      }
-      if (d.startsWith('40')) {
-        const s = ws
-        void token().then((t) => {
-          if (!s || s !== ws || s.readyState !== 1) return
-          id = t
-          s.send('42["LTP","CLEAR SYMBOLS"]')
-          s.send('42["LTP",' + JSON.stringify(JSON.stringify([id])) + ']')
-        })
-        return false
-      }
-      if (!d.startsWith('42')) return false
-      const m = JSON.parse(d.slice(2)) as [string, unknown]
-      if (m[0] !== 'LTP' || typeof m[1] !== 'string') return false
-      // 'NSE_EQ_9552 0 181.33000 181.33000 1 1797434183 ...': type 0 = trade, price, qty, IST time
-      const f = m[1].trim().split(/\s+/)
-      if (f[0] !== id || f[1] !== '0') return false
-      const price = Number(f[2])
-      const time = Number(f[5]) - IST
-      if (!(price > 0) || !(time > 0)) return false
-      onUpdate({ price, time })
-      return true
-    },
-    onState
-  })
+  let dead = false
+  let off: (() => void) | null = null
+  stateFns.add(onState)
+  retain()
+  if (hubUp) onState(true)
+  void token()
+    .then((key) => {
+      if (!dead) off = listen(key, (t) => onUpdate({ price: t.price, time: t.time }))
+    })
+    .catch(() => undefined)
+  return () => {
+    if (dead) return
+    dead = true
+    off?.()
+    stateFns.delete(onState)
+    release()
+    onState(false)
+  }
 }
