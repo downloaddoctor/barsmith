@@ -568,6 +568,11 @@ export function snapPrice(sym: string, price: number): number {
   return Math.round(Math.round(price / tick) * tick * 1e6) / 1e6
 }
 
+/** The price a menu shows: on the tick grid for Indian symbols; others stay as read, since their tick may be unknown. */
+export function menuPrice(sym: string, price: number): number {
+  return /^(upstox|navia):/.test(sym) ? snapPrice(sym, price) : price
+}
+
 /** The ticket with its entry price, stop loss and target on the tick grid, so the broker does not reject it. */
 export function snapTicket(t: Ticket): Ticket {
   const s = (v: number | undefined) =>

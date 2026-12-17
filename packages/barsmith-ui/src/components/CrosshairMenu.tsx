@@ -8,7 +8,7 @@ import { instrumentLabel, parseInstrument } from '@barsmith/data-adapters'
 import { Popup, PopupDivider, PopupItem } from './Popup'
 import { getCrosshair, useCrosshair } from '../chart/crosshairStore'
 import { drawingId, useStore } from '../state/store'
-import { placePaper, usePrice, useTrading } from '../trading/trading'
+import { menuPrice, placePaper, snapPrice, usePrice, useTrading } from '../trading/trading'
 import { restingType as typeAt } from '../trading/paperEngine'
 import type { OrderType } from '../trading/trading'
 import type { Side } from '../trading/paperEngine'
@@ -56,7 +56,7 @@ export function openPriceMenu(e: MouseEvent): void {
 function orderAt(symbol: string, side: Side, price: number, ltp: number): void {
   const type = typeAt(side, price, ltp)
   if (useTrading.getState().mode !== 'paper') return draftAt(symbol, side, type, price)
-  const at = Math.round(price * 100) / 100
+  const at = snapPrice(symbol, price)
   placePaper({ sym: symbol, side, type, qty: 1, price: at, product: 'I' }, ltp)
 }
 
@@ -67,7 +67,7 @@ function draftAt(symbol: string, side: Side, type: OrderType, price: number): vo
     side,
     type,
     qty: 1,
-    price: Math.round(price * 100) / 100,
+    price: snapPrice(symbol, price),
     product: 'I'
   })
 }
@@ -94,11 +94,13 @@ export function CrosshairMenu({ viewport, symbol }: { viewport: Viewport; symbol
   useEffect(() => setMenu(null), [symbol])
 
   useEffect(() => {
-    const on = (e: Event) =>
-      setMenu((e as CustomEvent<{ x: number; y: number; price: number }>).detail)
+    const on = (e: Event) => {
+      const d = (e as CustomEvent<{ x: number; y: number; price: number }>).detail
+      setMenu({ ...d, price: menuPrice(symbol, d.price) })
+    }
     window.addEventListener(MENU_EVENT, on)
     return () => window.removeEventListener(MENU_EVENT, on)
-  }, [])
+  }, [symbol])
 
   // Alt+Shift+B = buy at the crosshair price, Shift+T = order ticket there
   useEffect(() => {
@@ -139,12 +141,12 @@ export function CrosshairMenu({ viewport, symbol }: { viewport: Viewport; symbol
           >
             <button
               type="button"
-              title={'Alerts and orders at ' + formatPrice(crosshair.price)}
+              title={'Alerts and orders at ' + formatPrice(menuPrice(symbol, crosshair.price))}
               aria-label="Price menu"
               onPointerDown={(e) => e.stopPropagation()}
               onClick={(e) => {
                 e.stopPropagation()
-                setMenu({ x: e.clientX, y: e.clientY, price: crosshair.price })
+                setMenu({ x: e.clientX, y: e.clientY, price: menuPrice(symbol, crosshair.price) })
               }}
               className="pointer-events-auto flex h-5 w-5 cursor-pointer items-center justify-center rounded-l bg-[color:var(--c-raised)] text-[color:var(--c-fg)] hover:bg-[color:var(--c-border)] hover:text-[color:var(--c-strong)]"
             >
