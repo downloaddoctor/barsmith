@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 import { formatPrice } from '@barsmith/chart-engine'
-import { parseInstrument } from '@barsmith/data-adapters'
+import { getCredential, onCredentialChange, parseInstrument } from '@barsmith/data-adapters'
+import { useOrders } from '../trading/ordersStore'
 import { liveBrokerNow } from '../trading/trading'
 import { onForget } from '../trading/shared'
 import { Modal } from './Modal'
@@ -28,6 +29,8 @@ import {
 import type { LiveRow, OrderType, Ticket } from '../trading/trading'
 
 const muted = 'text-[color:var(--c-muted)]'
+// changes whenever a broker login is added, removed or switched
+const logins = () => ['upstox', 'navia'].map((b) => getCredential(b) ?? '').join('|')
 const fg = 'text-[color:var(--c-fg)]'
 const line = 'border-[color:var(--c-border)]'
 const round = (n: number) => Math.round(n * 100) / 100
@@ -75,6 +78,9 @@ export function TradeWidget({ symbol, dock }: { symbol: string; dock?: HTMLEleme
   const [rows, setRows] = useState<LiveRow[]>([])
   const [cancel, setCancel] = useState<LiveRow | null>(null)
 
+  const loginKey = useSyncExternalStore(onCredentialChange, logins)
+  const pickedBroker = useTrading((s) => s.broker)
+  const imported = useOrders((s) => s.imported && s.all.length > 0)
   const live = mode === 'live'
   const key = tradeKey(symbol)
   const ticket = draft && draft.sym === symbol ? draft : null
@@ -85,7 +91,7 @@ export function TradeWidget({ symbol, dock }: { symbol: string; dock?: HTMLEleme
     setCancel(null)
     setRows([])
     setMsg('')
-  }, [symbol, mode, setDraft])
+  }, [symbol, mode, loginKey, pickedBroker, imported, setDraft])
 
   const refresh = useCallback(async () => {
     if (!live || !key || liveBrokerNow() !== 'upstox') return
@@ -139,14 +145,20 @@ export function TradeWidget({ symbol, dock }: { symbol: string; dock?: HTMLEleme
     })
   }
   openRef.current = (side) =>
-    tradable && !replaying
+    tradable && !replaying && !imported
       ? open(side ?? 'BUY')
-      : firePriceToast('Trading is not available for this symbol or during replay', symbol)
+      : firePriceToast(
+          imported
+            ? 'An imported report is shown: pick a demo or real account to trade'
+            : 'Trading is not available for this symbol or during replay',
+          symbol
+        )
   if (!tradable || replaying) return null
   const patch = (p: Partial<Ticket>) => ticket && setDraft({ ...ticket, ...p })
   const error = ticket ? check(ticket, ltp, live) : null
-  const blocked =
-    live && !key
+  const blocked = imported
+    ? 'An imported report is shown: pick a demo or real account to trade'
+    : live && !key
       ? 'Open an Upstox stock or contract (or an NSE stock for Navia) to trade live'
       : live && !liveBrokerNow()
         ? 'Connect a broker in Integrations'
