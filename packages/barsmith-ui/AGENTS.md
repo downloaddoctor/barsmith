@@ -77,6 +77,8 @@ components/ConsoleSplit.tsx — editor over console output with the draggable di
  components/SyncServer.tsx — Address (how to reach this app from another device) and ServerAddress (other servers: auto links, Discover button, 6-character code); used by SyncDialog.tsx and SyncDevices.tsx
 components/SyncDevices.tsx — Devices(close) list with link state and peer layouts, PeerSettings(peer) mode/sections/templates; rendered by SyncDialog.tsx
 components/syncUi.tsx — shared parts of SyncDialog.tsx, SyncServer.tsx and SyncDevices.tsx: class strings (muted/fg/line/bold/primary/ghost/box/pick), MODES/GROUPS/PROMISES constants, ago/kindIcon/signature/summary helpers, Heading and Avatar views; no store access
+ components/MobileDrawSheet.tsx — MobileDrawSheet(open, onClose): phone drawing tools sheet with search, tabs, favorites, magnet/lock/hide/remove; rendered by MobileNav.tsx
+ components/MobileIntervalSheet.tsx — MobileIntervalSheet(open, onClose, timeframe, onTimeframe): phone interval picker with search, tabs and favorites; rendered by MobileNav.tsx
  components/mobileNavParts.tsx — presentation pieces of MobileNav.tsx sheets: Card (icon tile), Section (heading), Row (list row), SheetFrame (bottom sheet with scrim, title, close; fixed = height grows only while open via useGrowOnly); no store access
  src/sync/syncTransport.ts — wire state of device sync: socket/rest flags (usingRest, setSocket, getSocket, setRest) and sendText (WebSocket send, or POST /sync/send while the REST fallback is up); no stores, link keys stay in sync.ts
  components/ordersFormat.ts — pure formatters of OrdersPanel.tsx: stamp, r2, qty, num, money, percent, tone, sideColor, sideName, dayKey, dayTitle (report time zone ORDER_TZ)

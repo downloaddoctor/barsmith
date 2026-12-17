@@ -6,19 +6,19 @@ import { DataDialog, SymbolSearch } from './lazyDialogs'
 import { INTEGRATIONS_EVENT } from './AccountPanel'
 import { LayoutMenu } from './LayoutMenu'
 import { Wheel } from './Wheel'
-import { fieldCls } from './Field'
 import { revealTheme } from '../theme/themeReveal'
 import { SYNC_EVENT } from './SyncDialog'
 import { SyncBadge } from './SyncBadge'
 import { useSync } from '../sync/sync'
 import { useWatchItems, watchKey } from '../workspace/watchlistStore'
 import { instrumentLabel } from '@barsmith/data-adapters'
-import { TOOL_GROUPS, TOOL_ICONS, TOOL_LABELS } from './toolMeta'
 import { INTERVAL_LIST } from '../bars/intervals'
 import { DEFAULT_SCRIPTS } from '../chart/indicatorScripts'
 import { useShallow } from 'zustand/react/shallow'
 import { INDICATOR_LABELS, useStore } from '../state/store'
-import type { IndicatorType, ToolType } from '../state/store'
+import type { IndicatorType } from '../state/store'
+import { MobileDrawSheet } from './MobileDrawSheet'
+import { MobileIntervalSheet } from './MobileIntervalSheet'
 
 type Sheet = 'draw' | 'menu' | 'interval' | 'indicators' | 'type' | null
 
@@ -77,32 +77,14 @@ export function MobileNav(p: MobileNavProps) {
     window.addEventListener(INTEGRATIONS_EVENT, open)
     return () => window.removeEventListener(INTEGRATIONS_EVENT, open)
   }, [])
-  const [query, setQuery] = useState('')
-  const [tab, setTab] = useState('Favorites')
-  const [ivTab, setIvTab] = useState('Favorites')
-  const [ivQuery, setIvQuery] = useState('')
   // picked fields only: this is also mounted (hidden) on laptop, so unrelated store changes must not re-render it
   const s = useStore(
     useShallow((st) => ({
-      favTools: st.favTools,
       favIntervals: st.favIntervals,
-      toggleFavInterval: st.toggleFavInterval,
-      tool: st.tool,
-      setTool: st.setTool,
       past: st.past,
       future: st.future,
       undo: st.undo,
       redo: st.redo,
-      toggleFavTool: st.toggleFavTool,
-      magnet: st.magnet,
-      setMagnet: st.setMagnet,
-      lockAll: st.lockAll,
-      setLockAll: st.setLockAll,
-      hideAll: st.hideAll,
-      setHideAll: st.setHideAll,
-      clearAll: st.clearAll,
-      favBarHidden: st.favBarHidden,
-      setFavBarHidden: st.setFavBarHidden,
       setCanvasSettingsOpen: st.setCanvasSettingsOpen,
       theme: st.theme,
       setTheme: st.setTheme,
@@ -145,23 +127,6 @@ export function MobileNav(p: MobileNavProps) {
   const intervals = INTERVAL_LIST.filter(
     (i) => i.sec === p.timeframe || s.favIntervals.includes(i.sec)
   ).map((i) => ({ key: String(i.sec), label: i.label }))
-  const q = query.trim().toLowerCase()
-  const tools = TOOL_GROUPS.flatMap((g) => g.tools.map((id) => ({ id, group: g.label }))).filter(
-    ({ id, group }) => {
-      if (q) return TOOL_LABELS[id].toLowerCase().includes(q)
-      return tab === 'Favorites' ? s.favTools.includes(id) : group === tab
-    }
-  )
-  const iq = ivQuery.trim().toLowerCase()
-  const shownIntervals = INTERVAL_LIST.filter((i) => {
-    if (iq) return i.label.startsWith(iq) || i.name.startsWith(iq)
-    return ivTab === 'Favorites' ? s.favIntervals.includes(i.sec) : i.group === ivTab
-  })
-  const pickTool = (id: ToolType) => {
-    s.setTool(s.tool === id ? 'cursor' : id)
-    close()
-  }
-
   const stripBtn =
     'flex h-10 min-w-10 shrink-0 items-center justify-center gap-1 rounded-md px-2 text-sm font-semibold text-[color:var(--c-fg)] disabled:opacity-30'
   return (
@@ -225,98 +190,7 @@ export function MobileNav(p: MobileNavProps) {
         </div>
       </div>
 
-      {sheet === 'draw' && (
-        <SheetFrame title="Drawings" onClose={close} fixed>
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search drawing tools"
-            aria-label="Search drawing tools"
-            className={fieldCls() + ' !h-10 w-full !text-base'}
-          />
-          <div className="no-scrollbar -mx-3 mt-3 flex gap-1.5 overflow-x-auto px-3">
-            {['Favorites', ...TOOL_GROUPS.map((g) => g.label)].map((name) => (
-              <button
-                key={name}
-                type="button"
-                onClick={() => setTab(name)}
-                className={
-                  'h-9 shrink-0 rounded-full border px-4 text-xs transition-colors ' +
-                  (tab === name && !q
-                    ? 'border-[color:var(--c-accent)] bg-[color:var(--c-accent)]/20 font-medium text-[color:var(--c-strong)]'
-                    : 'border-[color:var(--c-border)] text-[color:var(--c-fg)] hover:bg-[color:var(--c-border)]')
-                }
-              >
-                {name}
-              </button>
-            ))}
-          </div>
-          <Section>Tools</Section>
-          {tools.length === 0 && (
-            <p className="rounded-lg border border-dashed border-[color:var(--c-border)] px-3 py-6 text-center text-xs text-[color:var(--c-muted)]">
-              {tab === 'Favorites' && !q ? 'Star a tool to pin it here' : 'No tools found'}
-            </p>
-          )}
-          <div className="grid grid-cols-3 gap-2">
-            {tools.map(({ id }) => (
-              <div key={id} className="relative">
-                <Card
-                  icon={TOOL_ICONS[id]}
-                  label={TOOL_LABELS[id]}
-                  active={s.tool === id}
-                  onClick={() => pickTool(id)}
-                />
-                <button
-                  type="button"
-                  aria-label={'Favorite ' + TOOL_LABELS[id]}
-                  onClick={() => s.toggleFavTool(id)}
-                  className="absolute end-0 top-0 flex h-9 w-9 items-center justify-center text-[color:var(--c-muted)]"
-                >
-                  <Icon
-                    name="star"
-                    size={14}
-                    fill={s.favTools.includes(id) ? 'currentColor' : 'none'}
-                    className={s.favTools.includes(id) ? 'text-[color:var(--c-fg)]' : ''}
-                  />
-                </button>
-              </div>
-            ))}
-          </div>
-          <Section>Options</Section>
-          <div className="grid grid-cols-4 gap-2">
-            <Card
-              icon="magnet"
-              label={'Magnet ' + s.magnet}
-              active={s.magnet !== 'off'}
-              onClick={() =>
-                s.setMagnet(s.magnet === 'off' ? 'weak' : s.magnet === 'weak' ? 'strong' : 'off')
-              }
-            />
-            <Card
-              icon={s.lockAll ? 'lock' : 'unlock'}
-              label="Lock all"
-              active={s.lockAll}
-              onClick={() => s.setLockAll(!s.lockAll)}
-            />
-            <Card
-              icon={s.hideAll ? 'eye-off' : 'eye'}
-              label="Hide all"
-              active={s.hideAll}
-              onClick={() => s.setHideAll(!s.hideAll)}
-            />
-            <Card icon="trash-2" label="Remove all" onClick={run(s.clearAll)} />
-          </div>
-          <label className="mt-3 flex min-h-11 items-center justify-between rounded-lg border border-[color:var(--c-border)] px-3 text-xs text-[color:var(--c-fg)]">
-            Show favorites on chart
-            <input
-              type="checkbox"
-              checked={!s.favBarHidden}
-              onChange={() => s.setFavBarHidden(!s.favBarHidden)}
-              className="op-check"
-            />
-          </label>
-        </SheetFrame>
-      )}
+      <MobileDrawSheet open={sheet === 'draw'} onClose={close} />
 
       {sheet === 'menu' && (
         <SheetFrame title="Menu" onClose={close}>
@@ -425,77 +299,12 @@ export function MobileNav(p: MobileNavProps) {
         </SheetFrame>
       )}
 
-      {sheet === 'interval' && (
-        <SheetFrame title="Interval" onClose={close} fixed>
-          <input
-            value={ivQuery}
-            onChange={(e) => setIvQuery(e.target.value)}
-            placeholder="Search intervals"
-            aria-label="Search intervals"
-            className={fieldCls() + ' !h-10 w-full !text-base'}
-          />
-          <div className="no-scrollbar -mx-3 mt-3 flex gap-1.5 overflow-x-auto px-3">
-            {['Favorites', 'Minutes', 'Hours', 'Days'].map((name) => (
-              <button
-                key={name}
-                type="button"
-                onClick={() => setIvTab(name)}
-                className={
-                  'h-9 shrink-0 rounded-full border px-4 text-xs transition-colors ' +
-                  (ivTab === name && !iq
-                    ? 'border-[color:var(--c-accent)] bg-[color:var(--c-accent)]/20 font-medium text-[color:var(--c-strong)]'
-                    : 'border-[color:var(--c-border)] text-[color:var(--c-fg)] hover:bg-[color:var(--c-border)]')
-                }
-              >
-                {name}
-              </button>
-            ))}
-          </div>
-          <Section>Intervals</Section>
-          {shownIntervals.length === 0 && (
-            <p className="rounded-lg border border-dashed border-[color:var(--c-border)] px-3 py-6 text-center text-xs text-[color:var(--c-muted)]">
-              {ivTab === 'Favorites' && !iq
-                ? 'Star an interval to pin it here'
-                : 'No intervals found'}
-            </p>
-          )}
-          <div className="grid grid-cols-3 gap-2">
-            {shownIntervals.map((i) => {
-              const fav = s.favIntervals.includes(i.sec)
-              return (
-                <div key={i.sec} className="relative">
-                  <button
-                    type="button"
-                    onClick={run(() => p.onTimeframe(i.sec))}
-                    className={
-                      'flex min-h-[4.5rem] w-full flex-col items-center justify-center gap-1 rounded-lg border px-1 transition-colors ' +
-                      (p.timeframe === i.sec
-                        ? 'border-[color:var(--c-accent)] bg-[color:var(--c-accent)]/15 text-[color:var(--c-strong)]'
-                        : 'border-[color:var(--c-border)] bg-[color:var(--c-bg)] text-[color:var(--c-fg)] hover:bg-[color:var(--c-border)]')
-                    }
-                  >
-                    <span className="text-lg font-semibold">{i.label}</span>
-                    <span className="text-[11px] text-[color:var(--c-muted)]">{i.name}</span>
-                  </button>
-                  <button
-                    type="button"
-                    aria-label={'Favorite ' + i.name}
-                    onClick={() => s.toggleFavInterval(i.sec)}
-                    className="absolute end-0 top-0 flex h-9 w-9 items-center justify-center text-[color:var(--c-muted)]"
-                  >
-                    <Icon
-                      name="star"
-                      size={14}
-                      fill={fav ? 'currentColor' : 'none'}
-                      className={fav ? 'text-[color:var(--c-fg)]' : ''}
-                    />
-                  </button>
-                </div>
-              )
-            })}
-          </div>
-        </SheetFrame>
-      )}
+      <MobileIntervalSheet
+        open={sheet === 'interval'}
+        onClose={close}
+        timeframe={p.timeframe}
+        onTimeframe={p.onTimeframe}
+      />
 
       {sheet === 'indicators' && (
         <SheetFrame title="Indicators" onClose={close}>
