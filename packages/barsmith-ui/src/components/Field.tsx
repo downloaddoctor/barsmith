@@ -67,12 +67,24 @@ export function TextField({
 }
 
 /** ArrowUp / ArrowDown stepping (Shift = 10x) for decimal text inputs; never goes below 0. */
-export function stepKeys(value: string, step: number, set: (v: string) => void) {
+export function stepKeys(
+  value: string,
+  step: number,
+  set: (v: string) => void,
+  // prices: land on the tick grid (an off-grid value first moves to the next tick in that direction)
+  snap = false
+) {
   return (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return
     e.preventDefault()
-    const by = (e.key === 'ArrowUp' ? step : -step) * (e.shiftKey ? 10 : 1)
-    const next = (Number(value) || 0) + by
+    const n = e.shiftKey ? 10 : 1
+    const up = e.key === 'ArrowUp'
+    const cur = Number(value) || 0
+    let next: number
+    if (snap && step > 0) {
+      const k = cur / step
+      next = (up ? Math.floor(k + 1e-9) + n : Math.ceil(k - 1e-9) - n) * step
+    } else next = cur + (up ? step : -step) * n
     set(String(Math.max(0, Number(next.toFixed(8)))))
   }
 }

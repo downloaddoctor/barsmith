@@ -224,7 +224,12 @@ export function OrderPanel(p: Props) {
         disabled={!on}
         value={Number.isFinite(ticket[k]) ? String(ticket[k]) : ''}
         onChange={(e) => p.patch({ [k]: num(e.target.value) })}
-        onKeyDown={stepKeys(String(ticket[k] ?? ''), rules.tick, (v) => p.patch({ [k]: num(v) }))}
+        onKeyDown={stepKeys(
+          String(ticket[k] ?? ''),
+          rules.tick,
+          (v) => p.patch({ [k]: num(v) }),
+          true
+        )}
       />
     )
     const ticksBox = (
@@ -344,8 +349,11 @@ export function OrderPanel(p: Props) {
                 inputMode="decimal"
                 value={Number.isFinite(ticket.price) ? String(ticket.price) : ''}
                 onChange={(e) => p.patch({ price: num(e.target.value) })}
-                onKeyDown={stepKeys(String(ticket.price ?? ''), rules.tick, (v) =>
-                  p.patch({ price: num(v) })
+                onKeyDown={stepKeys(
+                  String(ticket.price ?? ''),
+                  rules.tick,
+                  (v) => p.patch({ price: num(v) }),
+                  true
                 )}
               />
               <button
