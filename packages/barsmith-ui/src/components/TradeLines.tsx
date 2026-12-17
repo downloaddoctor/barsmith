@@ -614,22 +614,7 @@ function TradeLinesView({
   useScenePaint(70, (ctx, W, H) => paintPlot(paintState, ctx, W, H))
   useScenePaint(70, (ctx, W, H) => paintPrice(paintState, ctx, W, H), { region: 'price' })
 
-  {
-    ask && (
-      <ConfirmDialog
-        title={ask.title}
-        message={ask.message}
-        confirmLabel={ask.label}
-        onCancel={() => setAsk(null)}
-        onConfirm={() => {
-          const run = ask.run
-          setAsk(null)
-          run()
-        }}
-      />
-    )
-  }
-  if (replaying || lays.length === 0) return null
+  if (replaying || (lays.length === 0 && !ask)) return null
 
   // transparent hit area at x offset dx from the chip's left edge
   const at = (dx: number) => 'calc(100% - ' + (chipX - dx) + 'px)'
@@ -637,6 +622,19 @@ function TradeLinesView({
 
   return (
     <div ref={rootRef} className="pointer-events-none absolute inset-0 z-20">
+      {ask && (
+        <ConfirmDialog
+          title={ask.title}
+          message={ask.message}
+          confirmLabel={ask.label}
+          onCancel={() => setAsk(null)}
+          onConfirm={() => {
+            const run = ask.run
+            setAsk(null)
+            void run()
+          }}
+        />
+      )}
       {lays.map((L) => {
         const { g } = L
         const y = { top: topOf(L.price), marginTop: -10 }
