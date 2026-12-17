@@ -307,6 +307,7 @@ export function useNaviaData(): AccountData {
       avg: p.netavgprc,
       ltp: ltp[sym] ?? (p.lp || null),
       mult: 1,
+      product: p.prd === 'MIS' ? ('I' as const) : ('D' as const),
       time: list[0]?.time ?? 0,
       list,
       note: p.prd
@@ -368,6 +369,10 @@ export function useNaviaData(): AccountData {
     loading: b.loading,
     setView: b.setView,
     loadTrades: () => b.addNeed('trades'),
+    loadPending: () => {
+      b.addNeed('status')
+      b.addNeed('orders')
+    },
     // only the amount on the card: one Limits request, nothing else is reloaded
     refresh: b.refreshBalance,
     error: b.error,

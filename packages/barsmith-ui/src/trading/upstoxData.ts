@@ -37,6 +37,7 @@ interface Raw {
   sell_price?: number
   last_price?: number
   multiplier?: number
+  product?: string
   status?: string
   rules?: Array<{ strategy: string; trigger_price: number; status?: string }>
 }
@@ -181,6 +182,7 @@ export function useLiveData(): AccountData {
       avg: old && net ? (old.avg * old.net + avg * qty) / net : avg,
       ltp: x.last_price ?? null,
       mult: x.multiplier ?? 1,
+      product: x.product === 'I' ? 'I' : 'D',
       time: list[0]?.time ?? 0,
       list
     })
@@ -229,6 +231,10 @@ export function useLiveData(): AccountData {
     realized: closed.reduce((a, t) => a + t.pnl, 0),
     loading: b.loading,
     setView: b.setView,
+    loadPending: () => {
+      b.addNeed('orders')
+      b.addNeed('gtt')
+    },
     balance: liveBalance(b.balance, open),
     refresh: b.refreshBalance,
     error: b.error,

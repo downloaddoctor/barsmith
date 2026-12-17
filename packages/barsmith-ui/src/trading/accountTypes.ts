@@ -13,6 +13,8 @@ export interface OpenItem {
   ltp: number | null
   // contract multiplier for P&L
   mult: number
+  // order product of a live broker position (I = intraday, D = delivery); absent = unknown, so no close button
+  product?: 'I' | 'D'
   // latest execution (seconds), 0 = unknown
   time: number
   // executions of this symbol, newest first
@@ -76,6 +78,8 @@ export interface AccountData {
   setView?: (view: OrdersView) => void
   // a position card was opened: load the executions listed inside it
   loadTrades?: () => void
+  // the chart needs the waiting orders too, whatever tab is shown
+  loadPending?: () => void
   // asks the broker again for what the card shows (balance, positions)
   refresh?: () => Promise<void> | void
   open: OpenItem[]
