@@ -33,11 +33,15 @@ interface Msg {
 
 const devices = new Map<string, Dev>()
 
+// origin of the live website the offline server was downloaded from; its page counts as the server's own (set by attach)
+let siteOrigin = ''
+
 function sameOrigin(req: IncomingMessage): boolean {
   const o = req.headers.origin
   if (!o) return true
   try {
-    return new URL(o).host === req.headers.host
+    const u = new URL(o)
+    return u.host === req.headers.host || (siteOrigin !== '' && u.origin === siteOrigin)
   } catch {
     return false
   }
@@ -674,6 +678,8 @@ async function send(req: IncomingMessage, res: ServerResponse): Promise<void> {
 }
 
 interface Hooks {
+  // origin of the live website whose page may use the hub like the server's own page
+  site?: string
   lan?: (done: () => void) => void
   middlewares: {
     use: (fn: (req: IncomingMessage, res: ServerResponse, next: () => void) => void) => void
@@ -693,6 +699,7 @@ export function attach(s: Hooks): void {
     return address === '127.0.0.1' || address === '::1' ? 0 : port
   }
   lanHook = s.lan
+  siteOrigin = s.site ?? ''
   s.httpServer?.on('upgrade', upgrade)
   discover()
   s.middlewares.use((req, res, next) => {

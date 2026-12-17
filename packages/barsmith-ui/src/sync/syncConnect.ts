@@ -66,13 +66,25 @@ export function connectHub(hooks: ConnectHooks): void {
       })
   }
 
+  // this page's own host first; a page from a static host (the live website) has no hub, so the offline server
+  // on this device (barsmith-proxy.cjs, ports 24730 / 24731) is tried next. A browser lets an https page open ws://localhost.
+  const own = window.location.host
+  const onLocal = /^(localhost|127\.|\[::1\])/.test(window.location.hostname)
+  const targets = onLocal ? [own] : [own, 'localhost:24730', 'localhost:24731']
+  let at = 0
   const connect = () => {
-    const scheme = window.location.protocol === 'https:' ? 'wss://' : 'ws://'
+    const host = targets[at]
+    const scheme = host !== own || window.location.protocol !== 'https:' ? 'ws://' : 'wss://'
     let ws: WebSocket
     try {
-      ws = new WebSocket(scheme + window.location.host + '/sync/ws' + hooks.query())
+      ws = new WebSocket(scheme + host + '/sync/ws' + hooks.query())
     } catch {
       // blocked (an https page may not open ws:// to a network address)
+      if (at < targets.length - 1) {
+        at++
+        return connect()
+      }
+      at = 0
       hooks.status({ online: false })
       return retry()
     }
@@ -96,7 +108,14 @@ export function connectHub(hooks: ConnectHooks): void {
       window.clearTimeout(limit)
       if (getSocket() === ws) setSocket(null)
       if (e.code === 4001) return park()
-      if (!up) return fallback()
+      if (!up) {
+        if (at < targets.length - 1) {
+          at++
+          return connect()
+        }
+        at = 0
+        return fallback()
+      }
       hooks.status({ online: false })
       retry()
     }

@@ -342,6 +342,8 @@ async function main() {
     hub.attach({
       middlewares: { use: (f) => hubMw.push(f) },
       httpServer: server,
+      // the live website this file came from counts as the server's own page for the hub
+      site: SITE_ORIGIN,
       // asked from the sync dialog: listen on the local network too, same port, no restart
       lan: (done) => {
         if (LAN) return done()

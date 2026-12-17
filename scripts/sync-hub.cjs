@@ -15,11 +15,14 @@ const MAX = 8 * 1024 * 1024
 const ID = /^[\w-]{6,64}$/
 const BEAT = 20000
 const devices = new Map()
+// origin of the live website the offline server was downloaded from; its page counts as the server's own (set by attach)
+let siteOrigin = ''
 function sameOrigin(req) {
   const o = req.headers.origin
   if (!o) return true
   try {
-    return new URL(o).host === req.headers.host
+    const u = new URL(o)
+    return u.host === req.headers.host || (siteOrigin !== '' && u.origin === siteOrigin)
   } catch {
     return false
   }
@@ -605,6 +608,7 @@ function attach(s) {
     return address === '127.0.0.1' || address === '::1' ? 0 : port
   }
   lanHook = s.lan
+  siteOrigin = s.site ?? ''
   s.httpServer?.on('upgrade', upgrade)
   discover()
   s.middlewares.use((req, res, next) => {

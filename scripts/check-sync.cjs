@@ -11,6 +11,7 @@ const server = http.createServer((req, res) => middleware(req, res, () => res.en
 attach({
   middlewares: { use: (fn) => (middleware = fn) },
   httpServer: server,
+  site: 'https://site.example',
   lan: () => lanCalls++
 })
 
@@ -109,7 +110,10 @@ server.listen(0, '127.0.0.1', async () => {
     assert.strictEqual(lanCalls, 0, 'a page of another origin must not open the server')
     await sendLan('own-page-1', 'http://127.0.0.1:' + server.address().port)
     assert.strictEqual(lanCalls, 1, 'the own page opens the server')
+    await sendLan('site-page', 'https://site.example')
+    assert.strictEqual(lanCalls, 2, 'the live website page opens the server')
     await sendLan('no-origin', '')
+    lanCalls--
     assert.strictEqual(lanCalls, 2, 'a non-browser client opens the server')
     assert.deepStrictEqual(
       await sendConnect('foreign-link', 'http://example.com', true),
