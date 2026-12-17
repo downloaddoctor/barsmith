@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 import { formatPrice } from '@barsmith/chart-engine'
-import { getCredential, onCredentialChange, parseInstrument } from '@barsmith/data-adapters'
+import {
+  getCredential,
+  listBrokers,
+  onCredentialChange,
+  parseInstrument
+} from '@barsmith/data-adapters'
 import { useOrders } from '../trading/ordersStore'
 import { liveBrokerNow } from '../trading/trading'
 import { onForget } from '../trading/shared'
@@ -22,7 +27,8 @@ import {
   paperReject,
   snapTicket,
   tradeKey,
-  BROKER_NAMES,
+  brokerName,
+  exitsAllowed,
   usePaperTicker,
   useOrderRules,
   usePrice,
@@ -34,7 +40,10 @@ import type { LiveRow, OrderType, Ticket } from '../trading/trading'
 
 const muted = 'text-[color:var(--c-muted)]'
 // changes whenever a broker login is added, removed or switched
-const logins = () => ['upstox', 'navia'].map((b) => getCredential(b) ?? '').join('|')
+const logins = () =>
+  listBrokers()
+    .map((b) => getCredential(b.id) ?? '')
+    .join('|')
 const fg = 'text-[color:var(--c-fg)]'
 const line = 'border-[color:var(--c-border)]'
 const round = (n: number) => Math.round(n * 100) / 100
@@ -220,7 +229,7 @@ export function TradeWidget({ symbol, dock }: { symbol: string; dock?: HTMLEleme
       setMsg(
         (e as Error).message +
           ' (check your ' +
-          BROKER_NAMES[liveBrokerNow() ?? 'upstox'] +
+          brokerName(liveBrokerNow()) +
           ' order book before retrying)'
       )
     }
@@ -242,7 +251,7 @@ export function TradeWidget({ symbol, dock }: { symbol: string; dock?: HTMLEleme
 
   const toggleLevel = (k: 'sl' | 'tp') => {
     // the size field asks for a stop in its risk modes: a live Navia order cannot carry one
-    if (!ticket || ltp === null || (live && symbol.startsWith('navia:'))) return
+    if (!ticket || ltp === null || (live && !exitsAllowed(symbol))) return
     const ref = ticket.type === 'MARKET' ? ltp : (ticket.price ?? ltp)
     const away = (k === 'sl' ? -0.01 : 0.01) * (ticket.side === 'BUY' ? 1 : -1)
     patch({ [k]: ticket[k] === undefined ? round(ref * (1 + away)) : undefined })
@@ -339,7 +348,7 @@ export function TradeWidget({ symbol, dock }: { symbol: string; dock?: HTMLEleme
           onClose={() => setConfirm(null)}
           onCancel={() => setConfirm(null)}
           onOk={() => void send()}
-          okLabel={busy ? 'Sending...' : 'Send to ' + BROKER_NAMES[liveBrokerNow() ?? 'upstox']}
+          okLabel={busy ? 'Sending...' : 'Send to ' + brokerName(liveBrokerNow())}
           okDisabled={busy}
           danger
           align="center"

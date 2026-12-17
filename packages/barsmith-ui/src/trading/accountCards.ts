@@ -1,4 +1,4 @@
-import { BROKER_NAMES, useTrading } from './trading'
+import { brokerName, useTrading } from './trading'
 import type { Broker } from './trading'
 import { liveBalance } from './brokerLayer'
 import { useTradeSettings } from './tradeSettings'
@@ -76,7 +76,7 @@ export function usePaperCard(data: AccountData): AccountCard {
 
 export function useBrokerCard(data: AccountData, broker: Broker): AccountCard {
   return {
-    title: BROKER_NAMES[broker],
+    title: brokerName(broker),
     subtitle: 'Standard',
     badge: 'Real',
     tone: 'var(--c-up)',

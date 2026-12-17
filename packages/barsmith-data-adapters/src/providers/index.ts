@@ -2,7 +2,7 @@ import { binance } from './binance'
 import { yahoo } from './yahoo'
 import { upstox } from './upstox'
 import { navia } from './navia'
-import type { DataProvider } from './types'
+import { registerProvider } from './registry'
 
 export type {
   DataProvider,
@@ -13,6 +13,7 @@ export type {
   Quote
 } from './types'
 export { applyUpdate } from './live'
+export { getProvider, listProviders, registerProvider, unregisterProvider } from './registry'
 
-// Add new open sources here; the import dialog lists whatever is registered. Keep binance first: startup uses it.
-export const PROVIDERS: DataProvider[] = [binance, yahoo, upstox, navia]
+// Add new sources here, one line each; the import dialog lists whatever is registered. Keep binance first: startup uses it.
+for (const p of [binance, yahoo, upstox, navia]) registerProvider(p)

@@ -1,5 +1,6 @@
 import { apiCall, getCredential, hasCredential, registerApi, setCredential, wsTarget } from '../api'
 import { openSocket } from './live'
+import { registerBroker } from '../brokers'
 import { normalizeExchange } from '../exchange'
 import { protoFields } from './proto'
 import type { ApiEndpoint, CallArgs } from '../api'
@@ -574,6 +575,25 @@ const live: DataProvider['live'] = {
     })
   }
 }
+
+registerBroker({
+  id: 'upstox',
+  name: 'Upstox',
+  slots: ['upstox', 'upstox:caps'],
+  exits: true,
+  // a data-only Analytics Token connects but cannot trade
+  usable: () => hasCredential('upstox') && upstoxCaps()?.portfolio === true,
+  isFullLogin: (creds) => {
+    try {
+      return JSON.parse(creds['upstox:caps'] ?? 'null')?.portfolio === true
+    } catch {
+      return false
+    }
+  },
+  ident: () => upstoxCaps()?.id ?? '',
+  holderName: () => upstoxCaps()?.name,
+  funds: (login) => upstoxFunds(login)
+})
 
 export const upstox: DataProvider = {
   live,

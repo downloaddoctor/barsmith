@@ -10,7 +10,7 @@ import {
   upstoxCall,
   upstoxPlaceOrder
 } from '@barsmith/data-adapters'
-import { upstoxCaps } from '@barsmith/data-adapters'
+import { getBroker, listBrokers } from '@barsmith/data-adapters'
 import { loadKv, saveKv } from '../data/storage'
 import { ordersChanged } from './shared'
 import { emptyPaper, fill, tick } from './paperEngine'
@@ -125,7 +125,7 @@ export const useTrading = create<TradingState>((set, get) => ({
   activeId: MAIN.id,
   draft: null,
   setMode: (mode) => set({ mode }),
-  broker: 'upstox',
+  broker: listBrokers()[0]?.id ?? '',
   setBroker: (broker) => set({ broker }),
   setDraft: (draft) => set({ draft }),
   switchAccount: (id) => {
@@ -393,18 +393,19 @@ export function naviaTarget(sym: string): { exch: string; tsym: string } | null 
   return m ? { exch: 'NSE', tsym: m[1] + '-EQ' } : null
 }
 
-export type Broker = 'upstox' | 'navia'
-export const BROKER_NAMES: Record<Broker, string> = { upstox: 'Upstox', navia: 'Navia' }
+export type Broker = string
+export const brokerName = (b: string | null | undefined): string => (b && getBroker(b)?.name) || ''
 
 /** A broker that can trade: connected, and for Upstox not a data-only Analytics Token. */
-export const brokerUsable = (b: Broker): boolean =>
-  hasCredential(b) && (b !== 'upstox' || upstoxCaps()?.portfolio === true)
+export const brokerUsable = (b: Broker): boolean => getBroker(b)?.usable() ?? false
+
+/** Any registered broker with a usable login. */
+export const anyBrokerUsable = (): boolean => listBrokers().some((b) => b.usable())
 
 /** The live broker: the picked one when it is usable, else the other usable one, else null. */
 export function pickBroker(pref: Broker): Broker | null {
-  const other: Broker = pref === 'upstox' ? 'navia' : 'upstox'
   if (brokerUsable(pref)) return pref
-  return brokerUsable(other) ? other : null
+  return listBrokers().find((b) => b.usable())?.id ?? null
 }
 
 /** pickBroker with the broker picked in the account panel. */
@@ -412,9 +413,14 @@ export const liveBrokerNow = (): Broker | null => pickBroker(useTrading.getState
 
 /** Broker of a chart symbol ('navia:' / 'upstox:'), else the one picked in the account panel. */
 export function brokerOfSym(sym: string): Broker | null {
-  if (sym.startsWith('navia:')) return 'navia'
-  if (sym.startsWith('upstox:')) return 'upstox'
-  return liveBrokerNow()
+  const own = getBroker(sym.slice(0, Math.max(0, sym.indexOf(':'))))
+  return own ? own.id : liveBrokerNow()
+}
+
+/** False when orders of the broker behind this symbol carry no stop loss or target. */
+export const exitsAllowed = (sym: string): boolean => {
+  const b = getBroker(sym.slice(0, Math.max(0, sym.indexOf(':'))))
+  return b ? b.exits : true
 }
 
 /** Key of the symbol for the live broker (the one picked in the account panel), else null. */

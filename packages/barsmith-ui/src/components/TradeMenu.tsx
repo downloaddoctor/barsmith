@@ -1,6 +1,6 @@
 import { useState, useSyncExternalStore } from 'react'
-import { onCredentialChange } from '@barsmith/data-adapters'
-import { BROKER_NAMES, brokerUsable, pickBroker, useTrading } from '../trading/trading'
+import { listBrokers, onCredentialChange } from '@barsmith/data-adapters'
+import { anyBrokerUsable, brokerName as nameOf, pickBroker, useTrading } from '../trading/trading'
 import { AccountScope, useAccount } from '../trading/tradingLayer'
 import { Icon } from './Icon'
 import { Popup, PopupDivider, PopupItem, PopupSection } from './Popup'
@@ -8,9 +8,8 @@ import { BrokerLoginModal } from './BrokerLoginModal'
 import { useAccountItems } from './useAccountItems'
 import { useAccountRows } from './useAccountRows'
 
-const BROKERS = ['upstox', 'navia'] as const
-const hasBroker = () => BROKERS.some((b) => brokerUsable(b))
-const brokerName = () => BROKER_NAMES[pickBroker(useTrading.getState().broker) ?? 'upstox']
+const hasBroker = anyBrokerUsable
+const brokerName = () => nameOf(pickBroker(useTrading.getState().broker))
 const fmt = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 2 })
 
 const badge = (letter: string, tone: string, size: string) => (
@@ -115,16 +114,16 @@ export function TradeMenu({ onIntegrations }: { onIntegrations: () => void }) {
           <PopupSection>Accounts</PopupSection>
           {rows.filter((r) => r.kind !== 'imported').map(accounts.item)}
           <PopupDivider />
-          {BROKERS.map((b) => (
+          {listBrokers().map((b) => (
             <PopupItem
-              key={b}
+              key={b.id}
               icon={<Icon name="plus" size={16} />}
               onClick={() => {
                 close()
-                setLogin(b)
+                setLogin(b.id)
               }}
             >
-              Log in to {BROKER_NAMES[b]}...
+              Log in to {b.name}...
             </PopupItem>
           ))}
           <PopupItem

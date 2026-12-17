@@ -3,7 +3,7 @@ import type { PointerEvent } from 'react'
 import { formatPrice } from '@barsmith/chart-engine'
 import type { Viewport } from '@barsmith/chart-engine'
 import { useStore } from '../state/store'
-import { placeLive, placePaper, useTrading, usePrice } from '../trading/trading'
+import { exitsAllowed, placeLive, placePaper, useTrading, usePrice } from '../trading/trading'
 import { AccountScope, useAccount } from '../trading/tradingLayer'
 import type { OpenItem, PendingItem } from '../trading/accountTypes'
 import { firePriceToast } from '../alerts/toastEvents'
@@ -189,8 +189,8 @@ function TradeLinesView({
     const ref = px ?? livePos.avg
     let slOrder: PendingItem | undefined
     let tpOrder: PendingItem | undefined
-    // a Navia stock position has no stop loss / target: an exit is a plain opposite order, drawn as its own line
-    const plain = symbol.startsWith('navia:')
+    // a position of a broker without exits has no stop loss / target: an exit is a plain opposite order, drawn as its own line
+    const plain = !exitsAllowed(symbol)
     for (const o of plain ? [] : livePending) {
       if (o.side !== opp || Number(o.text) > Math.abs(net) + 1e-6) continue
       const isTp = (side === 'BUY') === o.price! > ref

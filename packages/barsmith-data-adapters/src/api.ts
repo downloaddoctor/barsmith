@@ -5,6 +5,8 @@
 // tells it per request which headers to set and remove (control param '__px'), so the proxy never changes for a new
 // provider. The proxy is mandatory: its address is the host of every call (see proxyBases); without it calls fail.
 
+import { guarded } from './reliability'
+
 export type ApiAuth =
   | { type: 'none' }
   | { type: 'bearer' }
@@ -377,8 +379,15 @@ export async function apiFetch(
   // after starting the launcher. No proxy = no call: nothing goes direct.
   if (!proxyBase) await checkProxy()
   if (!proxyBase) throw new Error('Proxy not running: open Proxy setup in the Providers dialog')
-  // 2. the call goes to <host>/proxy/<provider host>/...; a write is never sent twice
-  return fetch(toProxy(api, url, set, opts.remove ?? []), init)
+  // 2. the call goes to <host>/proxy/<provider host>/...; timeout, retry and the circuit breaker come from
+  // reliability.ts, and a write is never sent twice
+  const target = toProxy(api, url, set, opts.remove ?? [])
+  return guarded(
+    id,
+    init?.method ?? 'GET',
+    (signal) => fetch(target, { ...init, signal }),
+    init?.signal
+  )
 }
 
 export interface CallArgs {

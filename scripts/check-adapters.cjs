@@ -131,10 +131,10 @@ const upstoxCheck = async () => {
     ]
     return new Response(JSON.stringify({ data: { candles } }))
   }
-  const { PROVIDERS, setCredential } = require('../.smoke-da/index.js')
+  const { getProvider, setCredential } = require('../.smoke-da/index.js')
   setCredential('upstox', 'test')
   const day = (d) => Date.parse(d) / 1000
-  const bars = await PROVIDERS.find((p) => p.id === 'upstox').fetchBars({
+  const bars = await getProvider('upstox').fetchBars({
     symbol: 'NSE_EQ|INE002A01018',
     from: day('2025-01-01'),
     to: day('2025-01-03'),
@@ -152,14 +152,14 @@ const upstoxCheck = async () => {
 const upstoxLabelCheck = async () => {
   globalThis.fetch = async () =>
     new Response(JSON.stringify({ data: { 'NSE_EQ:NHPC': { last_price: 1 } } }))
-  const { PROVIDERS } = require('../.smoke-da/index.js')
-  const i = await PROVIDERS.find((p) => p.id === 'upstox').info('NSE_EQ|INE848E01016')
+  const { getProvider } = require('../.smoke-da/index.js')
+  const i = await getProvider('upstox').info('NSE_EQ|INE848E01016')
   eq('upstox label', i.label, 'NHPC')
 }
 // A failed older page keeps the newer bars; a young listing with few candles is returned as it is
 const partialCheck = async () => {
-  const { PROVIDERS, market } = require('../.smoke-da/index.js')
-  const binance = PROVIDERS.find((p) => p.id === 'binance')
+  const { getProvider, market } = require('../.smoke-da/index.js')
+  const binance = getProvider('binance')
   const day = 86400
   const rows = (from, n) =>
     Array.from({ length: n }, (_, i) => [(from + i) * day * 1000, 1, 2, 0.5, 1.5, 1])
@@ -194,9 +194,63 @@ const partialCheck = async () => {
     new Response(JSON.stringify([...minutes(now - day, 100), ...minutes(now, 10)]))
   eq('closure widened', (await market.latest('binance:GAPUSDT', 60, 100)).length, 100)
 }
+// Reliability: idempotent calls retry, writes are sent once, a failing provider trips its own breaker only
+const reliabilityCheck = async () => {
+  const { guarded, resetBreaker, ProviderUnavailableError } = require('../.smoke-da/index.js')
+  resetBreaker()
+  let t = 0
+  const deps = { now: () => t, sleep: async () => {}, random: () => 0.5 }
+  const reply = (status) => new Response('x', { status })
+  let calls = 0
+  const flaky = async () => (++calls < 3 ? reply(503) : reply(200))
+  eq('retry GET until ok', (await guarded('r1', 'GET', flaky, null, deps)).status, 200)
+  eq('retry GET attempts', calls, 3)
+  calls = 0
+  const down = async () => (calls++, reply(503))
+  eq('write sent once', (await guarded('r2', 'POST', down, null, deps)).status, 503)
+  eq('write attempts', calls, 1)
+  calls = 0
+  const bad = async () => (calls++, reply(404))
+  eq('4xx not retried', (await guarded('r3', 'GET', bad, null, deps)).status, 404)
+  eq('4xx attempts', calls, 1)
+  const dead = async () => {
+    throw new TypeError('network')
+  }
+  for (let i = 0; i < 5; i++) await guarded('r4', 'GET', dead, null, deps).catch(() => undefined)
+  let refused = false
+  await guarded('r4', 'GET', flaky, null, deps).catch(
+    (e) => (refused = e instanceof ProviderUnavailableError)
+  )
+  eq('breaker opens', refused, true)
+  eq(
+    'other provider unaffected',
+    (await guarded('r5', 'GET', async () => reply(200), null, deps)).status,
+    200
+  )
+  t += 20000
+  calls = 5
+  eq(
+    'breaker half-open probe',
+    (await guarded('r4', 'GET', async () => reply(200), null, deps)).status,
+    200
+  )
+  const ctl = new AbortController()
+  ctl.abort()
+  calls = 0
+  await guarded(
+    'r6',
+    'GET',
+    async () => (calls++, Promise.reject(new Error('aborted'))),
+    ctl.signal,
+    deps
+  ).catch(() => undefined)
+  eq('caller abort not retried', calls, 1)
+  resetBreaker()
+}
 upstoxCheck()
   .then(upstoxLabelCheck)
   .then(partialCheck)
+  .then(reliabilityCheck)
   .catch((e) => {
     fail++
     console.log('FAIL upstox: ' + e.message)

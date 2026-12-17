@@ -15,8 +15,18 @@ export {
 export type { Instrument } from './instrument'
 export { normalizeExchange, cleanTicker } from './exchange'
 export { market } from './market'
+export { registerBroker, listBrokers, getBroker } from './brokers'
+export { guarded, breakerOpen, resetBreaker, ProviderUnavailableError } from './reliability'
+export type { Policy } from './reliability'
+export type { BrokerAdapter } from './brokers'
 export type { SearchHit } from './market'
-export { PROVIDERS, applyUpdate } from './providers'
+export {
+  registerProvider,
+  unregisterProvider,
+  listProviders,
+  getProvider,
+  applyUpdate
+} from './providers'
 export type { LiveStream, LiveUpdate } from './providers'
 export {
   naviaCall,

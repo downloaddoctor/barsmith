@@ -1,4 +1,4 @@
-import { PROVIDERS, market } from '@barsmith/data-adapters'
+import { market, registerProvider } from '@barsmith/data-adapters'
 import type { Bar, DataProvider, FetchRange } from '@barsmith/data-adapters'
 import { olderBars, openWindow, savedOlder } from '../bars/barRepo'
 import { local } from '../data'
@@ -198,7 +198,7 @@ export async function setupTestLab(on: boolean = LAB): Promise<void> {
   const ends = Object.entries(local.getObject<Record<string, unknown>>(endsKey, {}))
   local.setObject(endsKey, Object.fromEntries(ends.filter(([k]) => !k.startsWith('demo:'))))
   if (!on) return
-  if (!PROVIDERS.includes(provider)) PROVIDERS.push(provider)
+  registerProvider(provider)
   const active = await getActiveDataset()
   await seed('demo:join', 4000)
   await seed('demo:gap', 10000)

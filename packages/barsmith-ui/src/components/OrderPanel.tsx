@@ -5,6 +5,7 @@ import { stepKeys, TextField } from './Field'
 import { SizeField } from './SizeField'
 import {
   brokerMargin as askBroker,
+  exitsAllowed,
   liveBrokerNow,
   snapPrice,
   useOrderRules,
@@ -87,7 +88,7 @@ export function OrderPanel(p: Props) {
   const ccy = indian ? 'INR' : 'USD'
   const rules = useOrderRules(p.sym)
   // Navia stock orders carry no stop loss / target
-  const noExits = live && p.sym.startsWith('navia:')
+  const noExits = live && !exitsAllowed(p.sym)
   const derivative = /^upstox:(NSE|BSE)_FO\|/.test(p.sym)
   const option = derivative && /(\b|\d)(CE|PE)\b/.test(instrumentLabel(p.sym))
   // the rates are NSE / BSE ones: none for commodity and currency contracts

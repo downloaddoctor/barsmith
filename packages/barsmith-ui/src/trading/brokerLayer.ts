@@ -1,16 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { getCredential, naviaFunds, upstoxFunds } from '@barsmith/data-adapters'
+import { getBroker, getCredential } from '@barsmith/data-adapters'
 import { forget, onForget, shared } from './shared'
-
-// cash of any saved login, asked with its own credentials
-const LOGIN_FUNDS = {
-  navia: (login: Record<string, string>) => naviaFunds(login).then((f) => f.available),
-  upstox: (login: Record<string, string>) => upstoxFunds(login)
-}
 
 export interface Login {
   id: string
-  broker: keyof typeof LOGIN_FUNDS
+  broker: string
   creds: Record<string, string>
 }
 
@@ -23,8 +17,10 @@ export function useLoginCash(logins: Login[], open: boolean): Record<string, num
     let off = false
     for (const l of logins) {
       const token = l.creds[l.broker]
-      void shared('funds:' + l.broker + ':' + token, 30000, () =>
-        LOGIN_FUNDS[l.broker](l.creds)
+      void shared(
+        'funds:' + l.broker + ':' + token,
+        30000,
+        () => getBroker(l.broker)?.funds(l.creds) ?? Promise.reject(new Error('Unknown broker'))
       ).then(
         (n) => {
           cashOf(l.broker, token).balance = n

@@ -1,26 +1,22 @@
 import { create } from 'zustand'
 import {
   disconnectApi,
+  getBroker,
   getCredential,
   hasCredential,
-  naviaAccount,
-  naviaName,
+  listBrokers,
   onCredentialChange,
-  setCredential,
-  upstoxCaps
+  setCredential
 } from '@barsmith/data-adapters'
 import { loadKv, saveKv } from '../data/storage'
-import { BROKER_NAMES, brokerUsable, useTrading } from './trading'
+import { brokerName, brokerUsable, useTrading } from './trading'
 import type { Broker } from './trading'
 
 // Several logins of the same broker. The api layer keeps one credential per provider (the 'slots'); every login seen
 // there is saved here as an account, and switching copies the saved credentials back into the slots, so the rest of
 // the app (shared cache, cash, broker layer) keeps reading one active login per broker and drops its caches on change.
 const KEY = 'brokerAccounts'
-const SLOTS: Record<Broker, string[]> = {
-  upstox: ['upstox', 'upstox:caps'],
-  navia: ['navia', 'navia:account', 'navia:apikey']
-}
+const slotsOf = (b: Broker): string[] => getBroker(b)?.slots ?? []
 
 export interface BrokerAccount {
   id: string
@@ -53,7 +49,7 @@ export const useBrokerAccounts = create<State>((set, get) => ({
   switchTo: (id) => {
     const a = get().accounts.find((x) => x.id === id)
     if (!a) return
-    for (const k of SLOTS[a.broker]) setCredential(k, a.creds[k] ?? null)
+    for (const k of slotsOf(a.broker)) setCredential(k, a.creds[k] ?? null)
     useTrading.getState().setBroker(a.broker)
   },
   remove: (id) => {
@@ -65,12 +61,11 @@ export const useBrokerAccounts = create<State>((set, get) => ({
   }
 }))
 
-const identOf = (b: Broker): string =>
-  b === 'navia' ? (naviaAccount()?.uid ?? '') : (upstoxCaps()?.id ?? '')
+const identOf = (b: Broker): string => getBroker(b)?.ident() ?? ''
 
 function snapshot(b: Broker): Record<string, string> {
   const out: Record<string, string> = {}
-  for (const k of SLOTS[b]) {
+  for (const k of slotsOf(b)) {
     const v = getCredential(k)
     if (v) out[k] = v
   }
@@ -78,11 +73,11 @@ function snapshot(b: Broker): Record<string, string> {
 }
 
 function labelOf(b: Broker, ident: string, all: BrokerAccount[]): string {
-  const who = b === 'upstox' ? upstoxCaps()?.name : naviaName()
+  const who = getBroker(b)?.holderName()
   if (who) return who
-  if (ident) return BROKER_NAMES[b] + ' ' + ident
+  if (ident) return brokerName(b) + ' ' + ident
   const n = all.filter((a) => a.broker === b).length
-  return BROKER_NAMES[b] + (n > 0 ? ' ' + (n + 1) : '')
+  return brokerName(b) + (n > 0 ? ' ' + (n + 1) : '')
 }
 
 // saves every usable login that is not saved yet (a data-only Upstox token never is)
@@ -92,20 +87,13 @@ function capture(): void {
   let accounts = s.accounts
   let changed = false
   // an Upstox login is an account only when its stored capabilities say so
-  const full = (a: BrokerAccount): boolean => {
-    if (a.broker !== 'upstox') return true
-    try {
-      return JSON.parse(a.creds['upstox:caps'] ?? 'null')?.portfolio === true
-    } catch {
-      return false
-    }
-  }
+  const full = (a: BrokerAccount): boolean => getBroker(a.broker)?.isFullLogin(a.creds) ?? false
   const kept = accounts.filter(full)
   if (kept.length !== accounts.length) {
     accounts = kept
     changed = true
   }
-  for (const b of Object.keys(SLOTS) as Broker[]) {
+  for (const { id: b } of listBrokers()) {
     if (!brokerUsable(b)) continue
     const token = getCredential(b)
     if (!token || accounts.some((a) => a.broker === b && a.creds[b] === token)) continue

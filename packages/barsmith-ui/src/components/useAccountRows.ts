@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
-import { getCredential, onCredentialChange } from '@barsmith/data-adapters'
-import { BROKER_NAMES, pickBroker, storedRealized, useTrading } from '../trading/trading'
+import { getCredential, listBrokers, onCredentialChange } from '@barsmith/data-adapters'
+import { brokerName, pickBroker, storedRealized, useTrading } from '../trading/trading'
 import { isCurrent, useBrokerAccounts } from '../trading/brokerAccounts'
 import { useLoginCash } from '../trading/brokerLayer'
 import { groupOf, useOrders } from '../trading/ordersStore'
@@ -25,7 +25,10 @@ export interface AccountRow {
 }
 
 // changes whenever a broker login is added, removed or switched
-const logins = () => ['upstox', 'navia'].map((b) => getCredential(b) ?? '').join('|')
+const logins = () =>
+  listBrokers()
+    .map((b) => getCredential(b.id) ?? '')
+    .join('|')
 
 /** Every account of the user in one list: picking one makes it the shown account. */
 export function useAccountRows(open: boolean): AccountRow[] {
@@ -89,7 +92,7 @@ export function useAccountRows(open: boolean): AccountRow[] {
       id: 'real:' + a.id,
       kind: 'real',
       name: a.label,
-      sub: 'Real · ' + BROKER_NAMES[a.broker],
+      sub: 'Real · ' + brokerName(a.broker),
       value: cash[a.id],
       active: !imported && mode === 'live' && activeBroker === a.broker && isCurrent(a),
       select: () => {

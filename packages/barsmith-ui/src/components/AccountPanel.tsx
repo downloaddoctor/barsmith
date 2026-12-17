@@ -15,14 +15,12 @@ import { useAccountRows } from './useAccountRows'
 import { useAccountItems } from './useAccountItems'
 import type { Order } from '../trading/orders'
 import { useOrders } from '../trading/ordersStore'
-import { brokerUsable, useTrading } from '../trading/trading'
+import { anyBrokerUsable, useTrading } from '../trading/trading'
 import { DEFAULTS } from '../trading/tradeSettings'
 
 export const INTEGRATIONS_EVENT = 'barsmith:integrations'
 
-// Upstox wins when both are connected (same rule as tradingLayer LiveScope)
-const BROKERS = ['upstox', 'navia'] as const
-const hasBroker = () => BROKERS.some((b) => brokerUsable(b))
+const hasBroker = anyBrokerUsable
 const muted = 'text-[color:var(--c-muted)]'
 const onCard = 'text-[color:var(--c-on-accent)]'
 const soft = 'color-mix(in srgb, var(--c-on-accent) 70%, transparent)'

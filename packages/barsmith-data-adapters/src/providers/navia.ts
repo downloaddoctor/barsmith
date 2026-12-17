@@ -1,6 +1,7 @@
 import { apiJson, getCredential, registerApi, setCredential } from '../api'
 import type { ApiEndpoint } from '../api'
 import { hasCredential } from '../api'
+import { registerBroker } from '../brokers'
 import { fetchNaviaBars, istOpen, naviaSnapshot, naviaStep, openNaviaLive } from './naviaMarket'
 import type { DataProvider, Quote } from './types'
 
@@ -560,6 +561,18 @@ export const navia: DataProvider = {
   // like every login-bound provider: nothing until connected
   search: async (query, signal) => (hasCredential('navia') ? naviaSearch(query, signal) : [])
 }
+
+registerBroker({
+  id: 'navia',
+  name: 'Navia',
+  slots: ['navia', 'navia:account', 'navia:apikey'],
+  exits: false,
+  usable: () => hasCredential('navia'),
+  isFullLogin: () => true,
+  ident: () => naviaAccount()?.uid ?? '',
+  holderName: naviaName,
+  funds: (login) => naviaFunds(login).then((f) => f.available)
+})
 
 export async function naviaLogout(): Promise<void> {
   try {

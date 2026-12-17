@@ -1,5 +1,5 @@
-import { PROVIDERS } from './providers'
-import type { LiveUpdate, ProviderSymbol, Quote } from './providers/types'
+import { listProviders } from './providers'
+import type { DataProvider, LiveUpdate, ProviderSymbol, Quote } from './providers/types'
 import { hasCredential } from './api'
 import { DEFAULT_TICK_SIZE, instrumentId, instrumentLabel, parseInstrument } from './instrument'
 import type { Instrument } from './instrument'
@@ -15,9 +15,9 @@ export interface SearchHit extends ProviderSymbol {
 async function search(query: string, signal?: AbortSignal) {
   const failed: string[] = []
   // connected (logged in) providers list their results first
-  const sources = PROVIDERS.filter((p) => p.search).sort(
-    (a, b) => Number(hasCredential(b.id)) - Number(hasCredential(a.id))
-  )
+  const sources = listProviders()
+    .filter((p) => p.search)
+    .sort((a, b) => Number(hasCredential(b.id)) - Number(hasCredential(a.id)))
   const lists = await Promise.all(
     sources.map(async (p): Promise<SearchHit[]> => {
       try {
@@ -37,10 +37,7 @@ async function search(query: string, signal?: AbortSignal) {
 const QUOTE_TTL = 1500
 const quoteCache = new Map<string, { at: number; res: Promise<Record<string, Quote>> }>()
 
-function sharedQuotes(
-  p: (typeof PROVIDERS)[number],
-  symbols: string[]
-): Promise<Record<string, Quote>> {
+function sharedQuotes(p: DataProvider, symbols: string[]): Promise<Record<string, Quote>> {
   const key = p.id + '|' + [...symbols].sort().join(',')
   const hit = quoteCache.get(key)
   if (hit && Date.now() - hit.at < QUOTE_TTL) return hit.res
@@ -123,7 +120,7 @@ async function quotes(ids: string[], signal?: AbortSignal): Promise<Record<strin
 async function restQuotes(ids: string[], signal?: AbortSignal): Promise<Record<string, Quote>> {
   const out: Record<string, Quote> = {}
   await Promise.all(
-    PROVIDERS.map(async (p) => {
+    listProviders().map(async (p) => {
       const symbols = ids.flatMap((id) => {
         const x = parseInstrument(id)
         return x?.provider === p ? [x.symbol] : []
@@ -148,7 +145,7 @@ function nativeStep(id: string, tf: number): number {
 
 /** Providers with their symbols as instrument ids (import dialog, watchlist defaults). */
 function providers() {
-  return PROVIDERS.map((p) => ({
+  return listProviders().map((p) => ({
     id: p.id,
     name: p.name,
     symbols: p.symbols.map((s) => ({
@@ -161,7 +158,7 @@ function providers() {
 
 /** Every listed instrument id; the first one opens on a first start. */
 const defaults = (): string[] =>
-  PROVIDERS.flatMap((p) => p.symbols.map((s) => instrumentId(p.id, s.id)))
+  listProviders().flatMap((p) => p.symbols.map((s) => instrumentId(p.id, s.id)))
 
 const providerName = (id: string): string | undefined => parseInstrument(id)?.provider.name
 
@@ -173,7 +170,7 @@ function known(id: string): boolean {
 
 /** Providers that version their cached bars (a higher epoch makes the app drop their old caches once). */
 const cacheEpochs = () =>
-  PROVIDERS.flatMap((p) => (p.cacheEpoch ? [{ providerId: p.id, epoch: p.cacheEpoch }] : []))
+  listProviders().flatMap((p) => (p.cacheEpoch ? [{ providerId: p.id, epoch: p.cacheEpoch }] : []))
 
 /** Bars of one range at a native step (default 1m). */
 async function fetchRange(id: string, from: number, to: number, step?: number): Promise<Bar[]> {
@@ -320,7 +317,7 @@ const tickSize = (id: string): number => tickSizes.get(id) ?? DEFAULT_TICK_SIZE
 /** The provider's info for an id (null when it has none); remembers a reported tick size. */
 const infoCache = new Map<
   string,
-  { i: Awaited<ReturnType<NonNullable<(typeof PROVIDERS)[number]['info']>>> | null; at: number }
+  { i: Awaited<ReturnType<NonNullable<DataProvider['info']>>> | null; at: number }
 >()
 async function info(id: string, signal?: AbortSignal) {
   const c = infoCache.get(id)

@@ -1,10 +1,9 @@
 import { Icon } from './Icon'
 import { Modal } from './Modal'
 import { ProviderIcon } from './ProviderIcon'
-import { BROKER_NAMES } from '../trading/trading'
+import { listBrokers } from '@barsmith/data-adapters'
 
-export const NEW_ACCOUNT_BROKERS = ['upstox', 'navia'] as const
-export type NewBroker = (typeof NEW_ACCOUNT_BROKERS)[number]
+export type NewBroker = string
 
 const CARD =
   'flex w-full items-center gap-3 rounded-xl border border-[color:var(--c-border)] px-3 py-2.5 text-start hover:border-[color:var(--c-accent)] hover:bg-[color:var(--c-hover2)]'
@@ -48,13 +47,13 @@ export function NewAccountDialog(p: {
       />
       <Label>Real accounts</Label>
       <div className="flex flex-col gap-2">
-        {NEW_ACCOUNT_BROKERS.map((b) => (
+        {listBrokers().map((b) => (
           <Card
-            key={b}
-            icon={<ProviderIcon id={b} name={BROKER_NAMES[b]} size={36} />}
-            title={BROKER_NAMES[b]}
+            key={b.id}
+            icon={<ProviderIcon id={b.id} name={b.name} size={36} />}
+            title={b.name}
             text="Log in to see balance, positions and orders"
-            onClick={() => p.onBroker(b)}
+            onClick={() => p.onBroker(b.id)}
           />
         ))}
       </div>
