@@ -22,11 +22,6 @@ export function useSidePanels(symbolName: string) {
     new URLSearchParams(window.location.search).has('mcp') ? 'mcp' : null
   )
   const orderOpen = useTrading((s) => s.draft?.sym === symbolName)
-  console.log('[side-panels]', {
-    symbolName,
-    draftSym: useTrading.getState().draft?.sym ?? null,
-    orderOpen
-  })
   const [orderDock, setOrderDock] = useState<HTMLDivElement | null>(null)
   // the order panel covers Accounts (which returns when it closes) and closes any other panel
   const active = orderOpen ? null : panel

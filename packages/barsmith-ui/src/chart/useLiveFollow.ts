@@ -38,7 +38,16 @@ export function useLiveFollow(d: Deps): void {
       let left = vp.left
       const keep = Math.min(0.99, Math.max(0.5, 1 - marginRight / 100))
       if (lastT > vp.left + span * keep || lastT < vp.left) left = lastT - span * keep
-      return viewportForWindow(displayBars, left, left + span)
+      const next = viewportForWindow(displayBars, left, left + span)
+      // a tick that changes nothing visible must keep the same object, so memo'd children skip the render
+      if (
+        next.left === vp.left &&
+        next.right === vp.right &&
+        next.top === vp.top &&
+        next.bottom === vp.bottom
+      )
+        return vp
+      return next
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [displayBars, active, replayActive, timeframe, marginRight, marginBottom, priceAutoFit])

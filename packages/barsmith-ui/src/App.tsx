@@ -54,7 +54,7 @@ import {
   IndicatorSettings
 } from './components/lazyDialogs'
 import { ReplayPicker } from './components/ReplayPicker'
-import { ReplayBar } from './components/ReplayBar'
+import { ReplayBar as ReplayBarRaw } from './components/ReplayBar'
 import { LabelNav } from './components/LabelNav'
 import type { NavKind } from './components/LabelNav'
 import { DEFAULT_CHART_ID as CHART_ID } from './state/chartId'
@@ -69,7 +69,7 @@ import { ChartNotes } from './components/ChartNotes'
 import { SyncDialog } from './components/SyncDialog'
 import { useNotes } from './workspace/notesStore'
 import { OrdersDialog } from './components/OrdersDialog'
-import { AccountPanel } from './components/AccountPanel'
+import { AccountPanel as AccountPanelRaw } from './components/AccountPanel'
 import { useOrders } from './trading/ordersStore'
 import { useSidePanels } from './components/useSidePanels'
 import { useLiveFeed } from './components/useLiveFeed'
@@ -87,11 +87,14 @@ import { ChartLegend as ChartLegendRaw } from './components/ChartLegend'
 import { AxisBar as AxisBarRaw } from './components/AxisBar'
 import { PriceTags as PriceTagsRaw } from './components/PriceTags'
 import { CrosshairPriceLabel, CrosshairTimeLabel } from './components/CrosshairLabels'
-import { AlertPriceLabels, PriceAlertLines } from './components/PriceAlertLines'
-import { TradeLines } from './components/TradeLines'
-import { CrosshairMenu, openPriceMenu } from './components/CrosshairMenu'
+import {
+  AlertPriceLabels,
+  PriceAlertLines as PriceAlertLinesRaw
+} from './components/PriceAlertLines'
+import { TradeLines as TradeLinesRaw } from './components/TradeLines'
+import { CrosshairMenu as CrosshairMenuRaw, openPriceMenu } from './components/CrosshairMenu'
 import { MobileNav } from './components/MobileNav'
-import { TradeWidget } from './components/TradeWidget'
+import { TradeWidget as TradeWidgetRaw } from './components/TradeWidget'
 import { usePriceAlerts } from './alerts/priceAlerts'
 import { useWatchAlerts } from './alerts/watchAlerts'
 import { setCrosshair } from './chart/crosshairStore'
@@ -121,7 +124,7 @@ import {
 import { archived, fullHistory, openWindow, savedOlder } from './bars/barRepo'
 import { startTestLab, type LabView } from './dev/testLab'
 import type { Boot, Remote } from './bars/remoteData'
-import { FloatingToolbar } from './components/FloatingToolbar'
+import { FloatingToolbar as FloatingToolbarRaw } from './components/FloatingToolbar'
 import { RightRail } from './components/RightRail'
 import { Shortcuts } from './components/Shortcuts'
 import { intervalLabel, loadTimeframe, saveTimeframe } from './bars/intervals'
@@ -142,6 +145,15 @@ import { local } from './data'
 
 // SubPane re-renders only when its own props change, so unrelated store updates skip it.
 const MemoSubPane = withProf('SubPane', memo(SubPane))
+
+// Not part of the canvas: a live tick changes the bars, not their props, so they skip those renders.
+const ReplayBar = memo(ReplayBarRaw)
+const AccountPanel = memo(AccountPanelRaw)
+const PriceAlertLines = memo(PriceAlertLinesRaw)
+const TradeLines = memo(TradeLinesRaw)
+const CrosshairMenu = memo(CrosshairMenuRaw)
+const TradeWidget = memo(TradeWidgetRaw)
+const FloatingToolbar = memo(FloatingToolbarRaw)
 
 // Bench only (?bench=1): per-component render time, reported in the bench result as 'prof'.
 const ChartCanvas = withProf('ChartCanvas', ChartCanvasRaw)
@@ -393,9 +405,6 @@ function ChartApp({ boot }: { boot: Boot }) {
     panelTitle,
     closePanels
   } = useSidePanels(symbolName)
-  // TEMP debug: remove once the panel opens
-  if (orderOpen)
-    console.log('[order-dock]', { orderOpen, fullscreen, dock: orderDock ? 'ready' : 'missing' })
   // what a script result was computed for: a result of another symbol or interval is never drawn
   const dataKey = nav.dataKeyOf(symbolName, timeframe)
   const [datasetNames, setDatasetNames] = useState<string[]>([])
