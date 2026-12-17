@@ -1,12 +1,12 @@
-import { useState, useSyncExternalStore } from 'react'
-import { onCredentialChange } from '@barsmith/data-adapters'
+import { useState } from 'react'
+
 import { NumberField, TextField } from './Field'
 import { BrokerLoginModal } from './BrokerLoginModal'
 import { NewAccountDialog } from './NewAccountDialog'
 import { Icon } from './Icon'
 import { Modal } from './Modal'
 import { AccountOrders, AccountPerformance } from './OrdersPanel'
-import { AccountScope, useAccount } from '../trading/tradingLayer'
+import { AccountScope, useAccount, useActiveKind } from '../trading/tradingLayer'
 import type { FundsMove } from '../trading/accountCards'
 import { amount, ccyOf } from './TradeCard'
 import { Popup, PopupHeader, PopupItem, PopupSection } from './Popup'
@@ -15,12 +15,11 @@ import { useAccountRows } from './useAccountRows'
 import { useAccountItems } from './useAccountItems'
 import type { Order } from '../trading/orders'
 import { useOrders } from '../trading/ordersStore'
-import { anyBrokerUsable, useTrading } from '../trading/trading'
+import { useTrading } from '../trading/trading'
 import { DEFAULTS } from '../trading/tradeSettings'
 
 export const INTEGRATIONS_EVENT = 'barsmith:integrations'
 
-const hasBroker = anyBrokerUsable
 const muted = 'text-[color:var(--c-muted)]'
 const onCard = 'text-[color:var(--c-on-accent)]'
 const soft = 'color-mix(in srgb, var(--c-on-accent) 70%, transparent)'
@@ -29,10 +28,7 @@ const money = (n: number) => (n < 0 ? '-' : '') + amount(Math.abs(n))
 
 /** The trading hub: account card (switch account, Trade, Deposit / Withdraw) and the orders of the shown account. */
 export function AccountPanel(p: { symbol: string; chartKey: string; onGo: (o: Order) => void }) {
-  const mode = useTrading((s) => s.mode)
-  const imported = useOrders((s) => s.imported && s.all.length > 0)
-  const connected = useSyncExternalStore(onCredentialChange, hasBroker)
-  const kind = imported ? 'imported' : mode === 'live' && connected ? 'live' : 'paper'
+  const kind = useActiveKind()
   return (
     <AccountScope kind={kind}>
       <AccountPanelBody {...p} />
@@ -58,7 +54,7 @@ function AccountPanelBody({
   const [newAcc, setNewAcc] = useState(false)
   const [accName, setAccName] = useState('')
   const [accCap, setAccCap] = useState('')
-  const connected = useSyncExternalStore(onCredentialChange, hasBroker)
+
   const setMode = useTrading((s) => s.setMode)
   const demoCount = useTrading((s) => s.accounts.length)
   const openAccount = useTrading((s) => s.openAccount)

@@ -8,7 +8,8 @@ import { instrumentLabel, parseInstrument } from '@barsmith/data-adapters'
 import { Popup, PopupDivider, PopupItem } from './Popup'
 import { getCrosshair, useCrosshair } from '../chart/crosshairStore'
 import { drawingId, useStore } from '../state/store'
-import { menuPrice, placePaper, snapPrice, usePrice, useTrading } from '../trading/trading'
+import { menuPrice, snapPrice, usePrice, useTrading } from '../trading/trading'
+import { currentAdapter } from '../trading/accountAdapter'
 import { restingType as typeAt } from '../trading/paperEngine'
 import type { OrderType } from '../trading/trading'
 import type { Side } from '../trading/paperEngine'
@@ -55,9 +56,11 @@ export function openPriceMenu(e: MouseEvent): void {
 /** Menu Buy / Sell: a paper order is placed right away, a live one only opens the ticket. */
 function orderAt(symbol: string, side: Side, price: number, ltp: number): void {
   const type = typeAt(side, price, ltp)
-  if (useTrading.getState().mode !== 'paper') return draftAt(symbol, side, type, price)
+  const adapter = currentAdapter()
+  if (!adapter.caps.trade) return
+  if (adapter.caps.real) return draftAt(symbol, side, type, price)
   const at = snapPrice(symbol, price)
-  placePaper({ sym: symbol, side, type, qty: 1, price: at, product: 'I' }, ltp)
+  void adapter.place({ sym: symbol, side, type, qty: 1, price: at, product: 'I' }, ltp)
 }
 
 /** Opens the order ticket prefilled at a price; nothing is sent from here. */

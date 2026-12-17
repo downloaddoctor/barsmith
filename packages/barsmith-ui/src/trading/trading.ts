@@ -512,8 +512,6 @@ export async function upstoxMargin(t: Ticket, ltp: number): Promise<BrokerMargin
 
 /** Margin, available margin and charges of the live broker for this ticket (one shape for every broker). */
 export function brokerMargin(t: Ticket, ltp: number): Promise<BrokerMargin | null> {
-  // the demo account answers in the same shape, so the order panel asks every account the same way
-  if (useTrading.getState().mode === 'paper') return Promise.resolve(paperMargin(t, ltp))
   const b = liveBrokerNow()
   if (b === 'navia') return naviaMargin(t, ltp)
   if (b === 'upstox') return upstoxMargin(t, ltp)

@@ -4,7 +4,7 @@ import { formatPrice } from '@barsmith/chart-engine'
 import type { Viewport } from '@barsmith/chart-engine'
 import { useStore } from '../state/store'
 import { exitsAllowed, placeLive, placePaper, useTrading, usePrice } from '../trading/trading'
-import { AccountScope, useAccount } from '../trading/tradingLayer'
+import { AccountScope, useAccount, useActiveKind, useAdapter } from '../trading/tradingLayer'
 import type { OpenItem, PendingItem } from '../trading/accountTypes'
 import { firePriceToast } from '../alerts/toastEvents'
 import { ConfirmDialog } from './ConfirmDialog'
@@ -31,8 +31,8 @@ import type { PaintState } from './tradeLinesPaint'
  * draft in both modes.
  */
 export function TradeLines(p: { viewport: Viewport; symbol: string }) {
-  const mode = useTrading((s) => s.mode)
-  return mode === 'live' ? (
+  const kind = useActiveKind()
+  return kind === 'live' ? (
     <AccountScope kind="live">
       <LiveFeed {...p} />
     </AccountScope>
@@ -67,13 +67,13 @@ function TradeLinesView({
 }) {
   const paper = useTrading((s) => s.paper)
   const draft = useTrading((s) => s.draft)
-  const mode = useTrading((s) => s.mode)
+  const editable = useAdapter().caps.editOrders
   const setDraft = useTrading((s) => s.setDraft)
   const update = useTrading((s) => s.update)
   const replaying = useStore((s) => s.replay.active || s.replay.picking)
-  const pos = mode === 'paper' ? paper.positions[symbol] : undefined
+  const pos = editable ? paper.positions[symbol] : undefined
   const mine = draft && draft.sym === symbol ? draft : null
-  const waiting = mode === 'paper' && paper.orders.some((o) => o.sym === symbol)
+  const waiting = editable && paper.orders.some((o) => o.sym === symbol)
   // open position of the imported broker report for this symbol
   const importedKey = symKey(symbol.slice(symbol.indexOf(':') + 1))
   const importedOrders = useOrders((s) => s.orders)
@@ -339,7 +339,7 @@ function TradeLinesView({
     })
   }
 
-  if (mode === 'paper' && !replaying) {
+  if (editable && !replaying) {
     for (const o of paper.orders) {
       // the order being edited in the panel is drawn as the draft instead
       if (o.sym !== symbol || mine?.orderId === o.id) continue
@@ -644,7 +644,7 @@ function TradeLinesView({
         // double click opens a waiting limit / stop order in the order panel for editing
         const openPanel = (e: { stopPropagation: () => void }) => {
           e.stopPropagation()
-          const o = mode === 'paper' ? paper.orders.find((x) => x.id === g.key) : undefined
+          const o = editable ? paper.orders.find((x) => x.id === g.key) : undefined
           if (!o) {
             // a live position opens the ticket to close it, with the TP / SL switches
             if (g.key === 'pos' && livePos?.product)

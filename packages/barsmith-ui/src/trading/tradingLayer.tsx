@@ -2,7 +2,8 @@ import { createContext, useContext, useSyncExternalStore } from 'react'
 import { hasCredential, onCredentialChange } from '@barsmith/data-adapters'
 import { useNaviaData } from './naviaData'
 import './brokerAccounts'
-import { brokerUsable, useTrading } from './trading'
+import { anyBrokerUsable, brokerUsable, useTrading } from './trading'
+import { useOrders } from './ordersStore'
 import type { ReactNode } from 'react'
 import { useImportedData } from './importedData'
 import { usePaperData } from './paperData'
@@ -14,6 +15,10 @@ import type { Order } from './orders'
 import { positionsOf } from './positions'
 import { adjustOrders } from './splits'
 import type { Split } from './splits'
+import { ADAPTERS } from './accountAdapter'
+import type { AccountAdapter, AccountCaps, AccountKind } from './accountAdapter'
+
+export type { AccountAdapter, AccountCaps, AccountKind }
 
 /** Cost of the open positions of some imported orders (what the card calls Invested). */
 export function investedOf(orders: Order[], splits: Record<string, Split[]>): number {
@@ -25,8 +30,6 @@ export function investedOf(orders: Order[], splits: Record<string, Split[]>): nu
 }
 
 /** The trading layer: every account (paper, live broker, imported report) is read through one AccountView. The UI never branches on the source. */
-export type AccountKind = 'paper' | 'live' | 'imported'
-
 export interface AccountSummary {
   // cost of the open positions
   cost: number
@@ -41,6 +44,8 @@ export interface AccountView {
   data: AccountData
   summary: AccountSummary
   card: AccountCard
+  adapter: AccountAdapter
+  caps: AccountCaps
 }
 
 export const pnlOf = (p: OpenItem): number | null =>
@@ -69,8 +74,12 @@ export function useAccount(): AccountView {
   return v
 }
 
-function Provide({ children, ...view }: AccountView & { children: ReactNode }) {
-  return <Ctx.Provider value={view}>{children}</Ctx.Provider>
+function Provide({
+  children,
+  ...view
+}: Omit<AccountView, 'caps' | 'adapter'> & { children: ReactNode }) {
+  const adapter = ADAPTERS[view.kind]
+  return <Ctx.Provider value={{ ...view, adapter, caps: adapter.caps }}>{children}</Ctx.Provider>
 }
 
 // one component per source: each calls only its own hooks, so the others never poll
@@ -121,6 +130,19 @@ function ImportedScope({ children }: { children: ReactNode }) {
       {children}
     </Provide>
   )
+}
+
+/** The kind of the shown account (see activeKind), re-read when the orders, the mode or a broker login change. */
+export function useActiveKind(): AccountKind {
+  const mode = useTrading((s) => s.mode)
+  const imported = useOrders((s) => s.imported && s.all.length > 0)
+  const connected = useSyncExternalStore(onCredentialChange, anyBrokerUsable)
+  return imported ? 'imported' : mode === 'live' && connected ? 'live' : 'paper'
+}
+
+/** The adapter of the shown account; works outside AccountScope. */
+export function useAdapter(): AccountAdapter {
+  return ADAPTERS[useActiveKind()]
 }
 
 export function AccountScope({ kind, children }: { kind: AccountKind; children: ReactNode }) {

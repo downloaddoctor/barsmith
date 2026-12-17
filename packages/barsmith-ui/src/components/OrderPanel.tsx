@@ -3,14 +3,8 @@ import type { ReactNode } from 'react'
 import { Icon } from './Icon'
 import { stepKeys, TextField } from './Field'
 import { SizeField } from './SizeField'
-import {
-  brokerMargin as askBroker,
-  exitsAllowed,
-  liveBrokerNow,
-  snapPrice,
-  useOrderRules,
-  useTrading
-} from '../trading/trading'
+import { liveBrokerNow, snapPrice, useOrderRules, useTrading } from '../trading/trading'
+import { useAdapter } from '../trading/tradingLayer'
 import { estimateCharges } from '../trading/orderRules'
 import type { Segment } from '../trading/orderRules'
 import { instrumentLabel } from '@barsmith/data-adapters'
@@ -88,7 +82,8 @@ export function OrderPanel(p: Props) {
   const ccy = indian ? 'INR' : 'USD'
   const rules = useOrderRules(p.sym)
   // Navia stock orders carry no stop loss / target
-  const noExits = live && !exitsAllowed(p.sym)
+  const adapter = useAdapter()
+  const noExits = !adapter.exits(p.sym)
   const derivative = /^upstox:(NSE|BSE)_FO\|/.test(p.sym)
   const option = derivative && /(\b|\d)(CE|PE)\b/.test(instrumentLabel(p.sym))
   // the rates are NSE / BSE ones: none for commodity and currency contracts
@@ -125,7 +120,7 @@ export function OrderPanel(p: Props) {
     }
     let stale = false
     const id = setTimeout(() => {
-      void askBroker(ticket, ref).then((m) => {
+      void adapter.margin(ticket, ref).then((m) => {
         if (!stale) setBrokerMargin(m)
       })
     }, 400)

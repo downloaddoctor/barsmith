@@ -7,7 +7,7 @@ import {
   onCredentialChange,
   parseInstrument
 } from '@barsmith/data-adapters'
-import { useOrders } from '../trading/ordersStore'
+import { useAdapter } from '../trading/tradingLayer'
 import { liveBrokerNow } from '../trading/trading'
 import { onForget } from '../trading/shared'
 import { Modal } from './Modal'
@@ -22,13 +22,9 @@ import type { Side } from '../trading/paperEngine'
 import {
   cancelLive,
   liveRows,
-  placeLive,
-  placePaper,
-  paperReject,
   snapTicket,
   tradeKey,
   brokerName,
-  exitsAllowed,
   usePaperTicker,
   useOrderRules,
   usePrice,
@@ -88,7 +84,8 @@ export function TradeWidget({ symbol, dock }: { symbol: string; dock?: HTMLEleme
   const tradable = !!parseInstrument(symbol)
   const replaying = useStore((s) => s.replay.active || s.replay.picking)
   const ltp = usePrice(tradable ? symbol : null)
-  const { mode, draft, setDraft, paper, loaded } = useTrading()
+  const { draft, setDraft } = useTrading()
+  const adapter = useAdapter()
   const [qty, setQty] = useState(() => String(useTradeSettings.getState().qty))
   const [confirm, setConfirm] = useState<{ ticket: Ticket; ltp: number } | null>(null)
   const [busy, setBusy] = useState(false)
@@ -98,8 +95,8 @@ export function TradeWidget({ symbol, dock }: { symbol: string; dock?: HTMLEleme
 
   const loginKey = useSyncExternalStore(onCredentialChange, logins)
   const pickedBroker = useTrading((s) => s.broker)
-  const imported = useOrders((s) => s.imported && s.all.length > 0)
-  const live = mode === 'live'
+  const imported = adapter.kind === 'imported'
+  const live = adapter.caps.real
   const key = tradeKey(symbol)
   const ticket = draft && draft.sym === symbol ? draft : null
   const rules = useOrderRules(symbol)
@@ -117,7 +114,7 @@ export function TradeWidget({ symbol, dock }: { symbol: string; dock?: HTMLEleme
     setCancel(null)
     setRows([])
     setMsg('')
-  }, [symbol, mode, loginKey, pickedBroker, imported, setDraft])
+  }, [symbol, adapter.kind, loginKey, pickedBroker, setDraft])
 
   const refresh = useCallback(async () => {
     if (!live || !key || liveBrokerNow() !== 'upstox') return
@@ -182,40 +179,25 @@ export function TradeWidget({ symbol, dock }: { symbol: string; dock?: HTMLEleme
   if (!tradable || replaying) return null
   const patch = (p: Partial<Ticket>) => ticket && setDraft({ ...ticket, ...p })
   const error = ticket ? check(ticket, ltp, live, rules) : null
-  const blocked = imported
-    ? 'An imported report is shown: pick a demo or real account to trade'
-    : live && !key
-      ? 'Open an Upstox stock or contract (or an NSE stock for Navia) to trade live'
-      : live && !liveBrokerNow()
-        ? 'Connect a broker in Integrations'
-        : !live && !loaded
-          ? 'Loading paper account'
-          : null
+  const blocked = adapter.blocked(symbol)
 
   const submit = () => {
     if (!ticket || ltp === null || error || blocked) return
     if (live) return setConfirm({ ticket: snapTicket(ticket), ltp })
     // the demo account refuses an order its margin cannot carry, like a broker
-    const why = paperReject(ticket, ltp)
+    const why = adapter.reject(ticket, ltp)
     if (why) return setMsg(why)
-    if (ticket.orderId) {
-      // it may have filled while the panel was open: placing it again would double the trade
-      if (!paper.orders.some((o) => o.id === ticket.orderId)) {
-        firePriceToast('That order is no longer waiting', symbol)
-        return setDraft(null)
-      }
-      useTrading
-        .getState()
-        .update((s) => ({ ...s, orders: s.orders.filter((o) => o.id !== ticket.orderId) }))
-    }
-    if (placePaper(ticket, ltp)) setDraft(null)
+    adapter.place(ticket, ltp).then(
+      (ok) => ok && setDraft(null),
+      (e: unknown) => setMsg(e instanceof Error ? e.message : 'Order failed')
+    )
   }
   // sends exactly what the confirmation showed
   const send = async () => {
     if (!confirm || busy) return
     setBusy(true)
     try {
-      await placeLive(confirm.ticket, confirm.ltp)
+      await adapter.place(confirm.ticket, confirm.ltp)
       tradeToast({
         kind: 'placed',
         title: 'Order sent to your broker for',
@@ -251,7 +233,7 @@ export function TradeWidget({ symbol, dock }: { symbol: string; dock?: HTMLEleme
 
   const toggleLevel = (k: 'sl' | 'tp') => {
     // the size field asks for a stop in its risk modes: a live Navia order cannot carry one
-    if (!ticket || ltp === null || (live && !exitsAllowed(symbol))) return
+    if (!ticket || ltp === null || !adapter.exits(symbol)) return
     const ref = ticket.type === 'MARKET' ? ltp : (ticket.price ?? ltp)
     const away = (k === 'sl' ? -0.01 : 0.01) * (ticket.side === 'BUY' ? 1 : -1)
     patch({ [k]: ticket[k] === undefined ? round(ref * (1 + away)) : undefined })

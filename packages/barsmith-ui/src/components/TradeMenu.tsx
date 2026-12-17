@@ -1,14 +1,13 @@
-import { useState, useSyncExternalStore } from 'react'
-import { listBrokers, onCredentialChange } from '@barsmith/data-adapters'
-import { anyBrokerUsable, brokerName as nameOf, pickBroker, useTrading } from '../trading/trading'
-import { AccountScope, useAccount } from '../trading/tradingLayer'
+import { useState } from 'react'
+import { listBrokers } from '@barsmith/data-adapters'
+import { brokerName as nameOf, pickBroker, useTrading } from '../trading/trading'
+import { AccountScope, useAccount, useActiveKind } from '../trading/tradingLayer'
 import { Icon } from './Icon'
 import { Popup, PopupDivider, PopupItem, PopupSection } from './Popup'
 import { BrokerLoginModal } from './BrokerLoginModal'
 import { useAccountItems } from './useAccountItems'
 import { useAccountRows } from './useAccountRows'
 
-const hasBroker = anyBrokerUsable
 const brokerName = () => nameOf(pickBroker(useTrading.getState().broker))
 const fmt = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 2 })
 
@@ -47,11 +46,10 @@ function Stats() {
 export function TradeMenu({ onIntegrations }: { onIntegrations: () => void }) {
   const [open, setOpen] = useState(false)
   const [login, setLogin] = useState<string | null>(null)
-  const connected = useSyncExternalStore(onCredentialChange, hasBroker)
-  const mode = useTrading((s) => s.mode)
+  const kind = useActiveKind()
   const demoName = useTrading((s) => s.accounts.find((a) => a.id === s.activeId)?.name ?? 'Demo')
   const rows = useAccountRows(open)
-  const live = mode === 'live' && connected
+  const live = kind === 'live'
   const close = () => setOpen(false)
   const accounts = useAccountItems(rows, close)
 

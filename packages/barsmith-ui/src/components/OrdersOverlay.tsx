@@ -5,6 +5,7 @@ import type { Bar, Viewport } from '@barsmith/chart-engine'
 import { symKey } from '../trading/orders'
 import { useOrders } from '../trading/ordersStore'
 import { useTrading } from '../trading/trading'
+import { useAdapter } from '../trading/tradingLayer'
 import { instrumentKey } from '@barsmith/data-adapters'
 import { useFills } from '../trading/fills'
 import { cssColor, useScenePaint } from './SceneCanvas'
@@ -17,7 +18,6 @@ interface OrdersOverlayProps {
 }
 
 const rtOf = (b: Bar) => b.rt ?? b.time
-const NO_MARKS: { sym: string; side: 'BUY' | 'SELL'; time: number }[] = []
 
 // last bar whose wall-clock time is <= t
 function barAt(bars: Bar[], t: number): number {
@@ -35,7 +35,8 @@ function barAt(bars: Bar[], t: number): number {
 export function OrdersOverlay({ bars, viewport, symbol }: OrdersOverlayProps) {
   const live = useFills(symbol)
   const raw = useOrders((s) => s.orders)
-  const marks = useTrading((s) => (s.mode === 'paper' ? (s.paper.marks ?? NO_MARKS) : NO_MARKS))
+  const adapter = useAdapter()
+  const marks = useTrading((s) => adapter.marksOf(s.paper))
   const splits = useSplitsFor([symKey(symbol.slice(symbol.indexOf(':') + 1))])
   // imported orders carry a bare symbol, live executions an instrument id
   const orders = useMemo(() => {
