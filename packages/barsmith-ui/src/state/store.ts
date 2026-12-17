@@ -1,7 +1,8 @@
 import { create } from 'zustand'
 import type { InputDef } from '@barsmith/lang'
-import { deleteScriptVersions } from './scriptHistory'
 import { drawingsSlice } from './drawingsSlice'
+import { alertsSlice } from './alertsSlice'
+import { scriptSlice } from './scriptSlice'
 import { local } from '../data'
 import {
   applyAccentStyle,
@@ -55,14 +56,11 @@ import {
   loadFavs,
   loadIndicators,
   loadKeepLeftEdge,
-  loadLibrary,
   loadSavedScript,
   loadTheme,
   loadToolFlags,
   newDrawingLook,
   saveCanvasSettings,
-  saveLib,
-  saveScriptInds,
   saveToolFlags,
   themedCanvas
 } from './persist'
@@ -70,26 +68,6 @@ import type { LastStyles, ThemeName } from './persist'
 
 export { THEME_DEFAULTS, accentHex, newDrawingLook }
 export type { ThemeName }
-
-const ALERT_LOG_MAX = 200
-
-function loadAlertLog(): AlertLogEntry[] {
-  return local.getArray<AlertLogEntry>('alertLog', []).slice(-ALERT_LOG_MAX)
-}
-
-function saveAlertLog(log: AlertLogEntry[]): AlertLogEntry[] {
-  local.setArray('alertLog', log, 200)
-  return log
-}
-
-function loadPriceAlerts(): PriceAlert[] {
-  return local.getArray<PriceAlert>('priceAlerts', [])
-}
-
-function savePriceAlerts(alerts: PriceAlert[]): PriceAlert[] {
-  local.setArray('priceAlerts', alerts)
-  return alerts
-}
 
 export interface AppState {
   scriptHidden: boolean
@@ -251,7 +229,6 @@ export interface AppState {
 
 // theme and styles apply at module load, before the first render
 applyTheme(loadTheme())
-const INITIAL_LIB = loadLibrary()
 const INITIAL_ACCENT = loadAccentStyle()
 const INITIAL_EDITOR = loadEditorStyle()
 applyAccentStyle(INITIAL_ACCENT, loadTheme())
@@ -298,37 +275,8 @@ export const useStore = create<AppState>((set) => ({
   fills: [],
   setFills: (fills) => set({ fills }),
   alerts: [],
-  alertLog: loadAlertLog(),
-  addAlertLog: (items) =>
-    set((state) => {
-      if (items.length === 0) return state
-      const now = Date.now()
-      const added = items.map((it, i) => ({
-        id: now + '-' + i + '-' + Math.random().toString(36).slice(2, 6),
-        title: it.title,
-        symbol: it.symbol,
-        time: now
-      }))
-      return { alertLog: saveAlertLog([...state.alertLog, ...added].slice(-ALERT_LOG_MAX)) }
-    }),
-  clearAlertLog: () => set({ alertLog: saveAlertLog([]) }),
   setAlerts: (alerts) => set({ alerts }),
-  priceAlerts: loadPriceAlerts(),
-  firingAlerts: [],
-  alertEditId: null,
-  setAlertEditId: (alertEditId) => set({ alertEditId }),
-  patchPriceAlert: (id, patch) =>
-    set((state) => ({
-      priceAlerts: savePriceAlerts(
-        state.priceAlerts.map((a) => (a.id === id ? { ...a, ...patch } : a))
-      )
-    })),
-  untriggerPriceAlert: (id) =>
-    set((state) => ({ firingAlerts: state.firingAlerts.filter((x) => x !== id) })),
-  triggerPriceAlert: (id) =>
-    set((state) =>
-      state.firingAlerts.includes(id) ? state : { firingAlerts: [...state.firingAlerts, id] }
-    ),
+  ...alertsSlice(set),
   chartSymbol: '',
   // Each symbol keeps its own drawings (object tree): park the current set, load the next. The first symbol inherits drawings created before any symbol was set.
   setChartSymbol: (chartSymbol) =>
@@ -347,24 +295,6 @@ export const useStore = create<AppState>((set) => ({
         drawingSettingsId: null
       }
     }),
-  addPriceAlert: (price) =>
-    set((state) => ({
-      priceAlerts: savePriceAlerts([
-        ...state.priceAlerts,
-        { id: 'pa' + Date.now() + Math.random(), price, symbol: state.chartSymbol }
-      ])
-    })),
-  updatePriceAlert: (id, price) =>
-    set((state) => ({
-      priceAlerts: savePriceAlerts(
-        state.priceAlerts.map((a) => (a.id === id ? { ...a, price } : a))
-      )
-    })),
-  removePriceAlert: (id) =>
-    set((state) => ({
-      priceAlerts: savePriceAlerts(state.priceAlerts.filter((a) => a.id !== id)),
-      firingAlerts: state.firingAlerts.filter((x) => x !== id)
-    })),
   trades: [],
   setTrades: (trades) => set({ trades }),
   openTrade: null,
@@ -445,116 +375,7 @@ export const useStore = create<AppState>((set) => ({
   },
   canvasSettingsOpen: false,
   setCanvasSettingsOpen: (canvasSettingsOpen) => set({ canvasSettingsOpen }),
-  scriptIndicators: INITIAL_LIB.inds,
-  scripts: INITIAL_LIB.scripts,
-  saveScript: (id, title, source) => {
-    let defId: string = id ?? ''
-    set((state) => {
-      const exists = id !== null && state.scripts.some((d) => d.id === id)
-      if (!exists) {
-        defId = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
-      }
-      const scripts = exists
-        ? state.scripts.map((d) => (d.id === defId ? { ...d, title, source } : d))
-        : [...state.scripts, { id: defId, title, source }]
-      saveLib(scripts)
-      const inds = state.scriptIndicators.map((i) =>
-        i.scriptId === defId && !i.versionId ? { ...i, title, source } : i
-      )
-      saveScriptInds(inds)
-      return { scripts, scriptIndicators: inds }
-    })
-    return defId
-  },
-  addScripts: (list) =>
-    set((state) => {
-      const scripts = [...state.scripts, ...list]
-      saveLib(scripts)
-      return { scripts }
-    }),
-  removeScript: (id) =>
-    set((state) => {
-      const scripts = state.scripts.filter((d) => d.id !== id)
-      saveLib(scripts)
-      const gone = state.scriptIndicators.filter((i) => i.scriptId === id).map((i) => i.id)
-      const inds = state.scriptIndicators.filter((i) => i.scriptId !== id)
-      saveScriptInds(inds)
-      void deleteScriptVersions(id)
-      const results = { ...state.scriptIndResults }
-      const status = { ...state.scriptIndStatus }
-      for (const g of gone) {
-        delete results[g]
-        delete status[g]
-      }
-      return {
-        scripts,
-        scriptIndicators: inds,
-        scriptIndResults: results,
-        scriptIndStatus: status,
-        linkedScriptDef: state.linkedScriptDef === id ? null : state.linkedScriptDef,
-        linkedScriptInd:
-          state.linkedScriptInd && gone.includes(state.linkedScriptInd)
-            ? null
-            : state.linkedScriptInd
-      }
-    }),
-  addScriptIndicator: (title, source, inputs, scriptId, versionId) => {
-    const id = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
-    set((state) => {
-      let scripts = state.scripts
-      let defId = scriptId
-      if (!defId) {
-        const hit = scripts.find((d) => d.title === title && d.source === source)
-        if (hit) {
-          defId = hit.id
-        } else {
-          defId = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
-          scripts = [...scripts, { id: defId, title, source }]
-          saveLib(scripts)
-        }
-      }
-      const next = [
-        ...state.scriptIndicators,
-        { id, scriptId: defId, versionId, title, source, inputs }
-      ]
-      saveScriptInds(next)
-      return { scriptIndicators: next, scripts }
-    })
-    return id
-  },
-  updateScriptIndicator: (id, patch) =>
-    set((state) => {
-      const next = state.scriptIndicators.map((i) => (i.id === id ? { ...i, ...patch } : i))
-      saveScriptInds(next)
-      return { scriptIndicators: next }
-    }),
-  removeScriptIndicator: (id) =>
-    set((state) => {
-      const next = state.scriptIndicators.filter((i) => i.id !== id)
-      saveScriptInds(next)
-      const rest = { ...state.scriptIndResults }
-      delete rest[id]
-      const restStatus = { ...state.scriptIndStatus }
-      delete restStatus[id]
-      return {
-        scriptIndicators: next,
-        scriptIndResults: rest,
-        scriptIndStatus: restStatus,
-        linkedScriptInd: state.linkedScriptInd === id ? null : state.linkedScriptInd
-      }
-    }),
-  scriptIndResults: {},
-  scriptIndStatus: {},
-  setScriptIndStatus: (id, s) =>
-    set((state) => ({ scriptIndStatus: { ...state.scriptIndStatus, [id]: s } })),
-  setScriptIndResult: (id, r) =>
-    set((state) => ({ scriptIndResults: { ...state.scriptIndResults, [id]: r } })),
-  sindSettingsId: null,
-  setSindSettingsId: (sindSettingsId) => set({ sindSettingsId }),
-  linkedScriptInd: null,
-  setLinkedScriptInd: (linkedScriptInd) => set({ linkedScriptInd }),
-  linkedScriptDef: null,
-  setLinkedScriptDef: (linkedScriptDef) => set({ linkedScriptDef }),
+  ...scriptSlice(set),
   removeIndicator: (id) =>
     set((state) => ({ indicators: state.indicators.filter((i) => i.id !== id) })),
   updateIndicator: (id, patch) =>
