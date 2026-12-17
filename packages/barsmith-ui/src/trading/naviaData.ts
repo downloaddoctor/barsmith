@@ -65,6 +65,7 @@ interface RawTrade {
 
 interface Reply<K extends string, V> {
   Status?: string
+  StatusCode?: number
   Message?: string
   ResponceDataObject?: { [P in K]?: V } | null
 }
@@ -195,9 +196,20 @@ async function pull<K extends string, V>(
   key: K,
   extra: Record<string, unknown>
 ): Promise<V[]> {
-  const r = await shared('navia:' + activity, 30000, () =>
-    naviaCall<Reply<K, V[]>>(activity, { ...a, prd: '', ...extra })
-  )
+  const r = await shared('navia:' + activity, 30000, async () => {
+    const ask = () => naviaCall<Reply<K, V[]>>(activity, { ...a, prd: '', ...extra })
+    let res = await ask()
+    // right after an order the web client's parallel reads draw StatusCode 8 'Too many requests' on one of them (HAR: TradeBook), so wait and ask again
+    for (
+      let i = 0;
+      i < 2 && (res.StatusCode === 8 || /too many requests/i.test(res.Message ?? ''));
+      i++
+    ) {
+      await new Promise((ok) => setTimeout(ok, 1500))
+      res = await ask()
+    }
+    return res
+  })
   if (r.Status && r.Status.toUpperCase() !== 'OK')
     throw new Error(r.Message ?? activity + ' failed')
   return r.ResponceDataObject?.[key] ?? []
