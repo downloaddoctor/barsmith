@@ -137,10 +137,13 @@ for (const [name, route] of Object.entries(ROUTES)) {
 registerApi({
   id: 'upstox',
   name: 'Upstox',
-  // a rejected token (401 / UDAPI100050 'Invalid token') is a dead login; a static-IP refusal is not
+  // a rejected token (401 / UDAPI100050 'Invalid token') is a dead login; a static-IP refusal is not; a data-only Analytics Token never expires, so it is never dropped
   expired: (status, body) => {
     const errors = (body as { errors?: Array<{ errorCode?: string }> } | null)?.errors
-    return status === 401 || !!errors?.some((e) => e.errorCode === 'UDAPI100050')
+    return (
+      upstoxCaps()?.portfolio !== false &&
+      (status === 401 || !!errors?.some((e) => e.errorCode === 'UDAPI100050'))
+    )
   },
   base: 'https://api.upstox.com',
   bases: { hft: 'https://api-hft.upstox.com' },
