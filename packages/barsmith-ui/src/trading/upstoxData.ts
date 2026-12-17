@@ -7,7 +7,8 @@ import { tradesOf } from './positions'
 import { liveBalance, rowsOf, useBrokerSource } from './brokerLayer'
 import type { BrokerSource } from './brokerLayer'
 import { shared } from './shared'
-import { cancelLive } from './trading'
+import { cancelLive, placeLive } from './trading'
+import { firePriceToast } from '../alerts/toastEvents'
 import type { LiveRow } from './trading'
 import { EPS, bySym } from './accountTypes'
 import type { AccountData, OpenItem, PendingItem } from './accountTypes'
@@ -234,6 +235,21 @@ export function useLiveData(): AccountData {
     loadPending: () => {
       b.addNeed('orders')
       b.addNeed('gtt')
+    },
+    closeNow: (item) => {
+      if (item.ltp === null || !item.product) return
+      void placeLive(
+        {
+          sym: item.sym,
+          side: item.net > 0 ? 'SELL' : 'BUY',
+          type: 'MARKET',
+          qty: Math.abs(item.net),
+          product: item.product
+        },
+        item.ltp
+      ).catch((e: unknown) =>
+        firePriceToast('Order rejected · ' + (e instanceof Error ? e.message : 'failed'), item.sym)
+      )
     },
     balance: liveBalance(b.balance, open),
     refresh: b.refreshBalance,

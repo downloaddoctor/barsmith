@@ -9,6 +9,8 @@ import {
 } from '@barsmith/data-adapters'
 import type { NaviaAccount, NaviaPosition } from '@barsmith/data-adapters'
 import { useQuotes } from './accountTypes'
+import { placeLive } from './trading'
+import { firePriceToast } from '../alerts/toastEvents'
 import { nameOf } from './format'
 import { ORDER_TZ } from './orders'
 import type { Order } from './orders'
@@ -372,6 +374,21 @@ export function useNaviaData(): AccountData {
     loadPending: () => {
       b.addNeed('status')
       b.addNeed('orders')
+    },
+    closeNow: (item) => {
+      if (item.ltp === null || !item.product) return
+      void placeLive(
+        {
+          sym: item.sym,
+          side: item.net > 0 ? 'SELL' : 'BUY',
+          type: 'MARKET',
+          qty: Math.abs(item.net),
+          product: item.product
+        },
+        item.ltp
+      ).catch((e: unknown) =>
+        firePriceToast('Order rejected · ' + (e instanceof Error ? e.message : 'failed'), item.sym)
+      )
     },
     // only the amount on the card: one Limits request, nothing else is reloaded
     refresh: b.refreshBalance,

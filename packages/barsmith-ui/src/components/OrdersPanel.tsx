@@ -69,6 +69,7 @@ function OrdersPanel({ active, onGo }: Props) {
   const needle = q.trim().toUpperCase()
   const [px, setPx] = useState<Record<string, string>>({})
   const [cancel, setCancel] = useState<PendingItem | null>(null)
+  const [closing, setClosing] = useState<OpenItem | null>(null)
   const [failed, setFailed] = useState('')
 
   const go = (o: Order) => {
@@ -358,7 +359,7 @@ function OrdersPanel({ active, onGo }: Props) {
                     <button
                       type="button"
                       disabled={p.ltp === null}
-                      onClick={() => data.closeNow?.(p)}
+                      onClick={() => (data.confirmCancel ? setClosing(p) : data.closeNow?.(p))}
                       className={actionBtn}
                     >
                       Close position
@@ -520,6 +521,26 @@ function OrdersPanel({ active, onGo }: Props) {
         )}
       </div>
 
+      {closing && (
+        <Modal
+          title="Close position"
+          onClose={() => setClosing(null)}
+          onCancel={() => setClosing(null)}
+          onOk={() => {
+            const item = closing
+            setClosing(null)
+            data.closeNow?.(item)
+          }}
+          okLabel="Close at market"
+          danger
+          width="w-80"
+          align="center"
+        >
+          <p className={'text-sm ' + fg}>
+            Close {qty(closing.net)} {closing.name} at market?
+          </p>
+        </Modal>
+      )}
       {cancel && (
         <Modal
           title="Cancel order"

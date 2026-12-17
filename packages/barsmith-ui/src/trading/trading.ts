@@ -409,6 +409,13 @@ export function pickBroker(pref: Broker): Broker | null {
 /** pickBroker with the broker picked in the account panel. */
 export const liveBrokerNow = (): Broker | null => pickBroker(useTrading.getState().broker)
 
+/** Broker of a chart symbol ('navia:' / 'upstox:'), else the one picked in the account panel. */
+export function brokerOfSym(sym: string): Broker | null {
+  if (sym.startsWith('navia:')) return 'navia'
+  if (sym.startsWith('upstox:')) return 'upstox'
+  return liveBrokerNow()
+}
+
 /** Key of the symbol for the live broker (the one picked in the account panel), else null. */
 export function tradeKey(sym: string): string | null {
   const b = liveBrokerNow()
@@ -549,7 +556,7 @@ async function placeNavia(t: Ticket, ltp: number): Promise<void> {
 
 /** Sends a real order. With stop loss or target it is a GTT order (executes as LIMIT), else a regular v3 order. */
 export async function placeLive(t: Ticket, ltp: number): Promise<void> {
-  if (liveBrokerNow() === 'upstox') {
+  if (brokerOfSym(t.sym) === 'upstox') {
     // same pre-check as Navia: a failed margin read does not block the order
     const m = await upstoxMargin(t, ltp)
     if (m && m.required > m.available)
@@ -561,7 +568,7 @@ export async function placeLive(t: Ticket, ltp: number): Promise<void> {
 }
 
 async function sendLive(t: Ticket, ltp: number): Promise<void> {
-  if (liveBrokerNow() === 'navia') return placeNavia(t, ltp)
+  if (brokerOfSym(t.sym) === 'navia') return placeNavia(t, ltp)
   const key = upstoxKey(t.sym)
   if (!key) throw new Error('Open an Upstox stock, future or option to trade live')
   if (t.sl === undefined && t.tp === undefined) {
