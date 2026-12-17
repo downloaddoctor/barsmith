@@ -554,8 +554,30 @@ async function placeNavia(t: Ticket, ltp: number): Promise<void> {
   if (r.Status && r.Status.toUpperCase() !== 'OK') throw new Error(r.Message ?? 'Order rejected')
 }
 
+// Indian exchanges take prices in multiples of the tick (0.05 on most stocks, 0.01 on some): a multiple of 0.05 is valid for both, so it is the floor; a provider that reports a larger tick wins
+const INDIA_TICK = 0.05
+function liveTick(sym: string): number {
+  const reported = market.tickSize(sym)
+  const indian = /^(upstox|navia):/.test(sym)
+  return indian ? Math.max(INDIA_TICK, reported) : reported
+}
+
+/** A price on the tick grid of its instrument (nearest tick). */
+export function snapPrice(sym: string, price: number): number {
+  const tick = liveTick(sym)
+  return Math.round(Math.round(price / tick) * tick * 1e6) / 1e6
+}
+
+/** The ticket with its entry price, stop loss and target on the tick grid, so the broker does not reject it. */
+export function snapTicket(t: Ticket): Ticket {
+  const s = (v: number | undefined) =>
+    v === undefined || !Number.isFinite(v) ? v : snapPrice(t.sym, v)
+  return { ...t, price: s(t.price), sl: s(t.sl), tp: s(t.tp) }
+}
+
 /** Sends a real order. With stop loss or target it is a GTT order (executes as LIMIT), else a regular v3 order. */
-export async function placeLive(t: Ticket, ltp: number): Promise<void> {
+export async function placeLive(ticket: Ticket, ltp: number): Promise<void> {
+  const t = snapTicket(ticket)
   if (brokerOfSym(t.sym) === 'upstox') {
     // same pre-check as Navia: a failed margin read does not block the order
     const m = await upstoxMargin(t, ltp)

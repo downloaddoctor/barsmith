@@ -20,6 +20,7 @@ import {
   placeLive,
   placePaper,
   paperReject,
+  snapTicket,
   tradeKey,
   BROKER_NAMES,
   usePaperTicker,
@@ -168,7 +169,7 @@ export function TradeWidget({ symbol, dock }: { symbol: string; dock?: HTMLEleme
 
   const submit = () => {
     if (!ticket || ltp === null || error || blocked) return
-    if (live) return setConfirm({ ticket, ltp })
+    if (live) return setConfirm({ ticket: snapTicket(ticket), ltp })
     // the demo account refuses an order its margin cannot carry, like a broker
     const why = paperReject(ticket, ltp)
     if (why) return setMsg(why)
