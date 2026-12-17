@@ -14,6 +14,8 @@ export interface ConnectHooks {
   parked: () => boolean
 }
 
+const LOCAL_HUBS = ['localhost:24730', 'localhost:24731']
+
 export function connectHub(hooks: ConnectHooks): void {
   let delay = 1000
   const opened = () => {
@@ -51,7 +53,17 @@ export function connectHub(hooks: ConnectHooks): void {
       setRest(false)
       hooks.status({ online: false })
       // no hub on this server (static host): stop retrying
-      if (es.readyState === EventSource.CLOSED) return hooks.status({ hub: false })
+      if (es.readyState === EventSource.CLOSED) {
+        hooks.status({ hub: false })
+        // a hosted page has no hub of its own: from now on only the offline server on this device is tried,
+        // so it is picked up whenever it starts
+        if (!onLocal) {
+          targets = LOCAL_HUBS
+          at = 0
+          window.setTimeout(connect, 5000)
+        }
+        return
+      }
       // lost connection: start over, WebSocket first
       es.close()
       retry()
@@ -70,7 +82,7 @@ export function connectHub(hooks: ConnectHooks): void {
   // on this device (barsmith-proxy.cjs, ports 24730 / 24731) is tried next. A browser lets an https page open ws://localhost.
   const own = window.location.host
   const onLocal = /^(localhost|127\.|\[::1\])/.test(window.location.hostname)
-  const targets = onLocal ? [own] : [own, 'localhost:24730', 'localhost:24731']
+  let targets = onLocal ? [own] : [own, ...LOCAL_HUBS]
   let at = 0
   const connect = () => {
     const host = targets[at]
@@ -114,6 +126,8 @@ export function connectHub(hooks: ConnectHooks): void {
           return connect()
         }
         at = 0
+        // only the offline server is left to try: wait and look for it again
+        if (targets[0] !== own) return retry()
         return fallback()
       }
       hooks.status({ online: false })
