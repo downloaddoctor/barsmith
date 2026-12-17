@@ -86,6 +86,8 @@ export function OrderPanel(p: Props) {
   const indian = /^(upstox|navia):/.test(p.sym)
   const ccy = indian ? 'INR' : 'USD'
   const rules = useOrderRules(p.sym)
+  // Navia stock orders carry no stop loss / target
+  const noExits = live && p.sym.startsWith('navia:')
   const derivative = /^upstox:(NSE|BSE)_FO\|/.test(p.sym)
   const option = derivative && /(\b|\d)(CE|PE)\b/.test(instrumentLabel(p.sym))
   // the rates are NSE / BSE ones: none for commodity and currency contracts
@@ -520,7 +522,7 @@ export function OrderPanel(p: Props) {
           )}
         </div>
 
-        <div>
+        <div hidden={noExits}>
           <button
             type="button"
             aria-expanded={exitsOpen}

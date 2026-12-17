@@ -241,7 +241,8 @@ export function TradeWidget({ symbol, dock }: { symbol: string; dock?: HTMLEleme
   }
 
   const toggleLevel = (k: 'sl' | 'tp') => {
-    if (!ticket || ltp === null) return
+    // the size field asks for a stop in its risk modes: a live Navia order cannot carry one
+    if (!ticket || ltp === null || (live && symbol.startsWith('navia:'))) return
     const ref = ticket.type === 'MARKET' ? ltp : (ticket.price ?? ltp)
     const away = (k === 'sl' ? -0.01 : 0.01) * (ticket.side === 'BUY' ? 1 : -1)
     patch({ [k]: ticket[k] === undefined ? round(ref * (1 + away)) : undefined })

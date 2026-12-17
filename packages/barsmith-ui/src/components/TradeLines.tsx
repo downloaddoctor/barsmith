@@ -189,7 +189,9 @@ function TradeLinesView({
     const ref = px ?? livePos.avg
     let slOrder: PendingItem | undefined
     let tpOrder: PendingItem | undefined
-    for (const o of livePending) {
+    // a Navia stock position has no stop loss / target: an exit is a plain opposite order, drawn as its own line
+    const plain = symbol.startsWith('navia:')
+    for (const o of plain ? [] : livePending) {
       if (o.side !== opp || Number(o.text) > Math.abs(net) + 1e-6) continue
       const isTp = (side === 'BUY') === o.price! > ref
       if (isTp) tpOrder ??= o
@@ -206,6 +208,7 @@ function TradeLinesView({
       color: side === 'BUY' ? 'var(--c-accent)' : 'var(--c-down)',
       sl: slOrder?.price ?? undefined,
       tp: tpOrder?.price ?? undefined,
+      noLevels: plain,
       remove:
         px === null || !prod
           ? undefined
