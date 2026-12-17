@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { getCredential, naviaFunds, upstoxFunds } from '@barsmith/data-adapters'
-import { onForget, shared } from './shared'
+import { forget, onForget, shared } from './shared'
 
 // cash of any saved login, asked with its own credentials
 const LOGIN_FUNDS = {
@@ -45,6 +45,7 @@ export function useLoginCash(logins: Login[], open: boolean): Record<string, num
 // the cash is read; when to ask, what to cache and when to ask again is decided here, so every broker behaves the same:
 // - a tab asks only the sets it needs, once per visit (each set is cached through shared(): one request serves every reader);
 // - nothing polls: prices follow the live stream, and an order placed or cancelled (shared.ts ordersChanged) reloads the shown tab;
+//   the one exception: while the broker's watch() says an order is still on its way or waiting, the shown tab asks again every WATCH_MS (page visible only), so its fill or cancel shows up;
 // - the cash is read once per account, again only when a position closed, and moves with the open P&L like the demo account.
 
 type Tab = 'open' | 'pending' | 'closed'
@@ -60,6 +61,8 @@ export interface BrokerSource {
   need: Record<Tab, string[]>
   // cash of the account (one request); a broker without it has no balance
   funds?: () => Promise<number>
+  // true while an order of the loaded sets is still on its way to the exchange or waiting there: the sets are then asked again every WATCH_MS while the page is visible
+  watch?: (data: Record<string, unknown[]>) => boolean
   // counts of closed positions / trades in the sets loaded this round, by name: the cash is read again when one changes
   closedCount?: (fresh: Record<string, unknown[]>) => Record<string, number>
 }
@@ -125,6 +128,7 @@ interface Loaded {
 }
 
 const NO_DATA: Record<string, unknown[]> = {}
+const WATCH_MS = 5000
 
 /** Rows of one set, typed by the broker. */
 export const rowsOf = <T>(data: Record<string, unknown[]>, set: string): T[] =>
@@ -212,6 +216,16 @@ export function useBrokerSource(src: BrokerSource, account: string | null): Brok
       off = true
     }
   }, [src, account, round, view, needKey])
+
+  // an order that is not settled yet: its status changes at the exchange, so the shown tab asks again while it waits
+  const watching = !!account && !!state && state.account === account && !!src.watch?.(state.data)
+  useEffect(() => {
+    if (!watching) return
+    const t = setInterval(() => {
+      if (document.visibilityState !== 'hidden') forget(src.id + ':')
+    }, WATCH_MS)
+    return () => clearInterval(t)
+  }, [src, watching, state])
 
   const addNeed = (set: string) =>
     setExtras((e) => (e[view]?.includes(set) ? e : { ...e, [view]: [...(e[view] ?? []), set] }))

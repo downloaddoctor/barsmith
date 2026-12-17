@@ -285,8 +285,16 @@ export const naviaModifyOrder = (o: NaviaModifyOrder) =>
     ordersource: 'Web',
     ...o
   })
+// The web client HAR (limit order, then cancel) sends the client order id (cl_ord_id, e.g. '100498651') in BOTH ordno and
+// cl_ord_id; the exchange number of the order book ('1000000031369491') is not what CancelOrder takes.
 export const naviaCancelOrder = ({ uid, actid, ordno, cl_ord_id }: NaviaOrderRef) =>
-  naviaCall('CancelOrder', { uid, actid, ordno, cl_ord_id, ext_remarks: 'remarks' })
+  naviaCall('CancelOrder', {
+    uid,
+    actid,
+    ordno: cl_ord_id || ordno,
+    cl_ord_id: cl_ord_id || ordno,
+    ext_remarks: 'remarks'
+  })
 export const naviaConvertProduct = (c: NaviaConversion) =>
   naviaCall('ProductConversion', { ordersource: 'WEB', ...c })
 

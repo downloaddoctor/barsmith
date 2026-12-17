@@ -19,7 +19,7 @@ import type { AccountData, OpenItem, OrderEvent, OrdersView, PendingItem } from 
 // what each tab needs from the API
 const NEED: Record<OrdersView, string[]> = {
   open: ['positions'],
-  pending: ['orders'],
+  pending: ['status', 'orders'],
   closed: ['trades', 'orders']
 }
 
@@ -48,6 +48,8 @@ interface RawOrder {
   rejreason?: string | null
   fillshares?: number
   ordenttm?: string
+  // GetLastOrderStatus code (HAR): '1111' working at the exchange, '1115' cancelled
+  status?: string
 }
 
 interface RawTrade {
@@ -67,8 +69,8 @@ interface Reply<K extends string, V> {
   ResponceDataObject?: { [P in K]?: V } | null
 }
 
-const DONE = /traded|reject|cancel|expired/i
-const OPEN = /pending|modified|open|trigger/i
+// GetLastOrderStatus code of an order that waits at the exchange
+const WORKING = '1111'
 
 // ActivityOrderBook is an activity log: one row per event ('Order Received', 'ORDER PENDING', 'ORDER MODIFIED',
 // 'ORDER TRADED' ...), so one order has several rows. An order is still working only when none of its rows is final;
@@ -141,24 +143,6 @@ function timeline(rows: RawOrder[], orderNos: (string | undefined)[]): OrderEven
   return out
 }
 
-function workingOrders(rows: RawOrder[]): Working[] {
-  const by = new Map<string, RawOrder[]>()
-  for (const o of rows) {
-    if (!o.ordno) continue
-    const a = by.get(o.ordno)
-    if (a) a.push(o)
-    else by.set(o.ordno, [o])
-  }
-  const out: Working[] = []
-  for (const list of by.values()) {
-    if (list.some((o) => DONE.test(o.exchsts ?? ''))) continue
-    const open = list
-      .filter((o) => OPEN.test(o.exchsts ?? ''))
-      .sort((a, b) => (a.ordenttm ?? '').localeCompare(b.ordenttm ?? ''))
-    if (open.length) out.push({ o: open[open.length - 1], log: timeline(rows, [list[0].ordno]) })
-  }
-  return out
-}
 // orders that ended with no fill at all: they have no trade, so no other tab lists them
 function droppedOrders(rows: RawOrder[]): Working[] {
   const by = new Map<string, RawOrder[]>()
@@ -255,7 +239,25 @@ const SOURCE: BrokerSource = {
       withAccount((a) =>
         pull<'AllOrders', RawOrder>(a, 'ActivityOrderBook', 'AllOrders', { status: 'ALL' })
       ),
+    // one row per order with its current status: what the web client polls after PlaceOrder
+    status: () =>
+      withAccount((a) =>
+        pull<'AllOrders', RawOrder>(a, 'GetLastOrderStatus', 'AllOrders', { status: 'ORDER' })
+      ),
     trades: () => withAccount((a) => pull<'AllTrades', RawTrade>(a, 'TradeBook', 'AllTrades', {}))
+  },
+  watch: (d) => {
+    if (rowsOf<RawOrder>(d, 'status').some((o) => o.status === WORKING)) return true
+    const rows = rowsOf<RawOrder>(d, 'orders')
+    // just sent: the order book has only the 'received' row (no exchange number yet), for a short while
+    const now = Date.now() / 1000
+    return rows.some(
+      (r) =>
+        !r.ordno &&
+        /received/i.test(r.exchsts ?? '') &&
+        now - tradeTime(r.ordenttm) < 120 &&
+        !rows.some((x) => x.ordno && x.cl_ord_id === r.cl_ord_id)
+    )
   },
   funds: async () => (await naviaFunds()).available,
   closedCount: (d) => ({
@@ -297,10 +299,10 @@ export function useNaviaData(): AccountData {
     }
   })
 
-  const pending: PendingItem[] = workingOrders(rawOrders)
-    .filter(({ o }) => naviaChartSym(o.exch, o.tsym ?? ''))
-    .map(({ o, log }) => ({
-      log,
+  const pending: PendingItem[] = rowsOf<RawOrder>(b.data, 'status')
+    .filter((o) => o.status === WORKING && o.ordno && naviaChartSym(o.exch, o.tsym ?? ''))
+    .map((o) => ({
+      log: timeline(rawOrders, [o.ordno]),
       id: o.ordno!,
       sym: naviaChartSym(o.exch, o.tsym ?? '') ?? '',
       name: o.tsym ?? '',
@@ -308,7 +310,7 @@ export function useNaviaData(): AccountData {
       text: String(o.qty ?? ''),
       price: o.prc || o.trgprc || null,
       ltp: null,
-      detail: [o.prctyp, o.exchsts].filter(Boolean).join(' · '),
+      detail: [o.prctyp, 'Pending'].filter(Boolean).join(' · '),
       cancel: async () => {
         const a = naviaAccount()
         if (!a) throw new Error('Navia not logged in')

@@ -542,7 +542,7 @@ async function placeNavia(t: Ticket, ltp: number): Promise<void> {
     prd: t.product === 'I' ? 'MIS' : 'CNC',
     prctyp: t.type === 'MARKET' ? 'MARKET' : t.type === 'LIMIT' ? 'LIMIT' : 'SL_M',
     segment: 'EQ',
-    ext_remarks: 'Barsmith'
+    ext_remarks: 'External remarks'
   })
   if (r.Status && r.Status.toUpperCase() !== 'OK') throw new Error(r.Message ?? 'Order rejected')
 }
