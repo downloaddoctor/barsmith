@@ -143,6 +143,9 @@ import { useChartBars } from './chart/useChartBars'
 import { useScriptWindow } from './components/useScriptWindow'
 import { profEnd, profStart, withProf } from './dev/prof'
 import { local } from './data'
+import { useViewportControl } from './components/useViewportControl'
+import { useInitViewport } from './components/useInitViewport'
+import type { IntervalSwitch } from './components/useInitViewport'
 
 // SubPane re-renders only when its own props change, so unrelated store updates skip it.
 const MemoSubPane = withProf('SubPane', memo(SubPane))
@@ -174,9 +177,6 @@ const ShapeOverlay = withProf('ShapeOverlay', ShapeOverlayRaw)
 const TradeOverlay = withProf('TradeOverlay', TradeOverlayRaw)
 const DrawObjectsOverlay = withProf('DrawObjectsOverlay', DrawObjectsOverlayRaw)
 
-const INITIAL_VISIBLE_BARS = 300
-// New chart: same px-per-bar as the time-axis double-click fit.
-const INITIAL_FIT_BAR_PX = 8
 const DEFAULT_PAN_STEP = 15
 const PAN_STEP_OPTIONS = [5, 10, 15, 20, 30]
 export default function App() {
@@ -285,8 +285,6 @@ function ChartApp({ boot }: { boot: Boot }) {
   const [panStep, setPanStep] = useState(DEFAULT_PAN_STEP)
   const shiftHeldRef = useRef(false)
   const chartAreaRef = useRef<HTMLDivElement>(null)
-  const [priceAutoFit, setPriceAutoFit] = useState(false)
-  const priceAutoFitRef = useRef(false)
   const panStateRef = useRef<{
     viewport: Viewport | null
     panStep: number
@@ -514,67 +512,49 @@ function ChartApp({ boot }: { boot: Boot }) {
     }
   }, [displayBars])
 
-  // Start zoomed into the most recent candles so the chart shows real candle
-  // bodies instead of a virtualized line drawn across the whole 100k-bar history.
-  // Only re-initialised on first load and when the timeframe changes: live ticks
-  // mutate `bars` every second and must never move or resize the user's view.
+  const viewportRef = useRef<Viewport | null>(null)
+  viewportRef.current = viewport
+  // Viewport changes and price auto-fit live in useViewportControl.ts
+  const {
+    priceAutoFit,
+    priceAutoFitRef,
+    onViewport,
+    enableAutoFit,
+    disableAutoFit,
+    onFitPrice,
+    onFitTime
+  } = useViewportControl({
+    viewport,
+    setViewport,
+    displayBars,
+    timeframe,
+    chartAreaRef,
+    viewportRef,
+    barsRef,
+    displayBarsRef,
+    baseRef,
+    remoteRef,
+    pendingLastShiftRef
+  })
+
+  // the first view of a chart and of a new interval is set in useInitViewport.ts
   const initKeyRef = useRef<number | null>(null)
   // set by an interval change of the open symbol: the view as it was, and whether it was panned back from the newest candle
   // wall-clock time of the candle at the center of the view (chart time differs between intervals)
-  const switchRef = useRef<{
-    vp: Viewport
-    from: number
-    panned: boolean
-    wall?: number
-  } | null>(null)
-  useEffect(() => {
-    if (bars.length === 0) return
-    if (initKeyRef.current === timeframe) return
-    // the new interval's data is still loading: keep the switch until it is on screen
-    if (switchRef.current && pendingRef.current) return
-    initKeyRef.current = timeframe
-    const sw = switchRef.current
-    switchRef.current = null
-    // always the live edge; the only exception is an interval change of the current symbol from a panned back view,
-    // and only with the keep-left-edge setting on
-    if (useStore.getState().keepLeftEdge && sw && sw.panned && sw.from !== timeframe) {
-      const span = (sw.vp.right - sw.vp.left) * (timeframe / sw.from)
-      // the candle of the new interval that holds the saved center candle's time
-      const raw = rawBarsRef.current
-      let mid = (sw.vp.left + sw.vp.right) / 2
-      if (sw.wall !== undefined && raw.length > 0 && raw.length === baseBars.length) {
-        const ct = baseBars[Math.min(lowerBound(raw, sw.wall), raw.length - 1)].time
-        let di = lowerBound(displayBars, ct)
-        if (displayBars[di]?.time !== ct) di--
-        mid = displayBars[Math.max(0, di)].time
-      }
-      setViewport(viewportForWindow(displayBars, mid - span / 2, mid + span / 2))
-      return
-    }
-    const n = displayBars.length
-    const lastTime = bars[bars.length - 1].time
-    const step = n > 1 ? displayBars[n - 1].time - displayBars[n - 2].time : timeframe || 60
-    const width = chartAreaRef.current?.clientWidth || window.innerWidth
-    // New chart (first load / timeframe change): fit INITIAL_FIT_BAR_PX per bar across the chart width
-    // with the newest bar at the right margin, and price auto-fit on.
-    priceAutoFitRef.current = true
-    setPriceAutoFit(true)
-    if (step > 0 && width > 0) {
-      const span = (width / INITIAL_FIT_BAR_PX) * step
-      const keep = Math.min(
-        0.99,
-        Math.max(0.5, 1 - useStore.getState().canvasSettings.marginRight / 100)
-      )
-      const left = lastTime - span * keep
-      setViewport(viewportForWindow(displayBars, left, left + span))
-      return
-    }
-    const firstTime = bars[Math.max(0, bars.length - INITIAL_VISIBLE_BARS)].time
-    // Leave the right margin (% of the window) empty to the right of the last candle.
-    const m = Math.min(0.5, Math.max(0, useStore.getState().canvasSettings.marginRight / 100))
-    const right = firstTime + (lastTime - firstTime) / (1 - m)
-    setViewport(viewportForWindow(displayBars, firstTime, right))
-  }, [bars, timeframe])
+  const switchRef = useRef<IntervalSwitch | null>(null)
+  useInitViewport({
+    bars,
+    displayBars,
+    baseBars,
+    timeframe,
+    initKeyRef,
+    switchRef,
+    pendingRef,
+    rawBarsRef,
+    chartAreaRef,
+    setViewport,
+    enableAutoFit
+  })
 
   // Time ticks, price grid and price axis width live in useAxisTicks.ts
   const { barSec, timeAxisRef, xTicks, gridX, gridY, priceAxisW } = useAxisTicks({
@@ -585,18 +565,6 @@ function ChartApp({ boot }: { boot: Boot }) {
     chartAreaRef
   })
 
-  const clampViewport = useCallback((vp: Viewport): Viewport => {
-    const b = barsRef.current
-    // old bars still in barsRef (identity check, so it stops applying the moment the new bars render)
-    const pend = pendingLastShiftRef.current
-    const rem = remoteRef.current
-    // while older history can still load, at most 20% of the window stays empty left of the first candle
-    const waiting = rem !== null && !rem.done && baseRef.current.length < HISTORY_MAX_BARS
-    return clampViewportToBars(vp, b, pend && pend.bars === b ? pend.d : 0, waiting)
-  }, [])
-
-  const viewportRef = useRef<Viewport | null>(null)
-  viewportRef.current = viewport
   const {
     datasetNames,
     activeName,
@@ -667,72 +635,7 @@ function ChartApp({ boot }: { boot: Boot }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const onViewport = useCallback(
-    (vp: Viewport, opts?: { priceShift?: number }) => {
-      if (barsRef.current.length === 0) {
-        setViewport(vp)
-        return
-      }
-      const clamped = clampViewport(vp)
-      const cur = viewportRef.current
-      // Sticky price auto-fit: while active, a pure time pan (top/bottom
-      // unchanged, e.g. arrow keys) re-fits the price range to the newly
-      // visible candles. Manual price gestures change top/bottom and land
-      // here with auto-fit already released by onManualStart.
-      if (priceAutoFitRef.current && cur) {
-        const refit = () =>
-          setViewport(viewportForWindow(displayBarsRef.current, clamped.left, clamped.right))
-        const shift = opts?.priceShift
-        if (shift !== undefined) {
-          // Grab-drag: judge the cumulative vertical offset against the auto-fit range of the NEW
-          // time window. AUTO stays on (and keeps re-fitting) until the visible highest high or
-          // lowest low would touch or leave the view; then it is released at that exact position.
-          const bs = displayBarsRef.current
-          const fit = viewportForWindow(bs, clamped.left, clamped.right)
-          // the chart never goes below price 0
-          const down = Math.max(shift, -fit.bottom)
-          const cand = { ...fit, top: fit.top + down, bottom: fit.bottom + down }
-          const { start, end } = visibleWindow(bs, clamped.left, clamped.right)
-          if (start >= end) {
-            setViewport(fit)
-            return
-          }
-          const { min, max } = priceRangeIn(bs, start, end)
-          if (max < cand.top && min > cand.bottom) {
-            setViewport(fit)
-            return
-          }
-          priceAutoFitRef.current = false
-          setPriceAutoFit(false)
-          setViewport(cand)
-          return
-        }
-        if (
-          Math.abs(clamped.top - cur.top) < 1e-9 &&
-          Math.abs(clamped.bottom - cur.bottom) < 1e-9
-        ) {
-          refit()
-          return
-        }
-        priceAutoFitRef.current = false
-        setPriceAutoFit(false)
-      }
-      setViewport(clamped)
-    },
-    [clampViewport]
-  )
-
   const addIndicator = useStore((s) => s.addIndicator)
-
-  const enableAutoFit = useCallback(() => {
-    priceAutoFitRef.current = true
-    setPriceAutoFit(true)
-  }, [])
-
-  const disableAutoFit = useCallback(() => {
-    priceAutoFitRef.current = false
-    setPriceAutoFit(false)
-  }, [])
 
   // Glides, scroll-to-latest and Alt+Shift+Right live in useViewportGlide.ts
   const {
@@ -874,41 +777,6 @@ function ChartApp({ boot }: { boot: Boot }) {
     [barTime, scriptOffset, timeframe, displayBars]
   )
 
-  // Double-click auto-fit (per-axis, independent):
-  // - Price axis: always re-fit the price range to the visible candles'
-  //   highest high / lowest low, padded on top and bottom, so both stay in
-  //   view with breathing room. Never changes the time window.
-  // - Time axis: resize the window so each bar gets FIT_BAR_PX whole pixels (body + gap),
-  //   filling the chart width with as many bars as fit; the newest bar sits at the right margin.
-  // Time-axis double-click: exact integer px per bar (body + small gap) so candles stay crisp.
-  const FIT_BAR_PX = 5.75
-
-  const onFitPrice = useCallback(() => {
-    if (!viewport || displayBars.length === 0) return
-    const { start, end } = visibleWindow(displayBars, viewport.left, viewport.right)
-    if (start >= end) return
-    setViewport(viewportForWindow(displayBars, viewport.left, viewport.right))
-    priceAutoFitRef.current = true
-    setPriceAutoFit(true)
-  }, [viewport, displayBars])
-
-  const onFitTime = useCallback(
-    (xFrac = 1) => {
-      if (!viewport || displayBars.length === 0) return
-      const { start, end } = visibleWindow(displayBars, viewport.left, viewport.right)
-      if (start >= end) return
-      const n = displayBars.length
-      const step = n > 1 ? displayBars[n - 1].time - displayBars[n - 2].time : timeframe || 60
-      if (!(step > 0)) return
-      const width = chartAreaRef.current?.clientWidth || window.innerWidth
-      const span = (width / FIT_BAR_PX) * step
-      // The double-clicked time becomes the centre of the new view.
-      const clickT = viewport.left + xFrac * (viewport.right - viewport.left)
-      const left = clickT - span / 2
-      onViewport({ ...viewport, left, right: left + span })
-    },
-    [viewport, displayBars, timeframe, onViewport]
-  )
   const onCrosshair = useCallback(
     (info: { time: number; price: number } | null) => setCrosshair(info),
     []

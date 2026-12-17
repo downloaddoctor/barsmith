@@ -86,4 +86,4 @@ pnpm test — full gate: check:ui, test:arch (cycles, module edges, AGENTS.md pa
 focused — touch data-adapters → test:adapters; smithscript-lang or docs/*.ops → test:lang then test:examples; src/data/datasetStore or bars/barRepo → test:store; scripts/mcp-* or ui/mcp → test:mcp; any import move → test:arch + check:ui
 after moving or renaming a file — grep the old path in packages/*/AGENTS.md and docs/; test:arch fails on stale src/... paths
 new ui folder — add it to docs/architecture/modules.json with its allow list, else test:arch reports an unknown module edge
-# known debt — packages/barsmith-ui/src/App.tsx (~2600 lines) is one ChartApp function with shared refs; split only with the viewport, data and script-anchor refs moved together into a hook, never by line count
+# known debt — packages/barsmith-ui/src/App.tsx (~1470 lines) is one ChartApp function with shared refs; split only with the viewport, data and script-anchor refs moved together into a hook, never by line count
