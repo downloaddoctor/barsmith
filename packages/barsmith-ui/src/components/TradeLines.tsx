@@ -644,7 +644,18 @@ function TradeLinesView({
         const openPanel = (e: { stopPropagation: () => void }) => {
           e.stopPropagation()
           const o = mode === 'paper' ? paper.orders.find((x) => x.id === g.key) : undefined
-          if (!o) return
+          if (!o) {
+            // a live position opens the ticket to close it, with the TP / SL switches
+            if (g.key === 'pos' && livePos?.product)
+              setDraft({
+                sym: symbol,
+                side: livePos.net > 0 ? 'SELL' : 'BUY',
+                type: 'MARKET',
+                qty: Math.abs(livePos.net),
+                product: livePos.product
+              })
+            return
+          }
           setDraft({
             sym: o.sym,
             side: o.side,
