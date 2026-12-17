@@ -202,6 +202,8 @@ function listen(key: string, fn: (t: Tick) => void): () => void {
     s.delete(fn)
     if (s.size === 0) {
       subs.delete(key)
+      // nothing feeds this key any more: a kept trade would go stale while the hub stays open for others
+      lastTick.delete(key)
       sendKeys()
     }
   }
