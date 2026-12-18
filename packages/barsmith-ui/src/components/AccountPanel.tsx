@@ -2,7 +2,7 @@ import { useState } from 'react'
 
 import { NumberField, TextField } from './Field'
 import { BrokerLoginModal } from './BrokerLoginModal'
-import { NewAccountDialog } from './NewAccountDialog'
+import { NewAccountFlow } from './NewAccountFlow'
 import { Icon } from './Icon'
 import { Modal } from './Modal'
 import { AccountOrders, AccountPerformance } from './OrdersPanel'
@@ -50,14 +50,7 @@ function AccountPanelBody({
   const [funds, setFunds] = useState<FundsMove | null>(null)
   const [value, setValue] = useState('')
   const [newKind, setNewKind] = useState(false)
-  const [login, setLogin] = useState<string | null>(null)
-  const [newAcc, setNewAcc] = useState(false)
-  const [accName, setAccName] = useState('')
-  const [accCap, setAccCap] = useState('')
 
-  const setMode = useTrading((s) => s.setMode)
-  const demoCount = useTrading((s) => s.accounts.length)
-  const openAccount = useTrading((s) => s.openAccount)
   const rows = useAccountRows(menu)
   const { card } = useAccount()
 
@@ -210,63 +203,7 @@ function AccountPanelBody({
                   </button>
                 )}
               </div>
-              {newKind && (
-                <NewAccountDialog
-                  onClose={() => setNewKind(false)}
-                  onDemo={() => {
-                    setNewKind(false)
-                    setAccName('')
-                    setAccCap(String(DEFAULTS.capital))
-                    setNewAcc(true)
-                  }}
-                  onImport={() => {
-                    setNewKind(false)
-                    window.dispatchEvent(new Event('barsmith:import-orders'))
-                  }}
-                  onBroker={(b) => {
-                    setNewKind(false)
-                    setLogin(b)
-                  }}
-                />
-              )}
-              {login && <BrokerLoginModal id={login} onClose={() => setLogin(null)} />}
-              {newAcc && (
-                <Modal
-                  title="Open demo account"
-                  onClose={() => setNewAcc(false)}
-                  onCancel={() => setNewAcc(false)}
-                  onOk={() => {
-                    useOrders.getState().setImported(false)
-                    setMode('paper')
-                    openAccount(accName, Number(accCap))
-                    setNewAcc(false)
-                  }}
-                  okLabel="Open account"
-                  okDisabled={!(Number(accCap) > 0)}
-                  width="w-80"
-                  align="center"
-                  enterOk
-                >
-                  <label className="mb-3 block">
-                    <span className={'mb-1 block text-xs ' + muted}>Account name</span>
-                    <TextField
-                      className="w-full"
-                      placeholder={'Account ' + (demoCount + 1)}
-                      value={accName}
-                      onChange={(e) => setAccName(e.target.value)}
-                    />
-                  </label>
-                  <label className="block">
-                    <span className={'mb-1 block text-xs ' + muted}>Starting capital ({ccy})</span>
-                    <NumberField
-                      className="w-full"
-                      min={0}
-                      value={accCap}
-                      onChange={(e) => setAccCap(e.target.value)}
-                    />
-                  </label>
-                </Modal>
-              )}
+              {newKind && <NewAccountFlow onClose={() => setNewKind(false)} ccy={ccy} />}
             </div>
 
             <div className="flex justify-end gap-1.5">

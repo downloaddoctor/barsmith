@@ -1,10 +1,9 @@
 import { useState } from 'react'
-import { listBrokers } from '@barsmith/data-adapters'
 import { brokerName as nameOf, pickBroker, useTrading } from '../trading/trading'
 import { AccountScope, useAccount, useActiveKind } from '../trading/tradingLayer'
 import { Icon } from './Icon'
 import { Popup, PopupDivider, PopupItem, PopupSection } from './Popup'
-import { BrokerLoginModal } from './BrokerLoginModal'
+import { NewAccountFlow } from './NewAccountFlow'
 import { useAccountItems } from './useAccountItems'
 import { useAccountRows } from './useAccountRows'
 
@@ -43,9 +42,9 @@ function Stats() {
 }
 
 /** TopBar 'Trade' pill: account badge + label, chevron opens the account menu (the same list of demo and real accounts as the accounts panel). */
-export function TradeMenu({ onIntegrations }: { onIntegrations: () => void }) {
+export function TradeMenu() {
   const [open, setOpen] = useState(false)
-  const [login, setLogin] = useState<string | null>(null)
+  const [adding, setAdding] = useState(false)
   const kind = useActiveKind()
   const demoName = useTrading((s) => s.accounts.find((a) => a.id === s.activeId)?.name ?? 'Demo')
   const rows = useAccountRows(open)
@@ -112,31 +111,19 @@ export function TradeMenu({ onIntegrations }: { onIntegrations: () => void }) {
           <PopupSection>Accounts</PopupSection>
           {rows.filter((r) => r.kind !== 'imported').map(accounts.item)}
           <PopupDivider />
-          {listBrokers().map((b) => (
-            <PopupItem
-              key={b.id}
-              icon={<Icon name="plus" size={16} />}
-              onClick={() => {
-                close()
-                setLogin(b.id)
-              }}
-            >
-              Log in to {b.name}...
-            </PopupItem>
-          ))}
           <PopupItem
-            icon={<Icon name="folder" size={16} />}
+            icon={<Icon name="plus" size={16} />}
             onClick={() => {
               close()
-              onIntegrations()
+              setAdding(true)
             }}
           >
-            Integrations...
+            New account...
           </PopupItem>
         </Popup>
       )}
       {accounts.dialogs}
-      {login && <BrokerLoginModal id={login} onClose={() => setLogin(null)} />}
+      {adding && <NewAccountFlow onClose={() => setAdding(false)} />}
     </div>
   )
 }
