@@ -62,6 +62,12 @@ export function useCrosshairTracking({
   // With a magnet on it snaps to the nearest bar OHLC level only while drawing or while moving/resizing a drawing; free movement stays unsnapped.
   useEffect(() => {
     const run = (cx: number, cy: number) => {
+      // the replay cut line is the only guide while the start picker is open
+      if (useStore.getState().replay.picking) {
+        placeCrosshair(crossVRef.current, crossHRef.current, null)
+        onCrosshair(null)
+        return
+      }
       const canvas = canvasRef.current
       const vp = vpRef.current
       if (!canvas || !vp) return

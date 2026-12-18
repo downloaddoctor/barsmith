@@ -321,6 +321,12 @@ export function ChartCanvas({
     if (activeTool !== 'cursor' && activeTool !== 'crosshair' && pinRef.current) hideRef.current()
   }, [activeTool])
 
+  // the replay start picker has its own cut line: drop the crosshair when it opens
+  const picking = useStore((s) => s.replay.picking)
+  useEffect(() => {
+    if (picking) hideRef.current()
+  }, [picking])
+
   return (
     <div className="absolute inset-0" style={{ background: settings.background }}>
       <ShadeContext.Provider value={shades.api}>{under}</ShadeContext.Provider>
