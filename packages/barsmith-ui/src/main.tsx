@@ -159,12 +159,6 @@ const mount = () => {
   )
 }
 
-const showSplash = () => {
-  const root = document.getElementById('root')!
-  root.innerHTML =
-    '<div role="status" aria-live="polite" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--color-bg);color:var(--color-muted);font:14px system-ui,sans-serif">Preparing...</div>'
-}
-
 let reloading = false
 const registerSw = () => {
   // A new service worker takes control right after install (skipWaiting + claim): reload once so the page
@@ -183,7 +177,6 @@ const registerSw = () => {
 }
 
 if (gate) {
-  showSplash()
   registerSw()
   // SW blocked or slow: render anyway with the plain-buffer fallback.
   window.setTimeout(() => {

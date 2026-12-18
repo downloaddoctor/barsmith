@@ -191,7 +191,10 @@ export default function App() {
         if (!dead) setBoot(b)
       })
       .catch((e: Error) => {
-        if (!dead) setError(e.message)
+        if (!dead) {
+          document.getElementById('boot')?.remove()
+          setError(e.message)
+        }
       })
     return () => {
       dead = true

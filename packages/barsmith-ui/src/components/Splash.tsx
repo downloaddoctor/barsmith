@@ -45,15 +45,13 @@ export function Splash({ ready, onDone }: { ready: boolean; onDone: () => void }
     const timer = window.setTimeout(onDone, OPEN_MS)
     return () => window.clearTimeout(timer)
   }, [open, onDone])
-  return (
-    <div
-      role="status"
-      aria-label="Loading market data"
-      className={open ? 'splash splash-go' : 'splash'}
-    >
-      <div className={ready ? 'splash-load splash-load-end' : 'splash-load'}>
-        <span className="splash-ring" />
-      </div>
-    </div>
-  )
+  // the loader itself is #boot in index.html (never re-created, so the ring does not restart); this cover only holds the background and the opening hole
+  useEffect(() => {
+    const boot = document.getElementById('boot')
+    if (ready) boot?.classList.add('splash-load-end')
+    return () => {
+      if (ready) boot?.remove()
+    }
+  }, [ready])
+  return <></>
 }

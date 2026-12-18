@@ -25,18 +25,63 @@
         }
       } catch (e) {}
     </script>
+    <style>
+      /* THE startup loader: #boot below is the only ring (never re-created, so it keeps spinning until the app is ready); components/Splash.tsx only shrinks and removes it */
+      .splash {
+        position: fixed;
+        inset: 0;
+        z-index: 75;
+        background: var(--color-bg, #000);
+      }
+      html {
+        background: var(--color-bg, #000);
+      }
+      .splash-load {
+        position: fixed;
+        z-index: 76;
+        pointer-events: none;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        color: var(--color-muted, #787b86);
+        font-size: 12px;
+        transform: scale(1);
+        transition: transform 0.25s cubic-bezier(0.65, 0, 0.35, 1);
+      }
+      .splash-ring {
+        width: 28px;
+        height: 28px;
+        border-radius: 9999px;
+        border: 3px solid var(--color-border, #262626);
+        border-top-color: var(--color-accent, #2962ff);
+        animation: splash-spin 0.8s linear infinite;
+      }
+      @keyframes splash-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      media="print"
+      onload="this.media = 'all'"
+    />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="apple-touch-icon" href="./icons/icon-192.png" />
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
     <title>Barsmith</title>
   </head>
   <body>
-    <div id="root">
-      <div
-        role="status"
-        aria-label="Loading"
-        style="position: fixed; inset: 0; background: var(--color-bg, #000)"
-      ></div>
+    <div id="root"></div>
+    <div id="boot" role="status" aria-label="Loading" class="splash-load">
+      <span class="splash-ring"></span>
     </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
