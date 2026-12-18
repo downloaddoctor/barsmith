@@ -47,6 +47,9 @@ export interface RowProps {
   // bars processed by the script in its last run
   bars?: number
   params?: string
+  // version tag of an older script version running on the chart, e.g. 'v2 (old)'
+  badge?: string
+  badgeTitle?: string
   onSource?: () => void
   // alert bell: shown only for rows that can mute alerts
   alertsOff?: boolean
@@ -64,6 +67,8 @@ export function LegendRow({
   status,
   bars,
   params,
+  badge,
+  badgeTitle,
   onSource,
   alertsOff,
   onAlerts
@@ -79,6 +84,14 @@ export function LegendRow({
       >
         {title}
       </span>
+      {badge && (
+        <span
+          title={badgeTitle}
+          className="whitespace-nowrap rounded-md border border-[color:var(--c-border2)] px-1 font-mono text-[10px] text-[color:var(--c-muted)]"
+        >
+          {badge}
+        </span>
+      )}
       {params && (
         <span className="whitespace-nowrap font-mono text-[11px] text-[color:var(--c-muted)]">
           {params}

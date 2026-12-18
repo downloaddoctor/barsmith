@@ -1,4 +1,5 @@
-import { memo } from 'react'
+import { memo, useEffect, useState } from 'react'
+import { loadVersions, type ScriptVersion } from '../state/scriptHistory'
 import { useStore } from '../state/store'
 import { HAS_ALERT } from '../alerts/watchAlerts'
 import { LegendRow, paramsOf, statusOf } from './LegendRow'
@@ -11,7 +12,19 @@ function ScriptIndRowImpl({ id, values }: { id: string; values: LegendValues }) 
   const result = useStore((s) => s.scriptIndResults[id])
   const status = useStore((s) => s.scriptIndStatus[id])
   const sym = useStore((s) => s.chartSymbol)
+  const [list, setList] = useState<ScriptVersion[]>([])
+  const scriptId = si?.scriptId
+  const versionId = si?.versionId
+  useEffect(() => {
+    let alive = true
+    if (scriptId) void loadVersions(scriptId).then((v) => alive && setList(v))
+    return () => {
+      alive = false
+    }
+  }, [scriptId, versionId])
   if (!si) return null
+  const idx = si.versionId ? list.findIndex((v) => v.id === si.versionId) : -1
+  const ver = idx >= 0 ? { n: list.length - idx, latest: idx === 0, time: list[idx].time } : null
   const alertsOn = !!sym && !!si.watch?.includes(sym)
   const load = () => {
     const st = useStore.getState()
@@ -29,6 +42,19 @@ function ScriptIndRowImpl({ id, values }: { id: string; values: LegendValues }) 
       status={statusOf(status)}
       bars={result?.bars}
       params={paramsOf(si.inputs, result?.inputs)}
+      badge={
+        ver ? 'v' + ver.n + (ver.latest ? '' : ' (old)') : si.versionId ? 'old version' : undefined
+      }
+      badgeTitle={
+        ver
+          ? 'Saved version ' +
+            ver.n +
+            ' of ' +
+            si.title +
+            ', ' +
+            new Date(ver.time).toLocaleString()
+          : 'An older saved version of this script'
+      }
       onSource={() => {
         load()
         window.dispatchEvent(new CustomEvent('barsmith:open-console'))
