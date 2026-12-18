@@ -11,9 +11,9 @@ const STATUS: Record<string, string> = {
 export function McpPanel() {
   const { status, tools, calls } = useMcpLog()
   return (
-    <aside className="max-md:fixed max-md:inset-x-0 max-md:top-auto max-md:bottom-[calc(2.75rem+env(safe-area-inset-bottom))] max-md:z-[var(--z-phone-sheet)] max-md:h-[55dvh] max-md:w-full max-md:border-s-0 max-md:border-t flex w-80 shrink-0 flex-col border-s border-border bg-bg">
+    <aside className="max-md:fixed max-md:inset-x-0 max-md:top-auto max-md:bottom-0 max-md:z-[var(--z-phone-panel)] max-md:h-[calc(55dvh+env(safe-area-inset-bottom))] max-md:pb-[env(safe-area-inset-bottom)] max-md:w-full max-md:border-s-0 max-md:border-t flex w-80 shrink-0 flex-col border-s border-border bg-bg">
       <div className="flex items-center border-b border-border px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-muted">
-        <span>MCP</span>
+        <span className="max-md:hidden">MCP</span>
         <span
           className={
             'ms-2 h-2 w-2 rounded-full ' +
