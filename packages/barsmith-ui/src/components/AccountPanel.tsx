@@ -19,8 +19,6 @@ import { useTrading } from '../trading/trading'
 import { DEFAULTS } from '../trading/tradeSettings'
 
 const onCard = 'text-on-accent'
-const soft = 'color-mix(in srgb, var(--color-on-accent) 70%, transparent)'
-const glass = 'color-mix(in srgb, var(--color-on-accent) 18%, transparent)'
 const money = (n: number) => (n < 0 ? '-' : '') + amount(Math.abs(n))
 
 /** The trading hub: account card (switch account, Trade, Deposit / Withdraw) and the orders of the shown account. */
@@ -76,9 +74,9 @@ function AccountPanelBody({
       disabled={disabled}
       className={
         'flex h-7 items-center gap-1 rounded-md px-2 text-xs font-medium hover:brightness-125 disabled:cursor-default disabled:opacity-40 disabled:hover:brightness-100 ' +
-        onCard
+        onCard +
+        ' bg-on-accent/18'
       }
-      style={{ background: glass }}
     >
       <Icon name={icon} size={14} />
       {label}
@@ -91,9 +89,8 @@ function AccountPanelBody({
     <div className="scroll-area flex min-h-0 flex-1 flex-col overflow-y-auto !py-0">
       <div className="shrink-0 px-3 pt-3">
         <div
-          className="relative mx-auto w-full max-w-[22rem] overflow-hidden rounded-2xl p-4 shadow-md"
+          className="relative mx-auto aspect-[1.9/1] w-full max-w-[22rem] overflow-hidden rounded-2xl p-4 shadow-md"
           style={{
-            aspectRatio: '1.9 / 1',
             background:
               'linear-gradient(135deg, ' +
               card.tone +
@@ -104,27 +101,24 @@ function AccountPanelBody({
         >
           <span
             aria-hidden
-            className="pointer-events-none absolute -right-10 -top-12 h-40 w-40 rounded-full"
-            style={{ background: 'color-mix(in srgb, var(--color-on-accent) 10%, transparent)' }}
+            className="pointer-events-none absolute -right-10 -top-12 h-40 w-40 rounded-full bg-on-accent/10"
           />
           <span
             aria-hidden
-            className="pointer-events-none absolute -bottom-16 right-6 h-36 w-36 rounded-full"
-            style={{ background: 'color-mix(in srgb, var(--color-on-accent) 7%, transparent)' }}
+            className="pointer-events-none absolute -bottom-16 right-6 h-36 w-36 rounded-full bg-on-accent/7"
           />
 
           <div className="relative flex h-full flex-col justify-between">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0 leading-tight">
                 <div className={'truncate text-sm font-semibold ' + onCard}>{card.title}</div>
-                <div className="truncate text-[11px]" style={{ color: soft }}>
-                  {card.subtitle}
-                </div>
+                <div className="truncate text-[11px] text-on-accent/70">{card.subtitle}</div>
               </div>
               <div className="flex shrink-0 items-center gap-1.5">
                 <span
-                  className={'rounded-full px-2 py-0.5 text-[11px] font-semibold ' + onCard}
-                  style={{ background: glass }}
+                  className={
+                    'rounded-full bg-on-accent/18 px-2 py-0.5 text-[11px] font-semibold ' + onCard
+                  }
                 >
                   {card.badge}
                 </span>
@@ -135,9 +129,9 @@ function AccountPanelBody({
                   onClick={() => setPerf(true)}
                   className={
                     'flex h-6 w-6 items-center justify-center rounded-full hover:brightness-125 ' +
-                    onCard
+                    onCard +
+                    ' bg-on-accent/18'
                   }
-                  style={{ background: glass }}
                 >
                   <Icon name="trending-up" size={13} />
                 </button>
@@ -149,9 +143,9 @@ function AccountPanelBody({
                     onClick={() => setMenu((v) => !v)}
                     className={
                       'flex h-6 w-6 items-center justify-center rounded-full hover:brightness-125 ' +
-                      onCard
+                      onCard +
+                      ' bg-on-accent/18'
                     }
-                    style={{ background: glass }}
                   >
                     <Icon name="shuffle" size={13} />
                   </button>
@@ -177,24 +171,19 @@ function AccountPanelBody({
             </div>
 
             <div className="min-w-0 text-start">
-              <div className="text-[11px]" style={{ color: soft }}>
-                {card.figureLabel}
-              </div>
+              <div className="text-[11px] text-on-accent/70">{card.figureLabel}</div>
               <div className="flex items-baseline gap-1.5">
                 <span className={'truncate font-mono text-2xl font-semibold ' + onCard}>
                   {card.figure === undefined ? '--' : money(card.figure)}
                 </span>
-                <span className="text-xs" style={{ color: soft }}>
-                  {ccy}
-                </span>
+                <span className="text-xs text-on-accent/70">{ccy}</span>
                 {card.refresh && (
                   <button
                     type="button"
                     title="Refresh balance"
                     aria-label="Refresh balance"
                     onClick={() => card.refresh?.()}
-                    className="flex items-center self-center rounded p-1 hover:brightness-125"
-                    style={{ color: soft }}
+                    className="flex items-center self-center rounded p-1 text-on-accent/70 hover:brightness-125"
                   >
                     <Icon name="refresh-cw" size={13} />
                   </button>
