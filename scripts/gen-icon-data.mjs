@@ -76,6 +76,7 @@ const NAMES = [
   'code-xml',
   'hard-drive',
   'database',
+  'wallet',
   'key-round',
   'monitor-smartphone',
   'palette',

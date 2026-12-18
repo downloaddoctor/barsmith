@@ -84,7 +84,7 @@ export function RightRail({
       { title: 'Script editor', icon: 'terminal', on: consoleOpen, click: onToggleConsole },
       { title: 'MCP tools and calls', icon: 'zap', on: mcpOpen, click: onToggleMcp }
     ],
-    [{ title: 'Accounts', icon: 'layout-dashboard', on: accountsOpen, click: onToggleAccounts }]
+    [{ title: 'Accounts', icon: 'wallet', on: accountsOpen, click: onToggleAccounts }]
   ]
   return (
     <aside className="flex w-11 shrink-0 flex-col items-center gap-0.5 border-s border-[color:var(--c-border)] bg-[color:var(--c-bg)] py-1 max-md:order-3 max-md:h-[calc(2.75rem+env(safe-area-inset-bottom))] max-md:w-full max-md:flex-row max-md:overflow-x-auto max-md:border-s-0 max-md:border-t max-md:px-1 max-md:py-0 max-md:pb-[env(safe-area-inset-bottom)]">

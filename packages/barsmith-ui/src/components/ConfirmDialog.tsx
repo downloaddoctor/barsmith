@@ -1,8 +1,11 @@
+import type { ReactNode } from 'react'
 import { Modal } from './Modal'
 
 interface ConfirmDialogProps {
   title: string
   message: string
+  details?: ReactNode
+  width?: string
   confirmLabel?: string
   onConfirm: () => void
   onCancel: () => void
@@ -12,6 +15,8 @@ interface ConfirmDialogProps {
 export function ConfirmDialog({
   title,
   message,
+  details,
+  width = 'w-96',
   confirmLabel = 'Delete',
   onConfirm,
   onCancel
@@ -20,7 +25,7 @@ export function ConfirmDialog({
     <Modal
       title={title}
       onClose={onCancel}
-      width="w-96"
+      width={width}
       z="z-[var(--z-confirm)]"
       align="center"
       onCancel={onCancel}
@@ -30,6 +35,7 @@ export function ConfirmDialog({
       enterOk
     >
       <p className="text-sm text-[color:var(--c-fg2)]">{message}</p>
+      {details}
     </Modal>
   )
 }

@@ -205,11 +205,11 @@ export function parseTemplate(text: string): ParsedTemplate {
 }
 
 /** Downloads the whole workspace as one JSON file; resolves to a one-line summary. */
-export async function exportTemplate(): Promise<string> {
+export async function exportTemplate(only?: ReadonlySet<TemplateSection>): Promise<string> {
   const st = useStore.getState()
   const layouts = useLayouts.getState().exportState()
   const other: ThemeName = st.theme === 'dark' ? 'light' : 'dark'
-  const template = {
+  const full = {
     app: 'barsmith',
     kind: 'template',
     version: 1,
@@ -239,6 +239,15 @@ export async function exportTemplate(): Promise<string> {
       hideAll: st.hideAll
     }
   }
+  const template = only
+    ? {
+        app: full.app,
+        kind: full.kind,
+        version: full.version,
+        exported: full.exported,
+        ...pick(full as unknown as ParsedTemplate, only)
+      }
+    : full
   const a = document.createElement('a')
   a.href = URL.createObjectURL(
     new Blob([JSON.stringify(template, null, 2)], { type: 'application/json' })
@@ -260,7 +269,14 @@ export async function exportTemplate(): Promise<string> {
 export type TemplateSection =
   'layouts' | 'scripts' | 'drawingTemplates' | 'watchlist' | 'appearance' | 'toolbar'
 
+export interface Chip {
+  icon: string
+  text: string
+  title: string
+}
+
 export interface SectionInfo {
+  chips?: Chip[]
   key: TemplateSection
   label: string
   detail: string
@@ -301,16 +317,47 @@ function layoutDetail(list: Layout[]): string {
   )
 }
 
+function layoutChips(list: Layout[]): Chip[] {
+  let drawings = 0
+  let inds = 0
+  for (const l of list) {
+    for (const d of Object.values(l.drawings)) drawings += d.length
+    inds += l.indicators.length + l.scriptIndicators.length
+  }
+  return [
+    { icon: 'layout-dashboard', text: String(list.length), title: plural(list.length, 'layout') },
+    { icon: 'pencil', text: String(drawings), title: plural(drawings, 'drawing') },
+    { icon: 'trending-up', text: String(inds), title: plural(inds, 'indicator') }
+  ]
+}
+
 /** One row per section a parsed file (or an export) contains, for the preview in TemplateDialog. */
 export function describeTemplate(p: ParsedTemplate): SectionInfo[] {
   const out: SectionInfo[] = []
   if (p.layouts) {
-    out.push({ key: 'layouts', label: 'Layouts', detail: layoutDetail(p.layouts.list) })
+    out.push({
+      key: 'layouts',
+      label: 'Layouts',
+      chips: layoutChips(p.layouts.list),
+      detail: layoutDetail(p.layouts.list)
+    })
   }
   if (p.scripts) {
     out.push({
       key: 'scripts',
       label: 'Scripts',
+      chips: [
+        {
+          icon: 'terminal',
+          text: String(p.scripts.length),
+          title: plural(p.scripts.length, 'script')
+        },
+        {
+          icon: 'layers',
+          text: String(p.versions?.length ?? 0),
+          title: plural(p.versions?.length ?? 0, 'saved version')
+        }
+      ],
       detail:
         plural(p.scripts.length, 'script') + ', ' + plural(p.versions?.length ?? 0, 'saved version')
     })
@@ -323,7 +370,18 @@ export function describeTemplate(p: ParsedTemplate): SectionInfo[] {
     })
   }
   if (p.watchlist) {
-    out.push({ key: 'watchlist', label: 'Watchlist', detail: plural(p.watchlist.length, 'symbol') })
+    out.push({
+      key: 'watchlist',
+      label: 'Watchlist',
+      chips: [
+        {
+          icon: 'list',
+          text: String(p.watchlist.length),
+          title: plural(p.watchlist.length, 'symbol')
+        }
+      ],
+      detail: plural(p.watchlist.length, 'symbol')
+    })
   }
   if (p.appearance) {
     out.push({
