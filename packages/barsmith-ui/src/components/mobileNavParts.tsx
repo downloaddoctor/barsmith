@@ -89,7 +89,6 @@ export function SheetFrame({
         aria-label={title}
         className="flex max-h-[80dvh] w-full flex-col rounded-t-2xl border-t border-border bg-bg pb-[env(safe-area-inset-bottom)] op-shadow-sheet"
       >
-        <div className="mx-auto mt-2 h-1 w-9 shrink-0 rounded-full bg-border2" />
         <div className="flex shrink-0 items-center justify-between border-b border-line px-3 pb-2 pt-1">
           <h2 className="text-base font-semibold text-strong">{title}</h2>
           <button

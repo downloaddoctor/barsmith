@@ -207,7 +207,6 @@ export function SymbolSearch({ onPick, onClose, initial, action = 'open' }: Symb
         className="flex h-[78vh] max-md:h-[80dvh] w-[680px] max-w-[94vw] flex-col overflow-hidden rounded-2xl border border-border max-md:w-full max-md:max-w-full max-md:rounded-b-none max-md:rounded-t-2xl max-md:border-b-0 max-md:pb-[env(safe-area-inset-bottom)] bg-bg op-shadow-panel"
         onMouseDown={(e) => e.stopPropagation()}
       >
-        <div className="mx-auto mt-2 h-1 w-9 shrink-0 rounded-full bg-border2 md:hidden" />
         <div className="flex items-center justify-between border-b border-line px-4 pb-2 pt-3 max-md:px-3 max-md:pt-1">
           <div className="text-base font-semibold text-strong">Symbol Search</div>
           <button

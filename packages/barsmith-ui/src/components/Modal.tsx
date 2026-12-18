@@ -85,7 +85,6 @@ export function Modal({
           width
         }
       >
-        <div className="mx-auto mt-2 h-1 w-9 shrink-0 rounded-full bg-border2 md:hidden" />
         <div
           className={'flex shrink-0 items-center justify-between px-6 pb-3 pt-5 ' + SHEET_HEADER}
         >
