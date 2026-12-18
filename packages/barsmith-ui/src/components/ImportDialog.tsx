@@ -5,7 +5,6 @@ import type { Bar, ParseResult, ImportMode } from '@barsmith/data-adapters'
 import { Dropdown } from './Dropdown'
 import { Icon } from './Icon'
 import { Modal } from './Modal'
-import { muted, fg, line, bold } from './uiTokens'
 
 interface ImportDialogProps {
   onImport: (bars: Bar[], name: string, mode: ImportMode) => void
@@ -26,7 +25,7 @@ const fmt = (t: number) => new Date(t * 1000).toISOString().replace('T', ' ').sl
 
 function Heading({ n, children }: { n: number; children: ReactNode }) {
   return (
-    <h3 className={'mb-2 flex items-center gap-2 text-sm ' + bold}>
+    <h3 className={'mb-2 flex items-center gap-2 text-sm font-semibold text-fg'}>
       <span className="flex h-5 w-5 items-center justify-center rounded-full bg-strong text-[11px] text-bg">
         {n}
       </span>
@@ -100,24 +99,23 @@ export function ImportDialog({ onImport, canMerge, onClose }: ImportDialogProps)
         <label
           className={
             'group relative flex cursor-pointer flex-col items-center gap-3 rounded-lg border border-dashed px-4 py-6 text-center transition-colors focus-within:border-accent hover:border-accent hover:bg-hover2 ' +
-            (over ? 'border-accent bg-raised' : line + ' bg-raised/40')
+            (over ? 'border-accent bg-raised' : 'border-border bg-raised/40')
           }
         >
           <span
             className={
               'flex aspect-square h-11 min-h-11 w-11 min-w-11 shrink-0 items-center justify-center rounded-full border bg-bg transition-transform group-hover:-translate-y-0.5 ' +
-              line +
-              ' ' +
-              (over ? 'scale-110 text-accent' : fg)
+              'border-border ' +
+              (over ? 'scale-110 text-accent' : 'text-fg')
             }
           >
             <Icon name="upload" size={20} />
           </span>
           <span className="flex flex-col gap-0.5">
-            <span className={'text-sm ' + bold}>
+            <span className={'text-sm font-semibold text-fg'}>
               {busy ? 'Reading...' : over ? 'Release to add' : res ? name : 'Drop a file here'}
             </span>
-            <span className={'text-xs ' + muted}>
+            <span className={'text-xs text-muted'}>
               {res ? 'or ' : 'or '}
               <span className="font-semibold text-accent underline">
                 {res ? 'choose another file' : 'browse'}
@@ -130,7 +128,7 @@ export function ImportDialog({ onImport, canMerge, onClose }: ImportDialogProps)
               <span
                 key={t}
                 className={
-                  'rounded-sm border px-1.5 py-0.5 font-mono text-[10px] ' + line + ' ' + muted
+                  'rounded-sm border px-1.5 py-0.5 font-mono text-[10px] border-border text-muted'
                 }
               >
                 {t}
@@ -160,7 +158,7 @@ export function ImportDialog({ onImport, canMerge, onClose }: ImportDialogProps)
             }}
           />
         </label>
-        <p className={'mt-2 text-[11px] ' + muted}>
+        <p className={'mt-2 text-[11px] text-muted'}>
           Columns: time, open, high, low, close and optional volume. Time can be epoch seconds,
           milliseconds or a date string. Intervals aggregate from 1m, so 1m data works best.
         </p>
@@ -170,18 +168,18 @@ export function ImportDialog({ onImport, canMerge, onClose }: ImportDialogProps)
           <>
             <div className="mt-5">
               <Heading n={2}>Check what was found</Heading>
-              <div className={'space-y-1 rounded-lg border p-3 text-xs ' + line + ' ' + fg}>
+              <div className={'space-y-1 rounded-lg border p-3 text-xs border-border text-fg'}>
                 <div className="font-semibold">
                   {ok
                     ? 'Ready: ' + res.bars.length.toLocaleString() + ' bars as ' + symbol
                     : 'Need at least 2 valid bars.'}
                 </div>
                 {res.bars.length > 0 && (
-                  <div className={muted}>
+                  <div className="text-muted">
                     {fmt(res.bars[0].time) + ' to ' + fmt(res.bars[res.bars.length - 1].time)}
                   </div>
                 )}
-                {step > 0 && <div className={muted}>Median spacing: {Math.round(step)}s</div>}
+                {step > 0 && <div className="text-muted">Median spacing: {Math.round(step)}s</div>}
                 {step > 0 && Math.round(step) !== 60 && (
                   <div className="text-warn">
                     Spacing is not 60s. Lower intervals than the data spacing will look sparse.

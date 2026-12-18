@@ -3,7 +3,6 @@ import type { ReactNode } from 'react'
 import { Modal } from './Modal'
 import { Icon } from './Icon'
 import { GHOST_BTN } from './Field'
-import { muted, fg, line, bold } from './uiTokens'
 import { parseOrdersFile } from '../trading/orders'
 import type { OrdersParse } from '../trading/orders'
 import { useOrders } from '../trading/ordersStore'
@@ -14,16 +13,17 @@ type Broker = 'Groww' | 'Upstox'
 const STEPS: Record<Broker, ReactNode[]> = {
   Groww: [
     <>
-      Open Groww and go to <b className={bold}>Settings → Reports → Transactions</b>.
+      Open Groww and go to{' '}
+      <b className="font-semibold text-fg">Settings → Reports → Transactions</b>.
     </>,
     <>
-      Click <b className={bold}>Stocks - Order history</b>.
+      Click <b className="font-semibold text-fg">Stocks - Order history</b>.
     </>,
     <>
-      Pick dates from your <b className={bold}>first trade to today</b>.
+      Pick dates from your <b className="font-semibold text-fg">first trade to today</b>.
     </>,
     <>
-      Download the <b className={bold}>XLSX</b> file.
+      Download the <b className="font-semibold text-fg">XLSX</b> file.
     </>
   ],
   Upstox: [
@@ -40,20 +40,21 @@ const STEPS: Record<Broker, ReactNode[]> = {
       .
     </>,
     <>
-      Pick dates from your <b className={bold}>first trade to today</b>.
+      Pick dates from your <b className="font-semibold text-fg">first trade to today</b>.
     </>,
     <>
-      Click <b className={bold}>Get report</b>.
+      Click <b className="font-semibold text-fg">Get report</b>.
     </>,
     <>
-      Click the download button above the report and choose <b className={bold}>XLSX</b>.
+      Click the download button above the report and choose{' '}
+      <b className="font-semibold text-fg">XLSX</b>.
     </>
   ]
 }
 
 function Heading({ n, children }: { n: number; children: ReactNode }) {
   return (
-    <h3 className={'mb-2 flex items-center gap-2 text-sm ' + bold}>
+    <h3 className={'mb-2 flex items-center gap-2 text-sm font-semibold text-fg'}>
       <span className="flex h-5 w-5 items-center justify-center rounded-full bg-strong text-[11px] text-bg">
         {n}
       </span>
@@ -155,8 +156,8 @@ export function OrdersDialog({ onClose }: { onClose: () => void }) {
               className={
                 'flex-1 rounded-lg border py-1.5 text-sm font-semibold ' +
                 (broker === b
-                  ? 'border-accent bg-raised ' + fg
-                  : line + ' hover:bg-hover2 ' + muted)
+                  ? 'border-accent bg-raised text-fg'
+                  : 'border-border hover:bg-hover2 text-muted')
               }
             >
               {b}
@@ -165,11 +166,10 @@ export function OrdersDialog({ onClose }: { onClose: () => void }) {
         </div>
         <ol className="mt-3 space-y-2">
           {STEPS[broker].map((step, i) => (
-            <li key={broker + i} className={'flex gap-2 text-xs leading-5 ' + muted}>
+            <li key={broker + i} className={'flex gap-2 text-xs leading-5 text-muted'}>
               <span
                 className={
-                  'flex h-5 w-5 shrink-0 items-center justify-center rounded-full border font-mono text-[10px] ' +
-                  line
+                  'flex h-5 w-5 shrink-0 items-center justify-center rounded-full border font-mono text-[10px] border-border'
                 }
               >
                 {i + 1}
@@ -184,24 +184,23 @@ export function OrdersDialog({ onClose }: { onClose: () => void }) {
           <label
             className={
               'group relative flex cursor-pointer flex-col items-center gap-3 rounded-lg border border-dashed px-4 py-6 text-center transition-colors focus-within:border-accent hover:border-accent hover:bg-hover2 ' +
-              (over ? 'border-accent bg-raised' : line + ' bg-raised/40')
+              (over ? 'border-accent bg-raised' : 'border-border bg-raised/40')
             }
           >
             <span
               className={
                 'flex aspect-square h-11 min-h-11 w-11 min-w-11 shrink-0 items-center justify-center rounded-full border bg-bg transition-transform group-hover:-translate-y-0.5 ' +
-                line +
-                ' ' +
-                (over ? 'scale-110 text-accent' : fg)
+                'border-border ' +
+                (over ? 'scale-110 text-accent' : 'text-fg')
               }
             >
               <Icon name="upload" size={20} />
             </span>
             <span className="flex flex-col gap-0.5">
-              <span className={'text-sm ' + bold}>
+              <span className={'text-sm font-semibold text-fg'}>
                 {busy ? 'Reading...' : over ? 'Release to add' : 'Drop files here'}
               </span>
-              <span className={'text-xs ' + muted}>
+              <span className={'text-xs text-muted'}>
                 or <span className="font-semibold text-accent underline">browse</span> from your
                 device
               </span>
@@ -211,13 +210,13 @@ export function OrdersDialog({ onClose }: { onClose: () => void }) {
                 <span
                   key={t}
                   className={
-                    'rounded-sm border px-1.5 py-0.5 font-mono text-[10px] ' + line + ' ' + muted
+                    'rounded-sm border px-1.5 py-0.5 font-mono text-[10px] border-border text-muted'
                   }
                 >
                   {t}
                 </span>
               ))}
-              <span className={'text-[11px] ' + muted}>both brokers at once</span>
+              <span className={'text-[11px] text-muted'}>both brokers at once</span>
             </span>
             <input
               type="file"
@@ -249,7 +248,7 @@ export function OrdersDialog({ onClose }: { onClose: () => void }) {
           </p>
         ))}
         {parsed.length > 0 && !busy && (
-          <div className={'mt-3 space-y-1 rounded-lg border p-3 text-xs ' + line + ' ' + fg}>
+          <div className={'mt-3 space-y-1 rounded-lg border p-3 text-xs border-border text-fg'}>
             <div className="font-semibold">
               {ok
                 ? 'Ready: ' +
@@ -260,20 +259,20 @@ export function OrdersDialog({ onClose }: { onClose: () => void }) {
                 : 'No executed orders found.'}
             </div>
             {ok && (
-              <div className={muted}>
+              <div className="text-muted">
                 {syms.slice(0, 12).join(', ')}
                 {syms.length > 12 && ' ...'}
               </div>
             )}
-            {skipped > 0 && <div className={muted}>{skipped} rows skipped</div>}
+            {skipped > 0 && <div className="text-muted">{skipped} rows skipped</div>}
             {warnings.map((w) => (
-              <div key={w} className={muted}>
+              <div key={w} className="text-muted">
                 {w}
               </div>
             ))}
           </div>
         )}
-        <p className={'mt-3 text-[11px] ' + muted}>
+        <p className={'mt-3 text-[11px] text-muted'}>
           Only Groww and Upstox reports are supported for now. Times are read as IST.
         </p>
       </div>

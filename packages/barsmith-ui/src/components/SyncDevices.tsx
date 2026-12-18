@@ -5,21 +5,7 @@ import { SECTION_LABELS, allowedSecs, useSync, usingRest } from '../sync/sync'
 import type { Peer, Sec } from '../sync/sync'
 import { useLayouts } from '../chart/layoutManager'
 import { Address } from './SyncServer'
-import {
-  muted,
-  line,
-  bold,
-  primary,
-  ghost,
-  box,
-  pick,
-  MODES,
-  GROUPS,
-  ago,
-  signature,
-  summary,
-  Avatar
-} from './syncUi'
+import { primary, ghost, box, pick, MODES, GROUPS, ago, signature, summary, Avatar } from './syncUi'
 
 /** What the other device has open: its current layout first; layouts identical to ours are not listed as theirs. */
 function PeerLayouts({ peer, close }: { peer: Peer; close: () => void }) {
@@ -28,7 +14,7 @@ function PeerLayouts({ peer, close }: { peer: Peer; close: () => void }) {
   useLayouts((x) => x.active)
   const t = s.theirs[peer.id]
   if (!t || t === 'loading')
-    return <p className={'px-3 py-2.5 ' + muted}>Looking at {peer.name}...</p>
+    return <p className={'px-3 py-2.5 text-muted'}>Looking at {peer.name}...</p>
   const own = useLayouts.getState().exportState().list
   const mine = new Map(own.filter((l) => !l.origin).map((l) => [signature(l), l]))
   const rows = t.list
@@ -38,7 +24,7 @@ function PeerLayouts({ peer, close }: { peer: Peer; close: () => void }) {
   return (
     <div className="flex flex-col">
       {t.yours && (
-        <p className={'flex items-center gap-2 px-3 py-2.5 ' + muted}>
+        <p className={'flex items-center gap-2 px-3 py-2.5 text-muted'}>
           <Icon name="eye" size={14} />
           Viewing your layout
         </p>
@@ -47,14 +33,14 @@ function PeerLayouts({ peer, close }: { peer: Peer; close: () => void }) {
         <div key={i} className="flex items-center gap-3 px-3 py-2">
           <span className="min-w-0 flex-1">
             <span className="flex items-center gap-2">
-              <span className={'truncate ' + bold}>{l.name}</span>
+              <span className={'truncate font-semibold text-fg'}>{l.name}</span>
               {now && (
                 <span className="shrink-0 rounded-full border border-accent px-1.5 text-[10px] text-accent">
                   Open there
                 </span>
               )}
             </span>
-            <span className={'block truncate text-[11px] ' + muted}>
+            <span className={'block truncate text-[11px] text-muted'}>
               {now && t.symbol ? t.symbol + ' · ' : ''}
               {same ? 'Same as your ' + same.name : summary(l)}
             </span>
@@ -73,7 +59,7 @@ function PeerLayouts({ peer, close }: { peer: Peer; close: () => void }) {
         </div>
       ))}
       {rows.length === 0 && !t.yours && (
-        <p className={'px-3 py-2.5 ' + muted}>Nothing different from your layouts.</p>
+        <p className={'px-3 py-2.5 text-muted'}>Nothing different from your layouts.</p>
       )}
     </div>
   )
@@ -119,8 +105,8 @@ export function Devices({ close }: { close: () => void }) {
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2 p-3">
               <Avatar name={p.name} on={live} />
               <span className="min-w-[120px] flex-1">
-                <span className={'block truncate text-sm ' + bold}>{p.name}</span>
-                <span className={'block text-[11px] ' + muted}>
+                <span className={'block truncate text-sm font-semibold text-fg'}>{p.name}</span>
+                <span className={'block text-[11px] text-muted'}>
                   #{p.id.slice(0, 6)} · {status}
                 </span>
               </span>
@@ -151,12 +137,12 @@ export function Devices({ close }: { close: () => void }) {
               )}
             </div>
             {linked && open === p.id && (
-              <div className={'border-t ' + line}>
+              <div className={'border-t border-border'}>
                 <PeerSettings peer={p.id} />
               </div>
             )}
             {live && (
-              <div className={'border-t ' + line}>
+              <div className={'border-t border-border'}>
                 <PeerLayouts peer={p} close={close} />
               </div>
             )}
@@ -182,7 +168,7 @@ export function PeerSettings({ peer }: { peer: string }) {
   return (
     <div className="flex flex-col gap-3 p-3">
       <div className="flex items-center gap-2">
-        <span className={'flex-1 text-[10px] font-semibold uppercase tracking-wide ' + muted}>
+        <span className={'flex-1 text-[10px] font-semibold uppercase tracking-wide text-muted'}>
           Sync with this device
         </span>
         {own && (
@@ -208,7 +194,7 @@ export function PeerSettings({ peer }: { peer: string }) {
           </button>
         ))}
       </div>
-      <p className={muted}>{MODES.find((m) => m.id === mode)?.text}</p>
+      <p className="text-muted">{MODES.find((m) => m.id === mode)?.text}</p>
       {mode === 'all' && allowedSecs(peer).has('credentials') && (
         <p className="text-[11px] text-warn">
           Access tokens cross your local network without encryption. Use All only between devices
@@ -223,7 +209,7 @@ export function PeerSettings({ peer }: { peer: string }) {
                 <span key={p.id} className={'flex items-center ' + pick(same(p.secs, custom))}>
                   <button
                     type="button"
-                    className={'py-1 ps-2.5 pe-1.5 ' + bold}
+                    className={'py-1 ps-2.5 pe-1.5 font-semibold text-fg'}
                     onClick={() => s.applyPreset(p.id, peer)}
                   >
                     {p.name}
@@ -231,7 +217,7 @@ export function PeerSettings({ peer }: { peer: string }) {
                   <button
                     type="button"
                     aria-label={'Delete template ' + p.name}
-                    className={'py-1 pe-2 ps-1 hover:text-down ' + muted}
+                    className={'py-1 pe-2 ps-1 hover:text-down text-muted'}
                     onClick={() => s.deletePreset(p.id)}
                   >
                     <Icon name="x" size={12} />
@@ -242,7 +228,7 @@ export function PeerSettings({ peer }: { peer: string }) {
           )}
           {GROUPS.map((g) => (
             <div key={g.title}>
-              <div className={'mb-1 text-[10px] font-semibold uppercase tracking-wide ' + muted}>
+              <div className={'mb-1 text-[10px] font-semibold uppercase tracking-wide text-muted'}>
                 {g.title}
               </div>
               <div className="grid grid-cols-1 gap-x-3 sm:grid-cols-2">

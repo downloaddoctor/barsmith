@@ -3,7 +3,6 @@ import type { ReactNode } from 'react'
 import { instrumentLabel } from '@barsmith/data-adapters'
 import { Icon } from './Icon'
 
-import { muted, fg } from './uiTokens'
 const strong = 'text-strong'
 
 import { amount, ccyOf, nameOf } from '../trading/format'
@@ -35,9 +34,9 @@ export function Timeline({
           )}
           <span className="flex justify-between gap-2">
             <span className={'min-w-0 break-words ' + strong}>{e.title}</span>
-            <span className={'shrink-0 ' + muted}>{e.time}</span>
+            <span className={'shrink-0 text-muted'}>{e.time}</span>
           </span>
-          <span className={'block break-words ' + muted}>{e.detail}</span>
+          <span className={'block break-words text-muted'}>{e.detail}</span>
         </li>
       ))}
     </ol>
@@ -85,7 +84,7 @@ export function Card(p: {
         <Coin name={p.name} />
         <span className="min-w-0 flex-1">
           <span className={'block truncate text-sm font-semibold ' + strong}>{p.name}</span>
-          <span className={'mt-0.5 block truncate text-[12px] ' + fg}>{p.action}</span>
+          <span className={'mt-0.5 block truncate text-[12px] text-fg'}>{p.action}</span>
         </span>
         <span className="shrink-0 text-end">
           <span
@@ -95,7 +94,7 @@ export function Card(p: {
             {p.right}
           </span>
           <span
-            className={'mt-0.5 block font-mono text-[12px] ' + muted}
+            className={'mt-0.5 block font-mono text-[12px] text-muted'}
             style={p.subColor ? { color: p.subColor } : undefined}
           >
             {p.subRight}
@@ -105,7 +104,7 @@ export function Card(p: {
           <Icon
             name="chevron-down"
             size={14}
-            className={'shrink-0 transition-transform ' + muted + (open ? ' rotate-180' : '')}
+            className={'shrink-0 transition-transform text-muted' + (open ? ' rotate-180' : '')}
           />
         )}
       </button>
@@ -116,8 +115,10 @@ export function Card(p: {
         >
           {p.stats.map(([label, value]) => (
             <span key={label} className="min-w-0">
-              <span className={'block text-[10px] uppercase tracking-wide ' + muted}>{label}</span>
-              <span className={'block truncate font-mono text-[11px] ' + fg}>{value}</span>
+              <span className={'block text-[10px] uppercase tracking-wide text-muted'}>
+                {label}
+              </span>
+              <span className={'block truncate font-mono text-[11px] text-fg'}>{value}</span>
             </span>
           ))}
         </div>
@@ -126,7 +127,7 @@ export function Card(p: {
         <div
           className={
             'flex items-baseline justify-between gap-2 border-t border-border px-3 py-1.5 text-[11px] ' +
-            muted
+            'text-muted'
           }
         >
           <span className="min-w-0 truncate font-mono">{p.footLeft}</span>

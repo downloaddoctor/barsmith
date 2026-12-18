@@ -3,9 +3,9 @@ import { Modal } from './Modal'
 import { NumberField } from './Field'
 import { DEFAULTS, useTradeSettings } from '../trading/tradeSettings'
 
-import { muted } from './uiTokens'
 const chip = (on: boolean) =>
-  'flex-1 rounded-md px-2 py-1.5 text-[11px] font-semibold ' + (on ? 'bg-border text-fg' : muted)
+  'flex-1 rounded-md px-2 py-1.5 text-[11px] font-semibold ' +
+  (on ? 'bg-border text-fg' : 'text-muted')
 
 /** Trading settings: paper account capital and the defaults the order panel starts with. */
 export function TradeSettingsDialog({ onClose }: { onClose: () => void }) {
@@ -49,7 +49,7 @@ export function TradeSettingsDialog({ onClose }: { onClose: () => void }) {
     >
       <div className="space-y-4 max-md:space-y-3">
         <label className="block">
-          <span className={'mb-1 block text-xs ' + muted}>Demo account capital</span>
+          <span className={'mb-1 block text-xs text-muted'}>Demo account capital</span>
           <NumberField
             className="w-full"
             min={0}
@@ -58,7 +58,7 @@ export function TradeSettingsDialog({ onClose }: { onClose: () => void }) {
           />
         </label>
         <label className="block">
-          <span className={'mb-1 block text-xs ' + muted}>Demo leverage (x)</span>
+          <span className={'mb-1 block text-xs text-muted'}>Demo leverage (x)</span>
           <NumberField
             className="w-full"
             min={1}
@@ -67,7 +67,7 @@ export function TradeSettingsDialog({ onClose }: { onClose: () => void }) {
           />
         </label>
         <label className="block">
-          <span className={'mb-1 block text-xs ' + muted}>Default quantity</span>
+          <span className={'mb-1 block text-xs text-muted'}>Default quantity</span>
           <NumberField
             className="w-full"
             min={0}
@@ -76,7 +76,7 @@ export function TradeSettingsDialog({ onClose }: { onClose: () => void }) {
           />
         </label>
         <label className="block">
-          <span className={'mb-1 block text-xs ' + muted}>Brokerage per order (INR)</span>
+          <span className={'mb-1 block text-xs text-muted'}>Brokerage per order (INR)</span>
           <NumberField
             className="w-full"
             min={0}
@@ -85,7 +85,7 @@ export function TradeSettingsDialog({ onClose }: { onClose: () => void }) {
           />
         </label>
         <div>
-          <span className={'mb-1 block text-xs ' + muted}>Default product (live orders)</span>
+          <span className={'mb-1 block text-xs text-muted'}>Default product (live orders)</span>
           <div className="flex rounded-lg border border-border bg-raised p-0.5">
             <button type="button" onClick={() => setProduct('I')} className={chip(product === 'I')}>
               Intraday

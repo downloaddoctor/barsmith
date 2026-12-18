@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Icon } from './Icon'
 import { useSync } from '../sync/sync'
-import { muted, fg, line, bold, primary, ghost, box } from './syncUi'
+import { primary, ghost, box } from './syncUi'
 
 /** How to reach this app from another device; shown while no device is listed. */
 export function Address() {
@@ -21,13 +21,15 @@ export function Address() {
   }
   return (
     <div className="flex flex-col gap-2">
-      <p className={muted}>
+      <p className="text-muted">
         Join the same Wi-Fi on your other device and open this address. It appears here by itself.
       </p>
       <div
-        className={'flex items-center gap-2 rounded-md border bg-raised py-1 pe-1 ps-2.5 ' + line}
+        className={
+          'flex items-center gap-2 rounded-md border bg-raised py-1 pe-1 ps-2.5 border-border'
+        }
       >
-        <code className={'min-w-0 flex-1 select-all truncate font-mono text-[11px] ' + fg}>
+        <code className={'min-w-0 flex-1 select-all truncate font-mono text-[11px] text-fg'}>
           {url}
         </code>
         <button
@@ -75,8 +77,8 @@ export function ServerAddress() {
   const typing = slow && !found && !f.lan
   return (
     <div className={'mb-2 p-3 ' + box(found)}>
-      <span className={'block ' + bold}>Other servers on this network</span>
-      <span className={'mb-2 block text-[11px] ' + muted}>
+      <span className={'block font-semibold text-fg'}>Other servers on this network</span>
+      <span className={'mb-2 block text-[11px] text-muted'}>
         {found
           ? 'Linked automatically. The devices of those servers are listed here.'
           : typing
@@ -89,11 +91,11 @@ export function ServerAddress() {
       </span>
       {f.addrs.length > 0 && (
         <div className="mb-2 flex flex-col gap-1">
-          <span className={'text-[11px] ' + muted}>
+          <span className={'text-[11px] text-muted'}>
             This device on the network (open on the other device):
           </span>
           {f.addrs.map((a) => (
-            <code key={a} className={'select-all font-mono text-[11px] ' + fg}>
+            <code key={a} className={'select-all font-mono text-[11px] text-fg'}>
               {'http://' + a}
             </code>
           ))}
@@ -109,9 +111,7 @@ export function ServerAddress() {
           <input
             className={
               'h-8 min-w-0 flex-1 rounded-md border bg-transparent px-2 text-xs uppercase ' +
-              line +
-              ' ' +
-              fg
+              'border-border text-fg'
             }
             value={code}
             maxLength={6}
@@ -127,13 +127,13 @@ export function ServerAddress() {
         </div>
       )}
       {f.auto.map((c) => (
-        <div key={'a' + c} className={'mt-2 flex items-center gap-2 text-xs ' + fg}>
+        <div key={'a' + c} className={'mt-2 flex items-center gap-2 text-xs text-fg'}>
           <span className="min-w-0 flex-1 truncate">{c}</span>
-          <span className={muted}>found automatically</span>
+          <span className="text-muted">found automatically</span>
         </div>
       ))}
       {f.linked.map((c) => (
-        <div key={c} className={'mt-2 flex items-center gap-2 text-xs ' + fg}>
+        <div key={c} className={'mt-2 flex items-center gap-2 text-xs text-fg'}>
           <span className="min-w-0 flex-1 truncate">{c}</span>
           <button type="button" className={ghost} onClick={() => connect(c, false)}>
             Disconnect

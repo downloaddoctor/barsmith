@@ -7,8 +7,6 @@ import { useOrders } from '../trading/ordersStore'
 import { useTrading } from '../trading/trading'
 import { DEFAULTS } from '../trading/tradeSettings'
 
-import { muted } from './uiTokens'
-
 /**
  * THE 'New account' flow: pick demo / broker / imported orders, then the demo form or the broker login.
  * Mount it only while open; onClose ends the whole flow. Used by AccountPanel (New) and TradeMenu.
@@ -55,7 +53,7 @@ export function NewAccountFlow({ onClose, ccy }: { onClose: () => void; ccy?: st
       enterOk
     >
       <label className="mb-3 block">
-        <span className={'mb-1 block text-xs ' + muted}>Account name</span>
+        <span className={'mb-1 block text-xs text-muted'}>Account name</span>
         <TextField
           className="w-full"
           placeholder={'Account ' + (demoCount + 1)}
@@ -64,7 +62,7 @@ export function NewAccountFlow({ onClose, ccy }: { onClose: () => void; ccy?: st
         />
       </label>
       <label className="block">
-        <span className={'mb-1 block text-xs ' + muted}>
+        <span className={'mb-1 block text-xs text-muted'}>
           {'Starting capital' + (ccy ? ' (' + ccy + ')' : '')}
         </span>
         <NumberField

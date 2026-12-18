@@ -5,15 +5,14 @@ import type { Mode, Sec } from '../sync/sync'
 import type { Layout } from '../chart/layoutManager'
 
 // same look as the proxy window (ProxySetup.tsx): status card, numbered steps, promises
-import { muted, fg, line, bold } from './uiTokens'
-export { muted, fg, line, bold }
 
 export const primary =
   'h-8 shrink-0 rounded-md bg-strong px-3 text-xs font-semibold text-bg hover:bg-fg disabled:opacity-40'
 export const ghost = GHOST_BTN + ' !h-8 shrink-0'
-export const box = (hi?: boolean) => 'rounded-lg border ' + (hi ? 'border-accent' : line)
+export const box = (hi?: boolean) => 'rounded-lg border ' + (hi ? 'border-accent' : 'border-border')
 export const pick = (on: boolean) =>
-  'rounded-lg border ' + (on ? 'border-accent bg-raised ' + fg : line + ' hover:bg-hover2 ' + muted)
+  'rounded-lg border ' +
+  (on ? 'border-accent bg-raised text-fg' : 'border-border hover:bg-hover2 text-muted')
 
 export const MODES: { id: Mode; title: string; text: string; icon: string }[] = [
   {
@@ -70,7 +69,7 @@ export const summary = (l: Layout) =>
   ' indicators'
 
 export function Heading({ children }: { children: ReactNode }) {
-  return <h3 className={'mb-2 text-sm ' + bold}>{children}</h3>
+  return <h3 className={'mb-2 text-sm font-semibold text-fg'}>{children}</h3>
 }
 
 export function Avatar({ name, on }: { name: string; on?: boolean }) {
@@ -79,8 +78,10 @@ export function Avatar({ name, on }: { name: string; on?: boolean }) {
       <Icon name={kindIcon(name)} size={20} />
       {on !== undefined && (
         <span
-          className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full ring-2 ring-bg"
-          style={{ background: on ? 'var(--color-up)' : 'var(--color-muted)' }}
+          className={
+            'absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full ring-2 ring-bg ' +
+            (on ? 'bg-up' : 'bg-muted')
+          }
         />
       )}
     </span>

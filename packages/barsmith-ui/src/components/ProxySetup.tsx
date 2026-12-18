@@ -6,7 +6,6 @@ import shSource from '../../../../scripts/start-barsmith.sh?raw'
 import { GHOST_BTN } from './Field'
 import { Icon } from './Icon'
 import { Modal } from './Modal'
-import { muted, fg, line, bold } from './uiTokens'
 import { ProxyIcon, probeProxy, useProxyState } from './ProxyStatus'
 
 // The proxy window. ProxyGate opens it by itself whenever the proxy link is not connected (never connected, or lost);
@@ -46,8 +45,9 @@ const STEPS: Record<Os, Step[]> = {
     {
       text: (
         <>
-          <b className={bold}>Double-click</b> it. A black window opens, which is normal. On the
-          first run it installs a private Node.js (no admin rights) and downloads the proxy.
+          <b className="font-semibold text-fg">Double-click</b> it. A black window opens, which is
+          normal. On the first run it installs a private Node.js (no admin rights) and downloads the
+          proxy.
         </>
       )
     },
@@ -62,8 +62,8 @@ const STEPS: Record<Os, Step[]> = {
     {
       text: (
         <>
-          <b className={bold}>Double-click</b> the file. Keep its window open; the website opens by
-          itself.
+          <b className="font-semibold text-fg">Double-click</b> the file. Keep its window open; the
+          website opens by itself.
         </>
       )
     }
@@ -74,8 +74,8 @@ const STEPS: Record<Os, Step[]> = {
     {
       text: (
         <>
-          <b className={bold}>Double-click</b> it (choose Run), or start it from a terminal. Keep it
-          open; the website opens by itself.
+          <b className="font-semibold text-fg">Double-click</b> it (choose Run), or start it from a
+          terminal. Keep it open; the website opens by itself.
         </>
       ),
       cmd: './start-barsmith.sh'
@@ -85,7 +85,8 @@ const STEPS: Record<Os, Step[]> = {
     {
       text: (
         <>
-          Install <b className={bold}>Termux</b> from F-Droid (the Play Store build is outdated).
+          Install <b className="font-semibold text-fg">Termux</b> from F-Droid (the Play Store build
+          is outdated).
         </>
       )
     },
@@ -128,7 +129,7 @@ function save(name: string, text: string): void {
 
 function Heading({ n, children }: { n: number; children: ReactNode }) {
   return (
-    <h3 className={'mb-2 flex items-center gap-2 text-sm ' + bold}>
+    <h3 className={'mb-2 flex items-center gap-2 text-sm font-semibold text-fg'}>
       <span className="flex h-5 w-5 items-center justify-center rounded-full bg-strong text-[11px] text-bg">
         {n}
       </span>
@@ -142,11 +143,11 @@ function Cmd({ text }: { text: string }) {
   return (
     <div
       className={
-        'mt-1.5 flex items-center gap-2 rounded-md border bg-raised py-1 pe-1 ps-2.5 ' + line
+        'mt-1.5 flex items-center gap-2 rounded-md border bg-raised py-1 pe-1 ps-2.5 border-border'
       }
     >
       <code
-        className={'min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-[11px] ' + fg}
+        className={'min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-[11px] text-fg'}
       >
         {text}
       </code>
@@ -180,13 +181,13 @@ const PROMISES: { icon: string; title: string; text: string }[] = [
 
 function Promises() {
   return (
-    <div className={'grid grid-cols-2 gap-x-4 gap-y-2 rounded-lg border p-3 ' + line}>
+    <div className={'grid grid-cols-2 gap-x-4 gap-y-2 rounded-lg border p-3 border-border'}>
       {PROMISES.map((p) => (
         <div key={p.title} className="flex items-start gap-2">
           <Icon name={p.icon} size={14} className="mt-0.5 shrink-0 text-accent" />
           <div className="min-w-0">
-            <div className={'text-xs ' + bold}>{p.title}</div>
-            <div className={'text-[11px] leading-4 ' + muted}>{p.text}</div>
+            <div className={'text-xs font-semibold text-fg'}>{p.title}</div>
+            <div className={'text-[11px] leading-4 text-muted'}>{p.text}</div>
           </div>
         </div>
       ))}
@@ -211,17 +212,17 @@ export function ProxyModal({ onClose }: { onClose: () => void }) {
       onOk={onClose}
       okLabel="Close"
     >
-      <div className={'flex flex-col gap-5 text-xs max-md:gap-3 ' + fg}>
-        <div className={'flex items-center gap-3 rounded-lg border p-3 ' + line}>
+      <div className={'flex flex-col gap-5 text-xs max-md:gap-3 text-fg'}>
+        <div className={'flex items-center gap-3 rounded-lg border p-3 border-border'}>
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-raised">
             <ProxyIcon state={state} size={22} />
           </span>
           <div className="min-w-0 flex-1">
-            <div className={'flex items-center gap-1.5 text-sm ' + bold}>
+            <div className={'flex items-center gap-1.5 text-sm font-semibold text-fg'}>
               {up && <Icon name="check" size={14} style={{ color: 'var(--color-up)' }} />}
               {up ? 'Proxy connected' : lost ? 'Proxy disconnected' : 'Proxy not connected'}
             </div>
-            <div className={'mt-0.5 text-[11px] ' + muted}>
+            <div className={'mt-0.5 text-[11px] text-muted'}>
               {up
                 ? 'Every provider call goes through it. You can close this window.'
                 : state.busy
@@ -245,7 +246,7 @@ export function ProxyModal({ onClose }: { onClose: () => void }) {
           )}
         </div>
 
-        <p className={muted}>
+        <p className="text-muted">
           Market data providers block browsers, so every call goes through a small proxy on your
           device. {lost ? 'Start the launcher again; ' : 'Start it once; '}this window closes and
           data flows again by itself.
@@ -262,7 +263,9 @@ export function ProxyModal({ onClose }: { onClose: () => void }) {
                 onClick={() => setOs(k)}
                 className={
                   'flex flex-1 flex-col items-center gap-1 rounded-lg border py-2 text-[11px] font-semibold ' +
-                  (os === k ? 'border-accent bg-raised ' + fg : line + ' hover:bg-hover2 ' + muted)
+                  (os === k
+                    ? 'border-accent bg-raised text-fg'
+                    : 'border-border hover:bg-hover2 text-muted')
                 }
               >
                 <Icon name={LAUNCHERS[k].icon} size={16} />
@@ -284,11 +287,10 @@ export function ProxyModal({ onClose }: { onClose: () => void }) {
           </button>
           <ol className="space-y-2.5">
             {STEPS[os].map((s, i) => (
-              <li key={os + i} className={'flex gap-2 text-xs leading-5 ' + muted}>
+              <li key={os + i} className={'flex gap-2 text-xs leading-5 text-muted'}>
                 <span
                   className={
-                    'mt-px flex h-5 w-5 shrink-0 items-center justify-center rounded-full border font-mono text-[10px] ' +
-                    line
+                    'mt-px flex h-5 w-5 shrink-0 items-center justify-center rounded-full border font-mono text-[10px] border-border'
                   }
                 >
                   {i + 1}
@@ -304,7 +306,7 @@ export function ProxyModal({ onClose }: { onClose: () => void }) {
 
         <div>
           <Heading n={3}>Then use the app</Heading>
-          <p className={muted}>
+          <p className="text-muted">
             Stay on this page and it connects by itself, or open{' '}
             <a href="http://localhost:24730" className="font-semibold text-accent underline">
               localhost:24730

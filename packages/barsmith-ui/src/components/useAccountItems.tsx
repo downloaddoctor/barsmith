@@ -6,8 +6,7 @@ import { amount } from './TradeCard'
 import { TradeSettingsDialog } from './TradeSettingsDialog'
 import type { AccountRow } from './useAccountRows'
 
-import { muted } from './uiTokens'
-const rowAction = 'rounded p-1 ' + muted
+const rowAction = 'rounded p-1 text-muted'
 // the buttons show on hover, over the figure; touch screens have no hover, so there they sit beside it
 const rowActions =
   'invisible flex items-center rounded-md bg-raised group-focus-within:visible group-hover:visible max-md:visible max-md:bg-transparent'
@@ -86,7 +85,7 @@ export function useAccountItems(rows: AccountRow[], close: () => void, shown?: n
         <span className="flex min-w-0 flex-1 items-center justify-between gap-2">
           <span className="min-w-0 leading-tight">
             <span className="block truncate">{r.name}</span>
-            <span className={'block truncate text-[10px] ' + muted}>{r.sub}</span>
+            <span className={'block truncate text-[10px] text-muted'}>{r.sub}</span>
           </span>
           {figure !== undefined && (
             <span

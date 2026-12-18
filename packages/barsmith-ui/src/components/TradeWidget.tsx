@@ -12,7 +12,6 @@ import { getTrader, isIndianSym } from '../trading/brokerTraders'
 import { liveBrokerNow } from '../trading/trading'
 import { onForget } from '../trading/shared'
 import { Modal } from './Modal'
-import { muted, fg, line } from './uiTokens'
 import { OrderPanel } from './OrderPanel'
 import { useGrowOnly } from './useGrowOnly'
 import { tradeToast } from '../trading/tradeToasts'
@@ -245,7 +244,7 @@ export function TradeWidget({ symbol, dock }: { symbol: string; dock?: HTMLEleme
 
   // live order rows: shown under the launcher and at the bottom of the panel
   const extras = hasExtras && (
-    <div className={'flex flex-col gap-2 text-[11px] ' + fg}>
+    <div className={'flex flex-col gap-2 text-[11px] text-fg'}>
       {live &&
         liveOrders.map((r) => (
           <div key={r.id} className="flex items-center justify-between gap-2 font-mono">
@@ -254,13 +253,13 @@ export function TradeWidget({ symbol, dock }: { symbol: string; dock?: HTMLEleme
               type="button"
               title="Cancel order"
               onClick={() => setCancel(r)}
-              className={muted}
+              className="text-muted"
             >
               ✕
             </button>
           </div>
         ))}
-      {msg && <p className={muted}>{msg}</p>}
+      {msg && <p className="text-muted">{msg}</p>}
     </div>
   )
 
@@ -291,7 +290,7 @@ export function TradeWidget({ symbol, dock }: { symbol: string; dock?: HTMLEleme
         <div className="pointer-events-auto absolute right-2 top-2 flex flex-col items-end gap-1">
           <div
             className={
-              'max-h-[50vh] w-60 overflow-y-auto scroll-area rounded-lg border bg-bg p-2 ' + line
+              'max-h-[50vh] w-60 overflow-y-auto scroll-area rounded-lg border bg-bg p-2 border-border'
             }
           >
             {extras}
@@ -347,13 +346,13 @@ export function TradeWidget({ symbol, dock }: { symbol: string; dock?: HTMLEleme
             {confirm.ticket.sl !== undefined && <p>Stop loss {confirm.ticket.sl}</p>}
             {confirm.ticket.tp !== undefined && <p>Target {confirm.ticket.tp}</p>}
             {(confirm.ticket.sl !== undefined || confirm.ticket.tp !== undefined) && (
-              <p className={muted}>
+              <p className="text-muted">
                 Sent as a GTT order: it executes as a limit order, so it can stay unfilled if the
                 price moves away
                 {confirm.ticket.type === 'MARKET' ? ' (entry limit = ' + confirm.ltp + ')' : ''}.
               </p>
             )}
-            <p className={muted}>This uses real money.</p>
+            <p className="text-muted">This uses real money.</p>
           </div>
         </Modal>
       )}

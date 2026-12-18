@@ -7,20 +7,7 @@ import { SECTION_LABELS, useSync } from '../sync/sync'
 import { useLayouts } from '../chart/layoutManager'
 import { ServerAddress } from './SyncServer'
 import { Devices, PeerSettings } from './SyncDevices'
-import {
-  muted,
-  fg,
-  line,
-  bold,
-  primary,
-  ghost,
-  box,
-  PROMISES,
-  ago,
-  summary,
-  Heading,
-  Avatar
-} from './syncUi'
+import { primary, ghost, box, PROMISES, ago, summary, Heading, Avatar } from './syncUi'
 
 import { SYNC_EVENT } from './viewEvents'
 
@@ -52,13 +39,15 @@ function YourLayouts() {
           return (
             <div
               key={l.id}
-              className={'flex items-center gap-3 px-3 py-2 ' + (i > 0 ? 'border-t ' + line : '')}
+              className={
+                'flex items-center gap-3 px-3 py-2 ' + (i > 0 ? 'border-t border-border' : '')
+              }
             >
               <span className="min-w-0 flex-1">
-                <span className={'block truncate ' + bold}>{l.name}</span>
-                <span className={'block truncate text-[11px] ' + muted}>{summary(l)}</span>
+                <span className={'block truncate font-semibold text-fg'}>{l.name}</span>
+                <span className={'block truncate text-[11px] text-muted'}>{summary(l)}</span>
               </span>
-              <span className={'shrink-0 text-[11px] ' + muted}>
+              <span className={'shrink-0 text-[11px] text-muted'}>
                 {v.length > 0 ? 'Viewed by ' + v.map((p) => p.name).join(', ') : 'Not viewed'}
               </span>
             </div>
@@ -73,15 +62,15 @@ function YourLayouts() {
 function Changes() {
   const log = useSync((s) => s.log)
   const me = useSync((s) => s.me.id)
-  if (log.length === 0) return <p className={muted}>No changes synced yet.</p>
+  if (log.length === 0) return <p className="text-muted">No changes synced yet.</p>
   return (
     <ul className={'max-h-40 overflow-auto px-3 py-1 ' + box()}>
       {log.map((c) => (
         <li key={c.cid + c.by} title={'Change ' + c.cid} className="flex items-center gap-2 py-1">
-          <span className={'shrink-0 ' + bold}>{c.by === me ? 'You' : c.name}</span>
-          <span className={'shrink-0 font-mono text-[10px] ' + muted}>#{c.by.slice(0, 6)}</span>
+          <span className={'shrink-0 font-semibold text-fg'}>{c.by === me ? 'You' : c.name}</span>
+          <span className={'shrink-0 font-mono text-[10px] text-muted'}>#{c.by.slice(0, 6)}</span>
           <span className="min-w-0 flex-1 truncate">{SECTION_LABELS[c.sec]}</span>
-          <span className={'shrink-0 text-[11px] ' + muted}>{ago(c.at)}</span>
+          <span className={'shrink-0 text-[11px] text-muted'}>{ago(c.at)}</span>
         </li>
       ))}
     </ul>
@@ -125,7 +114,7 @@ export function SyncDialog() {
       onOk={close}
       okLabel="Close"
     >
-      <div className={'flex flex-col gap-5 text-xs max-md:gap-3 ' + fg}>
+      <div className={'flex flex-col gap-5 text-xs max-md:gap-3 text-fg'}>
         <div className={'flex items-center gap-3 p-3 ' + box()}>
           <Avatar name={s.me.name} on={s.hub && s.online && s.sharing} />
           <div className="min-w-0 flex-1">
@@ -135,7 +124,7 @@ export function SyncDialog() {
               value={s.me.name}
               onChange={(e) => s.setName(e.target.value)}
             />
-            <div className={'mt-1 text-[11px] ' + muted}>
+            <div className={'mt-1 text-[11px] text-muted'}>
               #{s.me.id.slice(0, 6)} · {status}
             </div>
           </div>
@@ -147,7 +136,7 @@ export function SyncDialog() {
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2 p-3">
               <Avatar name={p.name} />
               <span className="min-w-[120px] flex-1">
-                <b className={bold}>{p.name}</b> wants to connect
+                <b className="font-semibold text-fg">{p.name}</b> wants to connect
               </span>
               <button
                 type="button"
@@ -166,7 +155,7 @@ export function SyncDialog() {
               )}
             </div>
             {choosing === p.id && (
-              <div className={'border-t ' + line}>
+              <div className={'border-t border-border'}>
                 <PeerSettings peer={p.id} />
                 <div className="flex justify-end gap-2 px-3 pb-3">
                   <button type="button" className={ghost} onClick={() => setChoosing(undefined)}>
@@ -206,8 +195,8 @@ export function SyncDialog() {
             <div key={p.title} className="flex items-start gap-2">
               <Icon name={p.icon} size={14} className="mt-0.5 shrink-0 text-accent" />
               <div className="min-w-0">
-                <div className={bold}>{p.title}</div>
-                <div className={'text-[11px] leading-4 ' + muted}>{p.text}</div>
+                <div className="font-semibold text-fg">{p.title}</div>
+                <div className={'text-[11px] leading-4 text-muted'}>{p.text}</div>
               </div>
             </div>
           ))}

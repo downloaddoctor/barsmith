@@ -18,7 +18,6 @@ import { useOrders } from '../trading/ordersStore'
 import { useTrading } from '../trading/trading'
 import { DEFAULTS } from '../trading/tradeSettings'
 
-import { muted } from './uiTokens'
 const onCard = 'text-on-accent'
 const soft = 'color-mix(in srgb, var(--color-on-accent) 70%, transparent)'
 const glass = 'color-mix(in srgb, var(--color-on-accent) 18%, transparent)'
@@ -237,7 +236,7 @@ function AccountPanelBody({
           enterOk
         >
           <label className="block">
-            <span className={'mb-1 block text-xs ' + muted}>Amount ({ccy})</span>
+            <span className={'mb-1 block text-xs text-muted'}>Amount ({ccy})</span>
             <NumberField
               className="w-full"
               min={0}
