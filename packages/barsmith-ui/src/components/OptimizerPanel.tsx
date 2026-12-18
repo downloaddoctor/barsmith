@@ -86,9 +86,7 @@ function Stats({ title, s }: { title: string; s: Summary }) {
       <div className="mb-1 text-[10px] uppercase text-muted">{title}</div>
       <div className="flex justify-between">
         <span className="text-muted">Net P&amp;L</span>
-        <span style={{ color: s.netPnl >= 0 ? 'var(--color-up)' : 'var(--color-down)' }}>
-          {fmt(s.netPnl)}
-        </span>
+        <span className={s.netPnl >= 0 ? 'text-up' : 'text-down'}>{fmt(s.netPnl)}</span>
       </div>
       <div className="flex justify-between">
         <span className="text-muted">Trades / win</span>

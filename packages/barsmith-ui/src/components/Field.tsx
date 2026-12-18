@@ -29,12 +29,17 @@ export function Toggle({
       aria-checked={on}
       aria-label={label}
       onClick={() => onChange(!on)}
-      className="relative h-[22px] w-10 shrink-0 rounded-full transition-colors duration-200"
-      style={{ background: on ? 'var(--color-accent)' : 'var(--color-border2)' }}
+      className={
+        'relative h-[22px] w-10 shrink-0 rounded-full transition-colors duration-200 ' +
+        (on ? 'bg-accent' : 'bg-border2')
+      }
     >
       <span
-        className="absolute top-[3px] h-4 w-4 rounded-full transition-all duration-200"
-        style={{ left: on ? 21 : 3, background: on ? 'var(--color-on-accent)' : 'var(--color-bg)' }}
+        className={
+          'absolute top-[3px] h-4 w-4 rounded-full transition-all duration-200 ' +
+          (on ? 'bg-on-accent' : 'bg-bg')
+        }
+        style={{ left: on ? 21 : 3 }}
       />
     </button>
   )

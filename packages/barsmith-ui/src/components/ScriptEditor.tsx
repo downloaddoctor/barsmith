@@ -53,12 +53,8 @@ const Gutter = memo(function Gutter({ count, diagLine, top, height, width }: Gut
     rows.push(
       <div
         key={i}
-        className="pr-2"
-        style={{
-          height: LINE_H,
-          color: bad ? 'var(--color-down)' : undefined,
-          fontWeight: bad ? 700 : undefined
-        }}
+        className={'pr-2' + (bad ? ' font-bold text-down' : '')}
+        style={{ height: LINE_H }}
       >
         {bad ? '●' : i + 1}
       </div>

@@ -148,8 +148,10 @@ export function SizeField(p: Props) {
       </button>
       {menu === 'main' && list(primary, false)}
       <div
-        className="grid h-[38px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-0.5 rounded-lg border border-border bg-bg px-1 focus-within:border-accent"
-        style={p.over ? { borderColor: 'var(--color-down)' } : undefined}
+        className={
+          'grid h-[38px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-0.5 rounded-lg border border-border bg-bg px-1 focus-within:border-accent' +
+          (p.over ? ' !border-down' : '')
+        }
       >
         <TextField
           className="!h-auto w-full min-w-0 !border-0 !bg-transparent !px-2 !text-sm font-medium !outline-none"

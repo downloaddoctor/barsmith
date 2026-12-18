@@ -177,8 +177,10 @@ export function JournalPanel({ symbol, tf }: { symbol: string; tf: string }) {
               <div>
                 <div className={'text-[10px] ' + muted}>Total R</div>
                 <div
-                  className="font-mono text-xs font-semibold"
-                  style={{ color: stats.totalR >= 0 ? 'var(--color-up)' : 'var(--color-down)' }}
+                  className={
+                    'font-mono text-xs font-semibold ' +
+                    (stats.totalR >= 0 ? 'text-up' : 'text-down')
+                  }
                 >
                   {stats.rN ? fmtR(stats.totalR) : '-'}
                 </div>
@@ -254,8 +256,10 @@ export function JournalPanel({ symbol, tf }: { symbol: string; tf: string }) {
                       </span>
                       {e.kind === 'trade' && r !== null && (
                         <span
-                          className="shrink-0 font-mono text-[11px] font-semibold"
-                          style={{ color: r >= 0 ? 'var(--color-up)' : 'var(--color-down)' }}
+                          className={
+                            'shrink-0 font-mono text-[11px] font-semibold ' +
+                            (r >= 0 ? 'text-up' : 'text-down')
+                          }
                         >
                           {fmtR(r)}
                         </span>

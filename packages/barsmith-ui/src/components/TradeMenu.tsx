@@ -74,8 +74,7 @@ export function TradeMenu() {
       type="button"
       title={side === 'BUY' ? 'Buy' : 'Sell'}
       onClick={() => window.dispatchEvent(new CustomEvent('barsmith:open-order', { detail: side }))}
-      className={SIDE_BTN}
-      style={{ background: side === 'BUY' ? 'var(--color-accent)' : 'var(--color-down)' }}
+      className={SIDE_BTN + (side === 'BUY' ? ' bg-accent' : ' bg-down')}
     >
       {side === 'BUY' ? 'Buy' : 'Sell'}
     </button>

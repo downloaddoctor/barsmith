@@ -225,10 +225,10 @@ export function JournalEditor({ id, onBack }: { id: string; onBack: () => void }
           <div className="mt-2 flex items-center gap-2 text-[11px]">
             <span className={muted}>Plan {m.rr === null ? '-' : '1 : ' + m.rr.toFixed(2)}</span>
             <span
-              className="ms-auto font-mono font-semibold"
-              style={{
-                color: m.r === null ? undefined : m.r >= 0 ? 'var(--color-up)' : 'var(--color-down)'
-              }}
+              className={
+                'ms-auto font-mono font-semibold ' +
+                (m.r === null ? '' : m.r >= 0 ? 'text-up' : 'text-down')
+              }
             >
               {m.r === null ? '' : fmtR(m.r)}
             </span>
