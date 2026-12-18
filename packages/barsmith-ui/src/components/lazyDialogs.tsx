@@ -2,6 +2,9 @@ import { Suspense, lazy, useRef } from 'react'
 import type { ComponentProps } from 'react'
 import { useStore } from '../state/store'
 
+/** Window event fired by the right rail data button; TopBar opens the Data sources dialog. */
+export const DATA_SOURCES_EVENT = 'barsmith:data-sources'
+
 // Dialogs stay out of the first chunk: each one is fetched and parsed on first use.
 // The wrappers keep the original names and props, so callers only differ by import path.
 

@@ -1,7 +1,7 @@
 import { memo, useEffect, useState } from 'react'
 import type { ChartType } from '@barsmith/chart-engine'
 import { Icon } from './Icon'
-import { DataDialog, SymbolSearch } from './lazyDialogs'
+import { DATA_SOURCES_EVENT, DataDialog, SymbolSearch } from './lazyDialogs'
 import { Popup, PopupDivider, PopupItem, PopupSection } from './Popup'
 import { LayoutMenu } from './LayoutMenu'
 import { TradeMenu } from './TradeMenu'
@@ -54,6 +54,12 @@ function TopBarImpl({
   onOpenSymbol
 }: TopBarProps) {
   const [dsOpen, setDsOpen] = useState(false)
+  // the right rail data button opens the Data sources dialog
+  useEffect(() => {
+    const open = () => setDsOpen(true)
+    window.addEventListener(DATA_SOURCES_EVENT, open)
+    return () => window.removeEventListener(DATA_SOURCES_EVENT, open)
+  }, [])
   const [searchOpen, setSearchOpen] = useState(false)
   const [searchSeed, setSearchSeed] = useState('')
   const [intervalSeed, setIntervalSeed] = useState<string | null>(null)
@@ -174,14 +180,6 @@ function TopBarImpl({
           )}
         </div>
         <div className="relative">
-          <button
-            type="button"
-            title="Data sources (providers, datasets, import)"
-            onClick={() => setDsOpen((v) => !v)}
-            className={iconBtn}
-          >
-            <Icon name="folder-open" size={20} />
-          </button>
           {dsOpen && (
             <DataDialog
               datasets={datasets}

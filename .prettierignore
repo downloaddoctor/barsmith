@@ -5,6 +5,4 @@ pnpm-lock.yaml
 AGENTS.md
 resume.md
 packages/barsmith-ui/public/data/
-packages/barsmith-ui/src/iconData.ts
-out.md
-out.redacted.har
+packages/barsmith-ui/src/components/iconData.ts

@@ -2,6 +2,7 @@ import { Icon } from './Icon'
 import { Fragment, useState } from 'react'
 import { railBtn } from './railStyle'
 import { ProxyDot } from './ProxyDot'
+import { DATA_SOURCES_EVENT } from './lazyDialogs'
 import { SHORTCUTS_EVENT } from './Shortcuts'
 import { SYNC_EVENT } from './SyncDialog'
 import { SyncBadge } from './SyncBadge'
@@ -184,6 +185,15 @@ export function RightRail({
           </button>
         )}
         <ProxyDot />
+        <button
+          type="button"
+          title="Data sources (providers, datasets, import)"
+          aria-label="Data sources"
+          onClick={() => window.dispatchEvent(new Event(DATA_SOURCES_EVENT))}
+          className={FG_BTN}
+        >
+          <Icon name="database" rail />
+        </button>
       </div>
     </aside>
   )
