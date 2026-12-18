@@ -22,7 +22,7 @@ import {
   Avatar
 } from './syncUi'
 
-export const SYNC_EVENT = 'barsmith:sync'
+import { SYNC_EVENT } from './viewEvents'
 
 /** Our own layouts, and which connected devices are viewing each of them. */
 function YourLayouts() {

@@ -10,7 +10,7 @@ import { GHOST_BTN, TextField } from './Field'
 const INTERVALS = INTERVAL_LIST.map((i) => i.sec)
 
 // the rail button (RightRail, above the proxy icon) toggles the panel through this window event
-export const SHORTCUTS_EVENT = 'barsmith:shortcuts'
+import { SHORTCUTS_EVENT } from './viewEvents'
 
 const GROUP_ICONS: Record<string, string> = {
   General: 'zap',

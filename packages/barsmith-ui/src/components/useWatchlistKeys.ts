@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import type { MutableRefObject } from 'react'
 import { instrumentId } from '@barsmith/data-adapters'
 import { useStore } from '../state/store'
-import { loadItems as loadWatchlistItems } from './Watchlist'
+import { getWatchItems as loadWatchlistItems } from '../workspace/watchlistStore'
 import type { Remote } from '../bars/remoteData'
 
 interface Refs {
