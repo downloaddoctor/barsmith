@@ -244,6 +244,11 @@ textarea:focus-visible {
   @apply flex items-center justify-center rounded-md hover:bg-border;
 }
 
+/* THE outlined action button (Defaults, Import, Cancel-style); override the height with !h-* */
+@utility ghost-btn {
+  @apply h-9 rounded-md border border-border px-3 text-xs text-fg hover:border-border2 hover:bg-border disabled:opacity-40;
+}
+
 .op-check {
   appearance: none;
   display: inline-grid;

@@ -9,8 +9,8 @@ const BASE =
 const IDLE = 'border-border hover:border-border2 focus:border-accent '
 const OPEN = 'border-accent '
 
-export const GHOST_BTN =
-  'h-9 rounded-md border border-border px-3 text-xs text-fg hover:border-border2 hover:bg-border disabled:opacity-40'
+// the look lives in styles.css (@utility ghost-btn)
+export const GHOST_BTN = 'ghost-btn'
 
 /** THE on/off switch of the app (accent when on). */
 export function Toggle({
