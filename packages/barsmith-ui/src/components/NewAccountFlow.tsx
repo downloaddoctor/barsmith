@@ -7,7 +7,7 @@ import { useOrders } from '../trading/ordersStore'
 import { useTrading } from '../trading/trading'
 import { DEFAULTS } from '../trading/tradeSettings'
 
-const muted = 'text-[color:var(--c-muted)]'
+import { muted } from './uiTokens'
 
 /**
  * THE 'New account' flow: pick demo / broker / imported orders, then the demo form or the broker login.

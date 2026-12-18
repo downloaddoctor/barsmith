@@ -829,7 +829,7 @@ function ChartApp({ boot }: { boot: Boot }) {
         />
       )}
       {!fullscreen && panelTitle && (
-        <div className="fixed inset-x-0 bottom-[calc(55dvh+env(safe-area-inset-bottom))] z-[var(--z-phone-title)] flex h-10 items-center justify-between rounded-t-2xl border-t border-[color:var(--c-border)] bg-[color:var(--c-bg)] px-3 shadow-[0_-8px_24px_rgba(0,0,0,0.35)] md:hidden">
+        <div className="fixed inset-x-0 bottom-[calc(55dvh+env(safe-area-inset-bottom))] z-[var(--z-phone-title)] flex h-10 items-center justify-between rounded-t-2xl border-t border-[color:var(--c-border)] bg-[color:var(--c-bg)] px-3 op-shadow-sheet md:hidden">
           <span className="text-sm font-semibold text-[color:var(--c-strong)]">{panelTitle}</span>
           <button
             type="button"

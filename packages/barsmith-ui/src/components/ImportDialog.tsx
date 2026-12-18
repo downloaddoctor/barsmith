@@ -5,17 +5,13 @@ import type { Bar, ParseResult, ImportMode } from '@barsmith/data-adapters'
 import { Dropdown } from './Dropdown'
 import { Icon } from './Icon'
 import { Modal } from './Modal'
+import { muted, fg, line, bold } from './uiTokens'
 
 interface ImportDialogProps {
   onImport: (bars: Bar[], name: string, mode: ImportMode) => void
   canMerge: boolean
   onClose: () => void
 }
-
-const muted = 'text-[color:var(--c-muted)]'
-const fg = 'text-[color:var(--c-fg)]'
-const line = 'border-[color:var(--c-border)]'
-const bold = 'font-semibold ' + fg
 
 function medianStep(bars: Bar[]): number {
   if (bars.length < 2) return 0

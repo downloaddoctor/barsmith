@@ -228,6 +228,16 @@ textarea:focus-visible {
 .op-scrim {
   background: color-mix(in srgb, var(--c-scrim) 60%, transparent);
 }
+/* THE shadows: centred dialogs and panels, bottom sheets, popups and popovers */
+.op-shadow-panel {
+  box-shadow: 0 24px 80px color-mix(in srgb, var(--c-scrim) 55%, transparent);
+}
+.op-shadow-sheet {
+  box-shadow: 0 -8px 24px color-mix(in srgb, var(--c-scrim) 35%, transparent);
+}
+.op-shadow-pop {
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--c-scrim) 35%, transparent);
+}
 
 .op-check {
   appearance: none;

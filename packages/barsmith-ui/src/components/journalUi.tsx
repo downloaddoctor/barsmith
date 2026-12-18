@@ -3,7 +3,8 @@ import { areaCls, fieldCls } from './Field'
 import type { JournalKind, Outcome } from '../workspace/journalStore'
 
 // Shared class strings, constants, formatters and small views of the journal panel (JournalPanel.tsx).
-export const muted = 'text-[color:var(--c-muted)]'
+import { muted } from './uiTokens'
+export { muted }
 export const field = fieldCls(true) + ' w-full'
 export const area = areaCls(true) + ' w-full'
 export const iconBtn =

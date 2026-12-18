@@ -8,7 +8,7 @@ import { Icon } from './Icon'
 // Surface = --c-bg with a --c-border outline like every other panel; rows are inset rounded pills
 // (panel p-1 + rounded-md rows); hover = --c-border (same as the rest of the app), active = accent tint.
 export const MENU_PANEL =
-  'menu-pop overflow-auto rounded-lg border border-[color:var(--c-border)] bg-[color:var(--c-bg)] p-1 shadow-[0_8px_24px_rgba(0,0,0,0.35)]'
+  'menu-pop overflow-auto rounded-lg border border-[color:var(--c-border)] bg-[color:var(--c-bg)] p-1 op-shadow-pop'
 const MENU_HEADER =
   'flex items-center justify-between border-b border-[color:var(--c-line)] px-3 py-2 text-xs font-semibold text-[color:var(--c-strong)]'
 const MENU_SECTION =

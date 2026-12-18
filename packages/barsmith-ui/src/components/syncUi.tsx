@@ -5,10 +5,9 @@ import type { Mode, Sec } from '../sync/sync'
 import type { Layout } from '../chart/layoutManager'
 
 // same look as the proxy window (ProxySetup.tsx): status card, numbered steps, promises
-export const muted = 'text-[color:var(--c-muted)]'
-export const fg = 'text-[color:var(--c-fg)]'
-export const line = 'border-[color:var(--c-border)]'
-export const bold = 'font-semibold ' + fg
+import { muted, fg, line, bold } from './uiTokens'
+export { muted, fg, line, bold }
+
 export const primary =
   'h-8 shrink-0 rounded-md bg-[color:var(--c-strong)] px-3 text-xs font-semibold text-[color:var(--c-bg)] hover:bg-[color:var(--c-fg)] disabled:opacity-40'
 export const ghost = GHOST_BTN + ' !h-8 shrink-0'

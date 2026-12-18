@@ -18,7 +18,7 @@ import { useOrders } from '../trading/ordersStore'
 import { useTrading } from '../trading/trading'
 import { DEFAULTS } from '../trading/tradeSettings'
 
-const muted = 'text-[color:var(--c-muted)]'
+import { muted } from './uiTokens'
 const onCard = 'text-[color:var(--c-on-accent)]'
 const soft = 'color-mix(in srgb, var(--c-on-accent) 70%, transparent)'
 const glass = 'color-mix(in srgb, var(--c-on-accent) 18%, transparent)'

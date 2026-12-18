@@ -290,7 +290,7 @@ export function OrderPanel(p: Props) {
         'flex flex-col overflow-hidden bg-[color:var(--c-bg)] ' +
         (p.docked
           ? 'min-h-0 w-full flex-1'
-          : 'max-h-full w-[313px] grow rounded-xl border border-[color:var(--c-border)] shadow-2xl')
+          : 'max-h-full w-[313px] grow rounded-xl border border-[color:var(--c-border)] op-shadow-panel')
       }
       style={{ ['--side' as string]: color }}
     >

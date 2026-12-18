@@ -12,6 +12,7 @@ import { getTrader, isIndianSym } from '../trading/brokerTraders'
 import { liveBrokerNow } from '../trading/trading'
 import { onForget } from '../trading/shared'
 import { Modal } from './Modal'
+import { muted, fg, line } from './uiTokens'
 import { OrderPanel } from './OrderPanel'
 import { useGrowOnly } from './useGrowOnly'
 import { tradeToast } from '../trading/tradeToasts'
@@ -35,14 +36,11 @@ import { ruleError } from '../trading/orderRules'
 import type { OrderRules } from '../trading/orderRules'
 import type { LiveRow, OrderType, Ticket } from '../trading/trading'
 
-const muted = 'text-[color:var(--c-muted)]'
 // changes whenever a broker login is added, removed or switched
 const logins = () =>
   listBrokers()
     .map((b) => getCredential(b.id) ?? '')
     .join('|')
-const fg = 'text-[color:var(--c-fg)]'
-const line = 'border-[color:var(--c-border)]'
 const round = (n: number) => Math.round(n * 100) / 100
 
 export const OPEN_ORDER_EVENT = 'barsmith:open-order'

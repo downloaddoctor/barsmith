@@ -3,8 +3,7 @@ import type { ReactNode } from 'react'
 import { instrumentLabel } from '@barsmith/data-adapters'
 import { Icon } from './Icon'
 
-const muted = 'text-[color:var(--c-muted)]'
-const fg = 'text-[color:var(--c-fg)]'
+import { muted, fg } from './uiTokens'
 const strong = 'text-[color:var(--c-strong)]'
 
 import { amount, ccyOf, nameOf } from '../trading/format'

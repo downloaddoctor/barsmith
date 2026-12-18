@@ -6,6 +6,7 @@ import shSource from '../../../../scripts/start-barsmith.sh?raw'
 import { GHOST_BTN } from './Field'
 import { Icon } from './Icon'
 import { Modal } from './Modal'
+import { muted, fg, line, bold } from './uiTokens'
 import { ProxyIcon, probeProxy, useProxyState } from './ProxyStatus'
 
 // The proxy window. ProxyGate opens it by itself whenever the proxy link is not connected (never connected, or lost);
@@ -35,11 +36,6 @@ const LAUNCHERS: Record<Os, Launcher> = {
 const OS_ORDER: Os[] = ['win', 'mac', 'linux', 'android']
 
 export const PROXY_SETUP_EVENT = 'barsmith:proxy-setup'
-
-const muted = 'text-[color:var(--c-muted)]'
-const fg = 'text-[color:var(--c-fg)]'
-const line = 'border-[color:var(--c-border)]'
-const bold = 'font-semibold ' + fg
 
 // a terminal command with a copy button
 type Step = { text: ReactNode; cmd?: string }

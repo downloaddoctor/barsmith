@@ -364,7 +364,7 @@ export function DrawingToolbar({ d, x, y }: { d: Drawing; x: number; y: number }
               <div
                 role="dialog"
                 aria-label="Drawing options"
-                className="max-h-[75dvh] w-full overflow-auto rounded-t-2xl bg-[color:var(--c-raised)] px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3"
+                className="max-h-[75dvh] w-full overflow-auto rounded-t-2xl border-t border-[color:var(--c-border)] bg-[color:var(--c-bg)] op-shadow-sheet px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3"
               >
                 {sheetRows.map((r) => (
                   <button

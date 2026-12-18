@@ -6,7 +6,7 @@ import { listBrokers } from '@barsmith/data-adapters'
 export type NewBroker = string
 
 const CARD =
-  'flex w-full items-center gap-3 rounded-xl border border-[color:var(--c-border)] px-3 py-2.5 text-start hover:border-[color:var(--c-accent)] hover:bg-[color:var(--c-hover2)]'
+  'flex w-full items-center gap-3 rounded-lg border border-[color:var(--c-border)] px-3 py-2.5 text-start hover:border-[color:var(--c-accent)] hover:bg-[color:var(--c-hover2)]'
 
 function Card(p: { icon: React.ReactNode; title: string; text: string; onClick: () => void }) {
   return (

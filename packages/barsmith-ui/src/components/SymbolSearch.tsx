@@ -204,7 +204,7 @@ export function SymbolSearch({ onPick, onClose, initial, action = 'open' }: Symb
       onMouseDown={onClose}
     >
       <div
-        className="flex h-[78vh] max-md:h-[80dvh] w-[680px] max-w-[94vw] flex-col overflow-hidden rounded-2xl border border-[color:var(--c-border)] max-md:w-full max-md:max-w-full max-md:rounded-b-none max-md:rounded-t-2xl max-md:border-b-0 max-md:pb-[env(safe-area-inset-bottom)] bg-[color:var(--c-bg)] shadow-[0_24px_80px_color-mix(in_srgb,var(--c-scrim)_80%,transparent)]"
+        className="flex h-[78vh] max-md:h-[80dvh] w-[680px] max-w-[94vw] flex-col overflow-hidden rounded-2xl border border-[color:var(--c-border)] max-md:w-full max-md:max-w-full max-md:rounded-b-none max-md:rounded-t-2xl max-md:border-b-0 max-md:pb-[env(safe-area-inset-bottom)] bg-[color:var(--c-bg)] op-shadow-panel"
         onMouseDown={(e) => e.stopPropagation()}
       >
         <div className="mx-auto mt-2 h-1 w-9 shrink-0 rounded-full bg-[color:var(--c-border2)] md:hidden" />

@@ -89,7 +89,7 @@ export function SheetFrame({
         ref={sheetRef}
         role="dialog"
         aria-label={title}
-        className="flex max-h-[80dvh] w-full flex-col rounded-t-2xl border-t border-[color:var(--c-border)] bg-[color:var(--c-bg)] pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgba(0,0,0,0.35)]"
+        className="flex max-h-[80dvh] w-full flex-col rounded-t-2xl border-t border-[color:var(--c-border)] bg-[color:var(--c-bg)] pb-[env(safe-area-inset-bottom)] op-shadow-sheet"
       >
         <div className="mx-auto mt-2 h-1 w-9 shrink-0 rounded-full bg-[color:var(--c-border2)]" />
         <div className="flex shrink-0 items-center justify-between border-b border-[color:var(--c-line)] px-3 pb-2 pt-1">

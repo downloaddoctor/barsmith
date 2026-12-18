@@ -3,7 +3,7 @@ import { Modal } from './Modal'
 import { NumberField } from './Field'
 import { DEFAULTS, useTradeSettings } from '../trading/tradeSettings'
 
-const muted = 'text-[color:var(--c-muted)]'
+import { muted } from './uiTokens'
 const chip = (on: boolean) =>
   'flex-1 rounded-md px-2 py-1.5 text-[11px] font-semibold ' +
   (on ? 'bg-[color:var(--c-border)] text-[color:var(--c-fg)]' : muted)

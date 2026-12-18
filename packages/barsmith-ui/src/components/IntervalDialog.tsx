@@ -45,7 +45,7 @@ export function IntervalDialog({
         role="dialog"
         aria-modal="true"
         aria-label="Change interval"
-        className="w-72 rounded-2xl border border-[color:var(--c-border)] bg-[color:var(--c-bg)] px-6 py-7 text-center shadow-2xl max-md:w-full max-md:max-w-full max-md:rounded-b-none max-md:rounded-t-2xl max-md:border-b-0 max-md:px-3 max-md:pt-3 max-md:pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
+        className="w-72 rounded-2xl border border-[color:var(--c-border)] bg-[color:var(--c-bg)] px-6 py-7 text-center op-shadow-panel max-md:w-full max-md:max-w-full max-md:rounded-b-none max-md:rounded-t-2xl max-md:border-b-0 max-md:px-3 max-md:pt-3 max-md:pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
       >
         <h2 className="mb-5 text-lg font-bold text-[color:var(--c-strong)]">Change interval</h2>
         <input

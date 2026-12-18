@@ -206,7 +206,7 @@ export function ColorPopover({
         createPortal(
           <div
             ref={popRef}
-            className="fixed z-[var(--z-modal)] overflow-y-auto rounded-lg border border-[color:var(--c-border)] bg-[color:var(--c-bg)] p-3 shadow-2xl"
+            className="fixed z-[var(--z-modal)] overflow-y-auto rounded-lg border border-[color:var(--c-border)] bg-[color:var(--c-bg)] p-3 op-shadow-pop"
             style={{
               left: pos.x,
               top: pos.y,

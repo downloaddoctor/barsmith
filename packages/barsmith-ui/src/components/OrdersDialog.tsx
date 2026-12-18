@@ -3,14 +3,10 @@ import type { ReactNode } from 'react'
 import { Modal } from './Modal'
 import { Icon } from './Icon'
 import { GHOST_BTN } from './Field'
+import { muted, fg, line, bold } from './uiTokens'
 import { parseOrdersFile } from '../trading/orders'
 import type { OrdersParse } from '../trading/orders'
 import { useOrders } from '../trading/ordersStore'
-
-const muted = 'text-[color:var(--c-muted)]'
-const fg = 'text-[color:var(--c-fg)]'
-const line = 'border-[color:var(--c-border)]'
-const bold = 'font-semibold ' + fg
 
 type Broker = 'Groww' | 'Upstox'
 

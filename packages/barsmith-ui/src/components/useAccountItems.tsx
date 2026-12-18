@@ -6,7 +6,7 @@ import { amount } from './TradeCard'
 import { TradeSettingsDialog } from './TradeSettingsDialog'
 import type { AccountRow } from './useAccountRows'
 
-const muted = 'text-[color:var(--c-muted)]'
+import { muted } from './uiTokens'
 const rowAction = 'rounded p-1 ' + muted
 // the buttons show on hover, over the figure; touch screens have no hover, so there they sit beside it
 const rowActions =

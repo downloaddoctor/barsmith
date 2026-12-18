@@ -81,7 +81,7 @@ export function Modal({
         aria-modal="true"
         aria-label={title}
         className={
-          'flex max-h-[85vh] max-w-[95vw] flex-col rounded-2xl border border-[color:var(--c-border)] bg-[color:var(--c-bg)] shadow-2xl max-md:max-h-[85dvh] max-md:w-full max-md:max-w-full max-md:rounded-b-none max-md:rounded-t-2xl max-md:border-x-0 max-md:border-b-0 max-md:pb-[env(safe-area-inset-bottom)] ' +
+          'flex max-h-[85vh] max-w-[95vw] flex-col rounded-2xl border border-[color:var(--c-border)] bg-[color:var(--c-bg)] op-shadow-panel max-md:max-h-[85dvh] max-md:w-full max-md:max-w-full max-md:rounded-b-none max-md:rounded-t-2xl max-md:border-x-0 max-md:border-b-0 max-md:pb-[env(safe-area-inset-bottom)] ' +
           width
         }
       >
@@ -96,7 +96,7 @@ export function Modal({
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-[color:var(--c-fg2)] hover:bg-[color:var(--c-border)] hover:text-[color:var(--c-strong)]"
+            className="flex h-8 w-8 items-center justify-center rounded-md text-[color:var(--c-fg2)] hover:bg-[color:var(--c-border)] hover:text-[color:var(--c-strong)]"
           >
             ✕
           </button>
@@ -130,7 +130,7 @@ export function Modal({
                 <button
                   type="button"
                   onClick={onCancel}
-                  className="rounded-lg border border-[color:var(--c-strong)] px-5 py-2 text-sm font-semibold text-[color:var(--c-strong)] hover:bg-[color:var(--c-border)]"
+                  className="rounded-md border border-[color:var(--c-strong)] px-5 py-2 text-sm font-semibold text-[color:var(--c-strong)] hover:bg-[color:var(--c-border)]"
                 >
                   {cancelLabel}
                 </button>
@@ -141,7 +141,7 @@ export function Modal({
                   onClick={onOk}
                   disabled={okDisabled}
                   className={
-                    'rounded-lg px-6 py-2 text-sm font-semibold disabled:opacity-40 ' +
+                    'rounded-md px-6 py-2 text-sm font-semibold disabled:opacity-40 ' +
                     (danger
                       ? 'bg-[color:var(--c-down)] text-[color:var(--c-on-accent)] hover:opacity-90'
                       : 'bg-[color:var(--c-strong)] text-[color:var(--c-bg)] hover:bg-[color:var(--c-fg)]')
