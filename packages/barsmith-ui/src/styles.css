@@ -224,6 +224,11 @@ textarea:focus-visible {
   display: none;
 }
 
+/* THE backdrop behind every modal, sheet and search overlay; one colour and strength so they all dim the app alike */
+.op-scrim {
+  background: color-mix(in srgb, var(--c-scrim) 60%, transparent);
+}
+
 .op-check {
   appearance: none;
   display: inline-grid;

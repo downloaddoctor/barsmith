@@ -412,8 +412,10 @@ export function JournalEditor({ id, onBack }: { id: string; onBack: () => void }
       </div>
       {zoom !== null && entry.shots[zoom] && (
         <div
-          className="fixed inset-0 z-[var(--z-modal-high)] flex flex-col items-center justify-center gap-2 bg-black/80 p-4"
-          onClick={() => setZoom(null)}
+          className="fixed inset-0 z-[var(--z-modal-high)] flex flex-col items-center justify-center gap-2 op-scrim p-4"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) setZoom(null)
+          }}
         >
           <img
             src={entry.shots[zoom].url}

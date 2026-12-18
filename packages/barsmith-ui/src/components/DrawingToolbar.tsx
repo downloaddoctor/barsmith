@@ -356,8 +356,8 @@ export function DrawingToolbar({ d, x, y }: { d: Drawing; x: number; y: number }
           phone &&
           createPortal(
             <div
-              className="fixed inset-0 z-[var(--z-sheet)] flex items-end bg-[color:var(--c-scrim)]/50"
-              onClick={(e) => {
+              className="fixed inset-0 z-[var(--z-sheet)] flex items-end op-scrim"
+              onMouseDown={(e) => {
                 if (e.target === e.currentTarget) setMenu(null)
               }}
             >

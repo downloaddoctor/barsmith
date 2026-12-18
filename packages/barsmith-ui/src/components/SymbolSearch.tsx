@@ -200,7 +200,7 @@ export function SymbolSearch({ onPick, onClose, initial, action = 'open' }: Symb
 
   return (
     <div
-      className="fixed inset-0 z-[var(--z-menu)] flex items-start justify-center bg-[color:var(--c-scrim)]/50 pt-[8vh] max-md:items-end max-md:pt-0"
+      className="fixed inset-0 z-[var(--z-menu)] flex items-start justify-center op-scrim pt-[8vh] max-md:items-end max-md:pt-0"
       onMouseDown={onClose}
     >
       <div

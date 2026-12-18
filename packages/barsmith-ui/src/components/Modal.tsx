@@ -66,7 +66,7 @@ export function Modal({
   return createPortal(
     <div
       className={
-        'pointer-events-auto fixed inset-0 flex justify-center bg-[color:var(--c-scrim)]/60 ' +
+        'pointer-events-auto fixed inset-0 flex justify-center op-scrim ' +
         z +
         (align === 'center' ? ' items-center' : ' items-start pt-16') +
         ' max-md:items-end max-md:pt-0'
