@@ -6,7 +6,7 @@ import { createProjection, fractionPrice } from '@barsmith/chart-engine'
 import type { Bar, Viewport } from '@barsmith/chart-engine'
 import { useStore, drawingId } from '../state/store'
 import type { Drawing, DrawingPoint, ToolType } from '../state/store'
-import { TOOL_LABELS } from './toolMeta'
+import { GuideBar } from './GuideBar'
 import { DrawingToolbar } from './DrawingToolbar'
 import { resolveStyle } from '../state/drawingStyle'
 import { newDrawingLook } from '../state/store'
@@ -686,10 +686,11 @@ export function DrawingOverlay({ viewport, bars }: { bars: Bar[]; viewport: View
   const aimPoint = drawingMode && aimPx ? snapData(aimPx.x, aimPx.y) : null
   const aimDot = aimPoint ? toPx(aimPoint) : null
   const stepName = ['first', 'second', 'third'][draft.length]
+  const verb = coarse ? 'Tap' : 'Click'
   const stepText =
     tool === 'path' && draft.length > 0
-      ? 'Tap to set next point'
-      : 'Tap to set ' + stepName + ' point'
+      ? verb + ' to set next point'
+      : verb + ' to set ' + stepName + ' point'
   const stepTotal = tool === 'hline' || tool === 'vline' ? 1 : THREE_POINT_TOOLS.has(tool) ? 3 : 2
   const editingDrawing = editingId ? drawings.find((d) => d.id === editingId) : null
   const editPos = editingDrawing ? toPx(editingDrawing.points[0]) : { x: 0, y: 0 }
@@ -766,12 +767,13 @@ export function DrawingOverlay({ viewport, bars }: { bars: Bar[]; viewport: View
         />
       )}
 
-      {drawingMode && (coarse || aimPx) && (
-        <div className="pointer-events-auto absolute left-2 right-2 top-2 z-30 flex items-center gap-2 rounded-xl bg-[color:var(--c-bg)]/95 p-2 text-sm text-[color:var(--c-fg)] ring-1 ring-[color:var(--c-border)]">
-          <span className="whitespace-nowrap rounded-lg bg-[color:var(--c-border)] px-2.5 py-1.5 font-semibold">
-            {tool === 'path' ? draft.length + 1 : draft.length + 1 + ' of ' + stepTotal}
-          </span>
-          <span className="flex-1 text-center">{stepText}</span>
+      {drawingMode && (
+        <GuideBar
+          chip={tool === 'path' ? String(draft.length + 1) : draft.length + 1 + ' of ' + stepTotal}
+          text={stepText}
+          onCancel={cancelDrawing}
+          cancelLabel="Cancel drawing"
+        >
           {tool === 'path' && draft.length >= 2 && (
             <button
               type="button"
@@ -781,35 +783,7 @@ export function DrawingOverlay({ viewport, bars }: { bars: Bar[]; viewport: View
               Done
             </button>
           )}
-          <button
-            type="button"
-            className="p-1.5"
-            aria-label="Cancel drawing"
-            onClick={cancelDrawing}
-          >
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-            >
-              <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" />
-            </svg>
-          </button>
-        </div>
-      )}
-
-      {drawingMode && !coarse && !aimPx && (
-        <div className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 rounded-md bg-[color:var(--c-bg)]/90 px-2.5 py-1 text-[11px] text-[color:var(--c-muted)] ring-1 ring-[color:var(--c-border)]">
-          {TOOL_LABELS[tool]} —{' '}
-          {tool === 'path'
-            ? 'click to add points, double-click or Enter to finish'
-            : THREE_POINT_TOOLS.has(tool)
-              ? 'click 3 points'
-              : 'click 2 points'}
-        </div>
+        </GuideBar>
       )}
     </div>
   )

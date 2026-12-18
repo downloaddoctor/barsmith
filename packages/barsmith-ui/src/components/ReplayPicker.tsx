@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { Viewport } from '@barsmith/chart-engine'
 import { formatCrosshairTime } from '@barsmith/chart-engine'
 import { useStore } from '../state/store'
+import { GuideBar } from './GuideBar'
 
 const SCISSORS =
   '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/>'
@@ -150,24 +151,14 @@ export function ReplayPicker({
           </div>
         </>
       )}
-      <div
-        className="absolute bottom-4 z-50 w-max max-w-[90%] -translate-x-1/2 rounded-md bg-[color:var(--c-bg)]/90 px-3 py-1.5 text-center text-xs text-[color:var(--c-fg)] ring-1 ring-[color:var(--c-accent)]"
-        style={{ left: '50%' }}
-      >
-        {coarse
-          ? 'Drag to move the line, tap to start the replay.'
-          : 'Replay: pan the chart to where you want to start, then click that spot. Esc cancels.'}
-        {coarse && (
-          <button
-            type="button"
-            data-replay-ui
-            className="pointer-events-auto ml-2 rounded-md border border-[color:var(--c-accent)] px-2 py-0.5"
-            onClick={() => useStore.getState().setReplay({ picking: false })}
-          >
-            Cancel
-          </button>
-        )}
-      </div>
+      <GuideBar
+        chip="Replay"
+        text={
+          coarse ? 'Drag to move the line, tap to start' : 'Click where the replay should start'
+        }
+        onCancel={() => useStore.getState().setReplay({ picking: false })}
+        cancelLabel="Cancel replay"
+      />
     </div>
   )
 }
