@@ -23,12 +23,62 @@ export const DEFAULT_SCRIPT = `// Simple moving average
 plot(ta.sma(close, input.int('length', 20)), 'sma', color.blue)
 `
 
-// debounced by store.ts (400 ms) and flushed by the data layer on pagehide
-export const SCRIPT_STORAGE_KEY = 'script'
+// ONE key for the script editor: its text plus the link to a chart indicator and a library script.
+// Writes are debounced and flushed by the data layer on pagehide.
+const EDITOR_KEY = 'editor'
+
+interface EditorState {
+  text: string
+  ind: string | null
+  def: string | null
+}
+
+let editor: EditorState | null = null
+
+function readEditor(): EditorState {
+  if (editor) return editor
+  const v = local.getObject<Partial<EditorState>, null>(EDITOR_KEY, null)
+  if (v) {
+    editor = {
+      text: typeof v.text === 'string' ? v.text : DEFAULT_SCRIPT,
+      ind: v.ind ?? null,
+      def: v.def ?? null
+    }
+  } else {
+    // older builds kept these in the 'script' and 'linkedScript' keys
+    const old = local.getObject<{ ind?: string | null; def?: string | null }, null>(
+      'linkedScript',
+      null
+    )
+    editor = {
+      text: local.getString('script', DEFAULT_SCRIPT),
+      ind: old?.ind ?? null,
+      def: old?.def ?? null
+    }
+  }
+  return editor
+}
+
+export function saveEditor(patch: Partial<EditorState>): void {
+  editor = { ...readEditor(), ...patch }
+  local.setObject(EDITOR_KEY, editor, 400)
+}
+
+/** The editor's link to a chart indicator / library script survives a reload; ids that no longer exist are dropped. */
+export function loadLinked(
+  inds: ScriptIndicator[],
+  defs: { id: string }[]
+): { ind: string | null; def: string | null } {
+  const { ind, def } = readEditor()
+  return {
+    ind: ind && inds.some((i) => i.id === ind) ? ind : null,
+    def: def && defs.some((d) => d.id === def) ? def : null
+  }
+}
 
 // Restore the last-edited script; else the default.
 export function loadSavedScript(): string {
-  return local.getString(SCRIPT_STORAGE_KEY, DEFAULT_SCRIPT)
+  return readEditor().text
 }
 
 export const FAV_KEY = 'favTools'

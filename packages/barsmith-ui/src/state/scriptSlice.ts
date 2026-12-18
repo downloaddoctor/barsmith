@@ -1,6 +1,6 @@
 import type { StoreApi } from 'zustand'
 import { deleteScriptVersions } from './scriptHistory'
-import { loadLibrary, saveLib, saveScriptInds } from './persist'
+import { loadLibrary, loadLinked, saveEditor, saveLib, saveScriptInds } from './persist'
 import type { AppState } from './store'
 
 // Script library and chart script sessions of the app store (state slice, spread into useStore).
@@ -26,6 +26,7 @@ type ScriptKeys =
 
 export function scriptSlice(set: StoreApi<AppState>['setState']): Pick<AppState, ScriptKeys> {
   const lib = loadLibrary()
+  const linked = loadLinked(lib.inds, lib.scripts)
   return {
     scriptIndicators: lib.inds,
     scripts: lib.scripts,
@@ -133,9 +134,17 @@ export function scriptSlice(set: StoreApi<AppState>['setState']): Pick<AppState,
       set((state) => ({ scriptIndResults: { ...state.scriptIndResults, [id]: r } })),
     sindSettingsId: null,
     setSindSettingsId: (sindSettingsId) => set({ sindSettingsId }),
-    linkedScriptInd: null,
-    setLinkedScriptInd: (linkedScriptInd) => set({ linkedScriptInd }),
-    linkedScriptDef: null,
-    setLinkedScriptDef: (linkedScriptDef) => set({ linkedScriptDef })
+    linkedScriptInd: linked.ind,
+    setLinkedScriptInd: (linkedScriptInd) =>
+      set((state) => {
+        saveEditor({ ind: linkedScriptInd })
+        return { linkedScriptInd }
+      }),
+    linkedScriptDef: linked.def,
+    setLinkedScriptDef: (linkedScriptDef) =>
+      set((state) => {
+        saveEditor({ def: linkedScriptDef })
+        return { linkedScriptDef }
+      })
   }
 }

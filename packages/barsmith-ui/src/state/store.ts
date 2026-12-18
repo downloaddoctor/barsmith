@@ -46,7 +46,7 @@ import {
   FAV_INT_KEY,
   FAV_KEY,
   KEEP_EDGE_KEY,
-  SCRIPT_STORAGE_KEY,
+  saveEditor,
   THEME_DEFAULTS,
   accentHex,
   applyTheme,
@@ -243,7 +243,7 @@ export const drawingId = () => 'd' + Date.now().toString(36) + (nextId++).toStri
 
 // the data layer debounces the write and flushes it on pagehide / hidden
 function persistScript(s: string): void {
-  local.setString(SCRIPT_STORAGE_KEY, s, 400)
+  saveEditor({ text: s })
 }
 
 export const useStore = create<AppState>((set) => ({
