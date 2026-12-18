@@ -78,7 +78,7 @@ async function fetchSplits(sym: string): Promise<Split[] | null> {
 }
 
 /** Fetches one symbol now and records the check, so a miss (no Yahoo listing) is not retried for a month. */
-export async function refreshSplits(sym: string): Promise<number | null> {
+async function refreshSplits(sym: string): Promise<number | null> {
   if (loading.has(sym)) return null
   loading.add(sym)
   const old = useSplits.getState().map[sym] ?? []

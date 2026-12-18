@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 
 // Live view of the MCP bridge for the UI: connection status, advertised tools and the calls received.
-export interface McpCall {
+interface McpCall {
   id: number
   tool: string
   args: string

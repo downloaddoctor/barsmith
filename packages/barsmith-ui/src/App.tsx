@@ -16,7 +16,6 @@ import {
 } from '@barsmith/chart-engine'
 import type { Bar, ChartType, Viewport } from '@barsmith/chart-engine'
 import {
-  mergeBars,
   createGapCloser,
   instrumentId,
   instrumentLabel,

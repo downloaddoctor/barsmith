@@ -34,7 +34,7 @@ function usable(
 const uniqSorted = (ts: number[]): number[] =>
   ts.sort((a, b) => a - b).filter((t, i) => i === 0 || t !== ts[i - 1])
 
-export function barTimeAt(bars: Bar[], idx: number): number | null {
+function barTimeAt(bars: Bar[], idx: number): number | null {
   if (bars.length < 2 || !Number.isFinite(idx)) return null
   const step = bars[1].time - bars[0].time
   const last = bars.length - 1

@@ -1,6 +1,6 @@
 // Tiny typed event bus for the data layer. Handlers never break each other.
 
-export type Area = 'local' | 'session' | 'idb'
+type Area = 'local' | 'session' | 'idb'
 
 export interface DataChange {
   area: Area

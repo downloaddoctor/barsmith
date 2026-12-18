@@ -8,7 +8,7 @@ export type Draft = Drawing & { style: DrawingStyle }
 export const inputCls = fieldCls()
 export const FONT_SIZES = [10, 11, 12, 13, 14, 16, 20, 24, 32]
 
-export const pad = (n: number) => String(n).padStart(2, '0')
+const pad = (n: number) => String(n).padStart(2, '0')
 export const toLocal = (sec: number) => {
   const d = new Date(sec * 1000)
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`

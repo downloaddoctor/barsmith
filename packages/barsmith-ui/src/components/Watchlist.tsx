@@ -18,7 +18,7 @@ const REFRESH_MS = 15000
 const fmtPrice = (p: number) => (p >= 100 ? p.toFixed(2) : p >= 1 ? p.toFixed(3) : p.toFixed(5))
 
 // The stored list (see watchlistStore.ts), read by App.tsx for the Up/Down symbol stepping.
-export const loadItems = getWatchItems
+const loadItems = getWatchItems
 
 export function Watchlist({ grow = true, active, onSelect }: WatchlistProps) {
   const [quotes, setQuotes] = useState<Record<string, Quote>>({})

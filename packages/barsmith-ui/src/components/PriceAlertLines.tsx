@@ -51,7 +51,7 @@ export function AlertPriceLabels({ viewport }: { viewport: Viewport }) {
 }
 
 /** Clock badge of triggered alerts: same spot and style as the crosshair add-alert button (flush left of the price label). Mount as a sibling of the price axis. */
-export function AlertClockButtons({ viewport }: { viewport: Viewport }) {
+function AlertClockButtons({ viewport }: { viewport: Viewport }) {
   const alerts = useStore((s) => s.priceAlerts)
   const symbol = useStore((s) => s.chartSymbol)
   const firing = useStore((s) => s.firingAlerts)

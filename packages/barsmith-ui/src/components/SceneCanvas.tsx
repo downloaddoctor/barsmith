@@ -16,9 +16,9 @@ export type ScenePainter = (ctx: CanvasRenderingContext2D, width: number, height
  * mounted; every other region (axis strips, one plot and price strip per sub-pane) exists only
  * while a SceneRegionEl of that name is mounted, and its rectangle follows that element's layout.
  */
-export type SceneRegion = string
+type SceneRegion = string
 /** scene = repainted on pan/zoom/data; top = the dragged drawing, repainted on pointer move */
-export type SceneLayer = 'scene' | 'top'
+type SceneLayer = 'scene' | 'top'
 export interface SceneOpts {
   region?: SceneRegion
   layer?: SceneLayer

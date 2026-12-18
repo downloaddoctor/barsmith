@@ -10,7 +10,7 @@ import { useOrders } from '../trading/ordersStore'
 import { symKey } from '../trading/orders'
 import { lowerBound } from '../script/scriptIndicatorOverlays'
 
-export const NOTE_EVENT = 'barsmith:note'
+const NOTE_EVENT = 'barsmith:note'
 
 const TAGS = ['entry', 'exit', 'mistake', 'idea', 'news']
 const TAG_COLOR: Record<string, string> = {

@@ -151,7 +151,7 @@ const toNum = (v: unknown): number => {
 }
 
 // codes collects the scrip code of each order that still needs its trading symbol
-export function rowsToOrders(rows: unknown[][], codes = new Map<Order, string>()): OrdersParse {
+function rowsToOrders(rows: unknown[][], codes = new Map<Order, string>()): OrdersParse {
   let hi = -1
   const col = {} as Record<Key, number>
   for (let i = 0; i < Math.min(rows.length, 40) && hi < 0; i++) {

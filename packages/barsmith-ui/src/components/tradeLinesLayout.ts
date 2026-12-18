@@ -25,15 +25,15 @@ export interface Group {
   setLevel: (k: Level, price: number | undefined) => void
 }
 
-export const TP = 'var(--color-up)'
-export const SL = 'var(--color-orange)'
+const TP = 'var(--color-up)'
+const SL = 'var(--color-orange)'
 export const LEVELS: Array<[Level, string, string, string]> = [
   ['tp', 'TP', TP, 'take profit'],
   ['sl', 'SL', SL, 'stop loss']
 ]
 
 // chip geometry in px: left edge measured from the plot's right edge
-export const CHIP_X = 208
+const CHIP_X = 208
 export const BOX_H = 20
 export const TIP = 8
 export const GRIP = 16
@@ -50,7 +50,7 @@ export interface Cell {
 
 let measureCtx: CanvasRenderingContext2D | null = null
 let family = ''
-export function textW(s: string, size = 11): number {
+function textW(s: string, size = 11): number {
   if (!measureCtx) {
     measureCtx = document.createElement('canvas').getContext('2d')
     family = getComputedStyle(document.body).fontFamily

@@ -1,7 +1,7 @@
 // Pure paper-trading engine (no imports: scripts/paper-check.mjs runs it directly with node).
 export type Side = 'BUY' | 'SELL'
 
-export interface PaperOrder {
+interface PaperOrder {
   id: string
   sym: string
   side: Side
@@ -12,7 +12,7 @@ export interface PaperOrder {
   tp?: number
 }
 
-export interface PaperPos {
+interface PaperPos {
   // signed: negative = short
   qty: number
   avg: number
@@ -22,7 +22,7 @@ export interface PaperPos {
   time?: number
 }
 
-export interface ClosedTrade {
+interface ClosedTrade {
   entryTime?: number
   id: string
   sym: string

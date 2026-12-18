@@ -50,7 +50,7 @@ export const ago = (t?: number) => {
   return s < 5 ? 'just now' : s < 60 ? s + 's ago' : Math.round(s / 60) + 'm ago'
 }
 
-export const kindIcon = (name: string) => (/^phone/i.test(name) ? 'smartphone' : 'laptop')
+const kindIcon = (name: string) => (/^phone/i.test(name) ? 'smartphone' : 'laptop')
 
 // content only (ids of indicators differ between devices), so a layout both sides hold is recognised
 export const signature = (l: Layout) =>

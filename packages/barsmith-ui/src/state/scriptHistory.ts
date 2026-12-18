@@ -9,7 +9,7 @@ export interface ScriptVersion {
 }
 
 const KEY = 'scriptVersions'
-export const MAX_VERSIONS = 50
+const MAX_VERSIONS = 50
 
 export async function loadAllVersions(): Promise<ScriptVersion[]> {
   const v = await loadKv<unknown>(KEY, [])

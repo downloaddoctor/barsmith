@@ -16,7 +16,7 @@ import type {
 } from '../../../barsmith-backtester/src/experiments'
 import type { OnceResult, WindowResult, WorkerTask } from '../workers/optimizerTypes'
 
-export type { Grid, Params, Scored, ScoreKey, Summary, WalkWindow }
+export type { Grid, Params, ScoreKey, Summary }
 
 export interface OptimizeConfig {
   source: string

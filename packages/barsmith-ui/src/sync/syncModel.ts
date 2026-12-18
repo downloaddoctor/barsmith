@@ -1,7 +1,7 @@
 // Sync model: every synced thing is an item with its own version. The newest version of an item wins, a deletion is
 // a version too (tombstone), and merging gives the same result in any order. Pure: no stores, no network.
 
-export interface Stamp {
+interface Stamp {
   // edit time in ms, 0 = existed before tracking began
   t: number
   // device that made the edit, breaks ties

@@ -169,11 +169,7 @@ function droppedOrders(rows: RawOrder[]): Working[] {
 const EPS = 1e-6
 
 /** Chart symbol of a Navia instrument: NSE 'RVNL-EQ' = 'navia:RVNL-EQ' (the Navia provider); BSE needs the row token ('navia:BSE:<tsym>:<token>'), else null (row not listed). */
-export function naviaChartSym(
-  exch: string | undefined,
-  tsym: string,
-  token?: number
-): string | null {
+function naviaChartSym(exch: string | undefined, tsym: string, token?: number): string | null {
   if (exch === 'BSE' && token && token > 0) return 'navia:BSE:' + tsym + ':' + token
   if (exch !== 'BSE') return 'navia:' + tsym
   // a BSE row without a token has no Navia id: it is not listed (no other provider's data is shown for a broker account)

@@ -60,7 +60,6 @@ textarea,
 /* opt-in: a scroll area with this class reserves its scrollbar space on both sides, so content stays centered with or without a scrollbar */
 .scroll-area {
   scrollbar-gutter: stable both-edges;
-  /* padding: 2px; */
 }
 
 /* theme change: the new theme is revealed by a growing circle (themeReveal.ts) */

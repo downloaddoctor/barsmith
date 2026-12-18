@@ -5,7 +5,7 @@ import type { Px, Geo } from './types'
 
 export const BIG = 5000
 
-export function fmtDur(sec: number): string {
+function fmtDur(sec: number): string {
   const m = Math.round(sec / 60)
   const d = Math.floor(m / 1440)
   const h = Math.floor((m % 1440) / 60)
@@ -57,7 +57,7 @@ export function distToSegment(
 
 // Extends a line past its endpoints ('left' = toward the leftmost point, 'right' = toward the rightmost).
 // The extension runs until x is BIG px beyond the viewport edge, so it never ends on screen however far the anchors are panned or zoomed off.
-export function extendLine(a: Px, b: Px, mode: ExtendMode | undefined, w: number): [Px, Px] {
+function extendLine(a: Px, b: Px, mode: ExtendMode | undefined, w: number): [Px, Px] {
   if (!mode || mode === 'none') return [a, b]
   const [l, r] = a.x <= b.x ? [a, b] : [b, a]
   const dx = r.x - l.x

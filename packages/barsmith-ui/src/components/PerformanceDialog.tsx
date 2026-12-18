@@ -3,7 +3,7 @@ import { pnlOf } from '../trading/tradingLayer'
 import type { AccountData } from '../trading/accountTypes'
 import { money, num, percent, r2, tone } from './ordersFormat'
 
-export function Stat({ label, value, color }: { label: string; value: string; color?: string }) {
+function Stat({ label, value, color }: { label: string; value: string; color?: string }) {
   return (
     <div className="min-w-0">
       <div className={'text-[11px] text-muted'}>{label}</div>

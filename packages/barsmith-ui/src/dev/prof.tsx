@@ -4,7 +4,7 @@ type Acc = Record<string, { n: number; sum: number; max: number }>
 const BENCH =
   typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('bench') === '1'
 
-export function profStats(): Acc {
+function profStats(): Acc {
   return ((window as unknown as { __prof?: Acc }).__prof ??= {})
 }
 
@@ -44,7 +44,7 @@ export function profEnd(name: string): void {
   if (d > e.max) e.max = d
 }
 
-export function profReset(): void {
+function profReset(): void {
   delete (window as unknown as { __prof?: Acc }).__prof
 }
 

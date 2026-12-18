@@ -18,7 +18,7 @@ import type { Split } from './splits'
 import { ADAPTERS } from './accountAdapter'
 import type { AccountAdapter, AccountCaps, AccountKind } from './accountAdapter'
 
-export type { AccountAdapter, AccountCaps, AccountKind }
+export type { AccountAdapter, AccountKind }
 
 /** Cost of the open positions of some imported orders (what the card calls Invested). */
 export function investedOf(orders: Order[], splits: Record<string, Split[]>): number {
@@ -51,7 +51,7 @@ export interface AccountView {
 export const pnlOf = (p: OpenItem): number | null =>
   p.ltp === null ? null : (p.ltp - p.avg) * p.net * p.mult
 
-export function summarize(data: AccountData): AccountSummary {
+function summarize(data: AccountData): AccountSummary {
   let cost = 0
   let floating = 0
   let priced = 0

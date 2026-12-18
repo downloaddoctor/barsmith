@@ -4,7 +4,7 @@ import { panViewport } from '@barsmith/chart-engine'
 import type { Viewport } from '@barsmith/chart-engine'
 import { useStore } from '../state/store'
 
-export interface PanState {
+interface PanState {
   viewport: Viewport | null
   panStep: number
   timeframe: number

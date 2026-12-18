@@ -11,7 +11,7 @@ import { COLS, canEncode, pack, packDelta, unpack, unpackDelta } from './dataset
 // Int32 time deltas (padded to 8 bytes), then Float64 columns open/high/low/close/volume.
 const INDEX = 'dataset-index'
 const ACTIVE = 'dataset-active'
-export const CHUNK = 32768
+const CHUNK = 32768
 
 export interface DatasetInfo {
   name: string

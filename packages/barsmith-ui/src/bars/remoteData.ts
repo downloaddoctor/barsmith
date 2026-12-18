@@ -39,7 +39,7 @@ export interface Boot {
 export const LATEST_BARS = 1000
 
 // Cache key: the instrument id, plus '@step' for steps other than 1m.
-export const remoteKey = (id: string, step: number = 60) => id + (step === 60 ? '' : '@' + step)
+const remoteKey = (id: string, step: number = 60) => id + (step === 60 ? '' : '@' + step)
 
 export function nativeStep(id: string, tf: number): number {
   return market.nativeStep(id, tf || 60)
@@ -60,7 +60,7 @@ export function parseKey(key: string): Remote | null {
 }
 
 // Newest `count` stored bars only (null when nothing is stored). Never the whole dataset.
-export async function openCached(remote: Remote, count: number): Promise<Bar[] | null> {
+async function openCached(remote: Remote, count: number): Promise<Bar[] | null> {
   const info = (await listDatasets()).find((d) => d.name === remote.key)
   return info && info.count >= 2 ? openWindow(remote, count) : null
 }
@@ -131,5 +131,3 @@ export async function bootstrap(prepare?: () => Promise<void>): Promise<Boot> {
     return { name: DEMO_NAME, bars: demoBars(), remote: null, demo: true }
   }
 }
-
-export { mergeBars }

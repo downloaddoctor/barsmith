@@ -382,14 +382,14 @@ export function usePaperTicker(): void {
 // ---- Upstox (real orders) ----
 
 /** Instrument key when this chart symbol can be traded on Upstox, else null. */
-export function upstoxKey(sym: string): string | null {
+function upstoxKey(sym: string): string | null {
   if (!sym.startsWith('upstox:')) return null
   const key = sym.slice(7)
   return key.split('|')[0].endsWith('_INDEX') ? null : key
 }
 
 /** Navia contract of a chart symbol: only NSE equity ('yahoo:RVNL.NS' = NSE 'RVNL-EQ'); BSE series suffixes vary. */
-export function naviaTarget(sym: string): { exch: string; tsym: string } | null {
+function naviaTarget(sym: string): { exch: string; tsym: string } | null {
   const m = /^(?:navia:([A-Z0-9&_]+)-EQ(?::\d+)?)$/.exec(sym)
   return m ? { exch: 'NSE', tsym: m[1] + '-EQ' } : null
 }
@@ -413,7 +413,7 @@ export function pickBroker(pref: Broker): Broker | null {
 export const liveBrokerNow = (): Broker | null => pickBroker(useTrading.getState().broker)
 
 /** Broker of a chart symbol ('navia:' / 'upstox:'), else the one picked in the account panel. */
-export function brokerOfSym(sym: string): Broker | null {
+function brokerOfSym(sym: string): Broker | null {
   const own = getBroker(sym.slice(0, Math.max(0, sym.indexOf(':'))))
   return own ? own.id : liveBrokerNow()
 }
@@ -429,14 +429,14 @@ export function tradeKey(sym: string): string | null {
   return getTrader(liveBrokerNow())?.key(sym) ?? null
 }
 
-export interface NaviaMargin {
+interface NaviaMargin {
   required: number
   available: number
   charges: number
 }
 
 /** Margin Navia asks for this ticket, the margin available and the charges (GetOrderMargin); null when it cannot be asked. */
-export async function naviaMargin(t: Ticket, ltp: number): Promise<NaviaMargin | null> {
+async function naviaMargin(t: Ticket, ltp: number): Promise<NaviaMargin | null> {
   const target = naviaTarget(t.sym)
   const a = naviaAccount()
   if (!target || !a) return null
@@ -465,7 +465,7 @@ export async function naviaMargin(t: Ticket, ltp: number): Promise<NaviaMargin |
 export type BrokerMargin = NaviaMargin
 
 /** Margin and charges Upstox quotes for this ticket (charges/margin + charges/brokerage), the available margin from funds; null when it cannot be asked. */
-export async function upstoxMargin(t: Ticket, ltp: number): Promise<BrokerMargin | null> {
+async function upstoxMargin(t: Ticket, ltp: number): Promise<BrokerMargin | null> {
   const key = upstoxKey(t.sym)
   if (!key) return null
   const price = t.type === 'LIMIT' || t.type === 'STOP' ? Number(t.price) : ltp
@@ -557,7 +557,7 @@ async function placeNavia(t: Ticket, ltp: number): Promise<void> {
 
 // Indian exchanges take prices in multiples of the tick (0.05 on most stocks, 0.01 on some): a multiple of 0.05 is valid for both, so it is the floor; a provider that reports a larger tick wins
 const INDIA_TICK = 0.05
-export function liveTick(sym: string): number {
+function liveTick(sym: string): number {
   const reported = market.tickSize(sym)
   return isIndianSym(sym) ? Math.max(INDIA_TICK, reported) : reported
 }

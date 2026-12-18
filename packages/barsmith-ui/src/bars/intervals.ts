@@ -44,7 +44,7 @@ export const INTERVAL_LIST: IntervalDef[] = [
 export const intervalLabel = (sec: number): string =>
   INTERVAL_LIST.find((i) => i.sec === sec)?.label ?? String(Math.round(sec / 60)) + 'm'
 
-export const DEFAULT_FAV_INTERVALS = [60, 300, 900, 3600, 14400, 86400]
+const DEFAULT_FAV_INTERVALS = [60, 300, 900, 3600, 14400, 86400]
 
 // The chosen interval survives a reload. The test lab (?demo=true) always runs on 1m and never changes it.
 const TF_KEY = 'timeframe'

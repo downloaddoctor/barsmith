@@ -1,7 +1,7 @@
 // Browser notifications for alerts. Uses the service worker registration when there is one (works on
 // mobile and in installed PWAs), else a plain Notification.
 
-export function notifyPermission(): NotificationPermission | 'unsupported' {
+function notifyPermission(): NotificationPermission | 'unsupported' {
   return typeof Notification === 'undefined' ? 'unsupported' : Notification.permission
 }
 

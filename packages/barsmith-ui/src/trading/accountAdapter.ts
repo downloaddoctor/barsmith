@@ -104,7 +104,7 @@ const imported: AccountAdapter = {
 export const ADAPTERS: Record<AccountKind, AccountAdapter> = { paper, live, imported }
 
 /** The kind of the shown account, decided in one place (imported report, else live broker when connected, else demo). */
-export function activeKind(): AccountKind {
+function activeKind(): AccountKind {
   const o = useOrders.getState()
   if (o.imported && o.all.length > 0) return 'imported'
   return useTrading.getState().mode === 'live' && anyBrokerUsable() ? 'live' : 'paper'

@@ -8,7 +8,7 @@ const strong = 'text-strong'
 import { amount, ccyOf, nameOf } from '../trading/format'
 
 // defined in trading/format.ts; re-exported for the panels that already import them from here
-export { amount, ccyOf, nameOf }
+export { amount, ccyOf }
 
 function Coin({ name }: { name: string }) {
   return (

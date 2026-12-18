@@ -5,7 +5,7 @@ import { loadKv, saveKv } from '../data/storage'
 export type JournalKind = 'trade' | 'strategy'
 export type Outcome = '' | 'win' | 'loss' | 'be'
 
-export interface Shot {
+interface Shot {
   // data URL
   url: string
   caption: string

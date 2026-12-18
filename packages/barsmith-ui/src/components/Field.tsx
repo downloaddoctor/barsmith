@@ -97,7 +97,7 @@ export function NumberField({ dense, className = '', ...rest }: InputProps) {
   return <input type="number" {...rest} className={fieldCls(dense) + ' ' + className} />
 }
 
-export function TextArea({
+function TextArea({
   dense,
   className = '',
   ...rest

@@ -1,4 +1,4 @@
-export type CompletionKind = 'keyword' | 'function' | 'const' | 'variable'
+type CompletionKind = 'keyword' | 'function' | 'const' | 'variable'
 
 export interface Completion {
   label: string
@@ -31,7 +31,7 @@ const COLOR_NAMES = [
   'olive'
 ]
 
-export const COMPLETIONS: Completion[] = [
+const COMPLETIONS: Completion[] = [
   ...[
     'var',
     'for',

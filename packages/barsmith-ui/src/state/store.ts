@@ -67,7 +67,6 @@ import {
 import type { LastStyles, ThemeName } from './persist'
 
 export { THEME_DEFAULTS, accentHex, newDrawingLook }
-export type { ThemeName }
 
 export interface AppState {
   scriptHidden: boolean

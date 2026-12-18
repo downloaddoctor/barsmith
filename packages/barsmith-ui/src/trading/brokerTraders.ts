@@ -27,7 +27,7 @@ export const getTrader = (id: string | null | undefined): BrokerTrader | undefin
   id ? byId.get(id) : undefined
 
 /** The trader whose id prefixes this chart symbol. */
-export const traderOfSym = (sym: string): BrokerTrader | undefined =>
+const traderOfSym = (sym: string): BrokerTrader | undefined =>
   getTrader(sym.slice(0, Math.max(0, sym.indexOf(':'))))
 
 /** True for symbols of a broker that trades Indian exchanges. */

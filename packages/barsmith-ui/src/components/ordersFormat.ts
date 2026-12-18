@@ -23,8 +23,8 @@ export const sideColor = (s: 'BUY' | 'SELL') =>
   s === 'BUY' ? 'var(--color-accent)' : 'var(--color-down)'
 export const sideName = (s: 'BUY' | 'SELL') => (s === 'BUY' ? 'Buy' : 'Sell')
 
-export const WEEK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
-export const MONTHS = [
+const WEEK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+const MONTHS = [
   'January',
   'February',
   'March',

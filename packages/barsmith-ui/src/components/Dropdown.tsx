@@ -4,7 +4,7 @@ import { MENU_PANEL } from './Popup'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 
-export interface DropdownOption<T extends string | number> {
+interface DropdownOption<T extends string | number> {
   value: T
   label: string
   desc?: ReactNode

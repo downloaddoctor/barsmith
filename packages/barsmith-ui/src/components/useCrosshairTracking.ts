@@ -12,7 +12,7 @@ interface CrosshairState {
 }
 
 /** Move the crosshair lines onto the pointer (null hides them); no React render, no canvas paint. */
-export function placeCrosshair(
+function placeCrosshair(
   v: HTMLDivElement | null,
   h: HTMLDivElement | null,
   c: CrosshairState | null

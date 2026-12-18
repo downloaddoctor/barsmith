@@ -22,8 +22,8 @@ import { sendText, usingRest } from './syncTransport'
 import { connectHub } from './syncConnect'
 import { SECTION_LABELS, PRIVATE_SECS, cleanFinder, KEY, load } from './syncConfig'
 import type { Peer, TheirLayouts, Choice, Change, SyncState } from './syncConfig'
-export { SECTION_LABELS, PRIVATE_SECS } from './syncConfig'
-export type { Peer, TheirLayouts, Mode, Preset, Choice, Change, Finder } from './syncConfig'
+export { SECTION_LABELS } from './syncConfig'
+export type { Peer, Mode, Choice, Change } from './syncConfig'
 export type { Sec } from './syncModel'
 
 // Device sync over the same server (syncHub.ts relays, nothing is stored there).
@@ -435,7 +435,7 @@ function tick(): void {
 }
 
 let started = false
-export function startSync(): void {
+function startSync(): void {
   if (started || typeof WebSocket === 'undefined') return
   started = true
   saveMetaWhen(() => !useSync.getState().elsewhere)

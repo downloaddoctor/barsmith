@@ -26,7 +26,7 @@ export interface ChartNote {
   updated: number
 }
 
-export type NewNote = Omit<ChartNote, 'id' | 'created' | 'updated'>
+type NewNote = Omit<ChartNote, 'id' | 'created' | 'updated'>
 
 const KEY = 'chartNotes'
 

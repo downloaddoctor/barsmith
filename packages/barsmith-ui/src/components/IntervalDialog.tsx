@@ -4,7 +4,7 @@ import { INTERVAL_LIST } from '../bars/intervals'
 const UNIT: Record<string, number> = { m: 60, h: 3600, d: 86400, w: 604800 }
 
 /** '5' = 5 minutes, '4h', 'd', '1w'; only intervals of INTERVAL_LIST resolve. */
-export function parseInterval(text: string) {
+function parseInterval(text: string) {
   const m = /^\s*(\d+)?\s*([mhdw])?\s*$/i.exec(text)
   if (!m || (!m[1] && !m[2])) return null
   const sec = (m[1] ? Number(m[1]) : 1) * UNIT[(m[2] ?? 'm').toLowerCase()]

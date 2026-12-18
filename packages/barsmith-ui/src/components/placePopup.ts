@@ -7,7 +7,7 @@
 // its bottom edge, else clamped; it never sits over the other items of the bar, and it may overlay anything else.
 // Only when the popup fits on none of the four sides is it centred in the whole window (side 'center'), the single
 // case where it may overlap the trigger.
-export type Side = 'bottom' | 'top' | 'right' | 'left' | 'center'
+type Side = 'bottom' | 'top' | 'right' | 'left' | 'center'
 
 export interface Placed {
   x: number

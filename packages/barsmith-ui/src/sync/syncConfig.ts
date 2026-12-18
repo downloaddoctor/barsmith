@@ -39,7 +39,7 @@ export const SECTION_LABELS: Record<Sec, string> = {
 }
 
 export type Mode = 'all' | 'public' | 'custom'
-export interface Preset {
+interface Preset {
   id: string
   name: string
   secs: Sec[]
@@ -58,7 +58,7 @@ export interface Change {
 }
 // 'public' mode shares everything except these
 export const PRIVATE_SECS: Sec[] = ['credentials']
-export const cleanSecs = (x: unknown): Sec[] =>
+const cleanSecs = (x: unknown): Sec[] =>
   Array.isArray(x) ? x.filter((k): k is Sec => typeof k === 'string' && k in SECTION_LABELS) : []
 
 export const KEY = 'sync'

@@ -32,7 +32,7 @@ export function setWatchItems(next: WatchItem[]): void {
 
 export const watchKey = (i: WatchItem): string => instrumentId(i.providerId, i.symbol)
 
-export const isWatched = (id: string): boolean => items.some((i) => watchKey(i) === id)
+const isWatched = (id: string): boolean => items.some((i) => watchKey(i) === id)
 
 /** Adds the instrument to the watchlist, or removes it when it is already there. */
 export function toggleWatch(id: string): void {

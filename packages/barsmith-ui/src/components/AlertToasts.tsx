@@ -9,7 +9,7 @@ import { PRICE_EVENT, PRICE_FLASH_MS, firePriceToast } from '../alerts/toastEven
 import type { OrderKind, PriceToast } from '../alerts/toastEvents'
 
 // the toast API lives in alerts/toastEvents.ts; re-exported for the components that already import it from here
-export { PRICE_FLASH_MS, firePriceToast }
+export { firePriceToast }
 export type { OrderKind }
 import '../toasts.css'
 

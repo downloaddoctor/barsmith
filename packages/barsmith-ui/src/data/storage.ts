@@ -13,6 +13,6 @@ export async function loadDrawings(): Promise<Drawing[]> {
   return Array.isArray(v) ? (v as Drawing[]) : []
 }
 
-export function saveDrawings(drawings: Drawing[]): Promise<boolean> {
+function saveDrawings(drawings: Drawing[]): Promise<boolean> {
   return saveKv('drawings', drawings)
 }

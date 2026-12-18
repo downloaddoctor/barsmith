@@ -17,7 +17,7 @@ export interface HDef {
   apply: (start: DrawingPoint[], data: DrawingPoint) => DrawingPoint[]
 }
 
-export interface Seg {
+interface Seg {
   x1: number
   y1: number
   x2: number
@@ -33,12 +33,12 @@ export interface Px {
   y: number
 }
 
-export interface FillPoly {
+interface FillPoly {
   pts: Px[]
   color?: string
 }
 
-export interface Lbl {
+interface Lbl {
   anchor?: 'start' | 'end'
   x: number
   y: number
