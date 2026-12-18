@@ -188,7 +188,7 @@ function ProxyBanner({ onOpen }: { onOpen: () => void }) {
   const state = useProxyState()
   const up = state.up === true
   return (
-    <div className="mx-5 mb-3 max-md:mx-3 flex items-center gap-3 rounded-lg border border-border px-3 py-2">
+    <div className="mx-5 mb-3 mt-4 max-md:mx-3 max-md:mt-3 flex items-center gap-3 rounded-lg border border-border px-3 py-2">
       <ProxyIcon state={state} size={20} />
       <div className="min-w-0 flex-1">
         <div className="text-xs font-semibold text-strong">
