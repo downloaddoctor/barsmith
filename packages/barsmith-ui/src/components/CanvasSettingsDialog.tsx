@@ -131,7 +131,7 @@ export function CanvasSettingsDialog({
       }}
     >
       <div className="flex min-h-[min(340px,70vh)] flex-1 max-md:min-w-0 max-md:flex-col">
-        <nav className="flex w-[190px] shrink-0 flex-col gap-1 border-e border-[color:var(--c-line)] px-3 py-2 max-md:w-full max-md:flex-row max-md:overflow-x-auto max-md:border-b max-md:border-e-0 max-md:px-2 max-md:[scrollbar-width:none] max-md:[&_button]:shrink-0">
+        <nav className="flex w-[190px] shrink-0 flex-col gap-1 border-e border-line px-3 py-2 max-md:w-full max-md:flex-row max-md:overflow-x-auto max-md:border-b max-md:border-e-0 max-md:px-2 max-md:[scrollbar-width:none] max-md:[&_button]:shrink-0">
           {PAGES.map((n) => {
             const active = n === page
             return (
@@ -141,10 +141,10 @@ export function CanvasSettingsDialog({
                 onClick={() => setPage(n)}
                 style={{ outline: 'none' }}
                 className={
-                  'flex items-center gap-3 rounded-lg px-3 py-2.5 text-start text-sm outline-none transition-colors focus-visible:ring-1 focus-visible:ring-[color:var(--c-accent)] max-md:min-w-[4.5rem] max-md:flex-col max-md:justify-center max-md:gap-1 max-md:px-2 max-md:py-2 max-md:text-center max-md:text-[11px] max-md:leading-tight ' +
+                  'flex items-center gap-3 rounded-lg px-3 py-2.5 text-start text-sm outline-none transition-colors focus-visible:ring-1 focus-visible:ring-accent max-md:min-w-[4.5rem] max-md:flex-col max-md:justify-center max-md:gap-1 max-md:px-2 max-md:py-2 max-md:text-center max-md:text-[11px] max-md:leading-tight ' +
                   (active
-                    ? 'bg-[color:var(--c-accent)]/15 font-semibold text-[color:var(--c-strong)]'
-                    : 'text-[color:var(--c-fg2)] hover:bg-[color:var(--c-hover2)] hover:text-[color:var(--c-strong)]')
+                    ? 'bg-accent/15 font-semibold text-strong'
+                    : 'text-fg2 hover:bg-hover2 hover:text-strong')
                 }
               >
                 <Icon name={ICONS[n]} size={18} strokeWidth={1.6} className="shrink-0" />
@@ -213,12 +213,7 @@ export function CanvasSettingsDialog({
                 checked={cur.alertVolumeOn}
                 onChange={(v) => set({ alertVolumeOn: v })}
               >
-                <Icon
-                  name="volume-2"
-                  size={16}
-                  strokeWidth={1.6}
-                  className="ms-1 text-[color:var(--c-fg2)]"
-                />
+                <Icon name="volume-2" size={16} strokeWidth={1.6} className="ms-1 text-fg2" />
                 <input
                   type="range"
                   min={0}
@@ -238,7 +233,7 @@ export function CanvasSettingsDialog({
               >
                 <span
                   title="Toast popups disappear on their own after 20 seconds"
-                  className="flex h-4 w-4 cursor-help items-center justify-center rounded-full bg-[color:var(--c-border2)] text-[10px] font-bold text-[color:var(--c-strong)]"
+                  className="flex h-4 w-4 cursor-help items-center justify-center rounded-full bg-border2 text-[10px] font-bold text-strong"
                 >
                   ?
                 </span>

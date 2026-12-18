@@ -160,9 +160,7 @@ export function StyleTab({ tool, draft, setDraft, setStyle }: TabProps) {
               onOpacity={(a) => setStyle({ fillOpacity: a })}
             />
           </Row>
-          <span className="mt-1 text-[11px] uppercase tracking-wide text-[color:var(--c-muted)]">
-            Info
-          </span>
+          <span className="mt-1 text-[11px] uppercase tracking-wide text-muted">Info</span>
           <Row label="Stats">
             <Dropdown
               variant="bare"
@@ -200,7 +198,7 @@ export function StyleTab({ tool, draft, setDraft, setStyle }: TabProps) {
         </>
       )}
       {!caps.line && !caps.fill && !caps.levels && (
-        <p className="text-xs text-[color:var(--c-muted)]">No style options for this tool.</p>
+        <p className="text-xs text-muted">No style options for this tool.</p>
       )}
     </>
   )

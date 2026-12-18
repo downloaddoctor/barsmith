@@ -45,9 +45,9 @@ export function IntervalDialog({
         role="dialog"
         aria-modal="true"
         aria-label="Change interval"
-        className="w-72 rounded-2xl border border-[color:var(--c-border)] bg-[color:var(--c-bg)] px-6 py-7 text-center op-shadow-panel max-md:w-full max-md:max-w-full max-md:rounded-b-none max-md:rounded-t-2xl max-md:border-b-0 max-md:px-3 max-md:pt-3 max-md:pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
+        className="w-72 rounded-2xl border border-border bg-bg px-6 py-7 text-center op-shadow-panel max-md:w-full max-md:max-w-full max-md:rounded-b-none max-md:rounded-t-2xl max-md:border-b-0 max-md:px-3 max-md:pt-3 max-md:pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
       >
-        <h2 className="mb-5 text-lg font-bold text-[color:var(--c-strong)]">Change interval</h2>
+        <h2 className="mb-5 text-lg font-bold text-strong">Change interval</h2>
         <input
           autoFocus
           aria-label="Interval"
@@ -63,16 +63,11 @@ export function IntervalDialog({
             }
           }}
           className={
-            'h-12 w-full rounded-lg border-2 bg-transparent text-center text-lg text-[color:var(--c-strong)] outline-none ' +
-            (bad ? 'border-[color:var(--c-down)]' : 'border-[color:var(--c-accent)]')
+            'h-12 w-full rounded-lg border-2 bg-transparent text-center text-lg text-strong outline-none ' +
+            (bad ? 'border-down' : 'border-accent')
           }
         />
-        <p
-          className={
-            'mt-2 h-4 text-xs ' +
-            (bad ? 'text-[color:var(--c-down)]' : 'text-[color:var(--c-muted)]')
-          }
-        >
+        <p className={'mt-2 h-4 text-xs ' + (bad ? 'text-down' : 'text-muted')}>
           {hit ? hit.name : bad ? 'Not available' : ''}
         </p>
       </div>

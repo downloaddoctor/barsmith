@@ -17,10 +17,10 @@ const fmtMs = (ms: number): string => {
 
 export const statusOf = (s?: { state: string; ms?: number }): RowStatus | undefined => {
   if (!s) return undefined
-  if (s.state === 'loading') return { text: 'loading…', color: 'var(--c-orange)' }
-  if (s.state === 'running') return { text: 'running…', color: 'var(--c-orange)' }
-  if (s.state === 'error') return { text: 'failed', color: 'var(--c-down)' }
-  return { text: '✓ ' + fmtMs(s.ms ?? 0), color: 'var(--c-muted)' }
+  if (s.state === 'loading') return { text: 'loading…', color: 'var(--color-orange)' }
+  if (s.state === 'running') return { text: 'running…', color: 'var(--color-orange)' }
+  if (s.state === 'error') return { text: 'failed', color: 'var(--color-down)' }
+  return { text: '✓ ' + fmtMs(s.ms ?? 0), color: 'var(--color-muted)' }
 }
 
 export const paramsOf = (
@@ -33,7 +33,7 @@ export const paramsOf = (
     .join(' ')
 
 export const btn =
-  'flex h-5 w-5 items-center justify-center rounded-md text-[color:var(--c-fg2)] hover:bg-[color:var(--c-border)] hover:text-[color:var(--c-strong)]'
+  'flex h-5 w-5 items-center justify-center rounded-md text-fg2 hover:bg-border hover:text-strong'
 
 export interface RowProps {
   title: string
@@ -76,26 +76,17 @@ export function LegendRow({
   // Title, inputs and status: shown in the row and repeated inside the hover box.
   const head = (
     <>
-      <span
-        className={
-          'whitespace-nowrap ' +
-          (hidden ? 'text-[color:var(--c-muted)]' : 'text-[color:var(--c-fg)]')
-        }
-      >
-        {title}
-      </span>
+      <span className={'whitespace-nowrap ' + (hidden ? 'text-muted' : 'text-fg')}>{title}</span>
       {badge && (
         <span
           title={badgeTitle}
-          className="whitespace-nowrap rounded-md border border-[color:var(--c-border2)] px-1 font-mono text-[10px] text-[color:var(--c-muted)]"
+          className="whitespace-nowrap rounded-md border border-border2 px-1 font-mono text-[10px] text-muted"
         >
           {badge}
         </span>
       )}
       {params && (
-        <span className="whitespace-nowrap font-mono text-[11px] text-[color:var(--c-muted)]">
-          {params}
-        </span>
+        <span className="whitespace-nowrap font-mono text-[11px] text-muted">{params}</span>
       )}
       {status && (
         <span className="whitespace-nowrap font-mono text-[10px]" style={{ color: status.color }}>
@@ -104,7 +95,7 @@ export function LegendRow({
       )}
       {bars !== undefined && bars > 0 && (
         <span
-          className="whitespace-nowrap font-mono text-[10px] text-[color:var(--c-muted)] max-md:hidden"
+          className="whitespace-nowrap font-mono text-[10px] text-muted max-md:hidden"
           title="Bars processed by this indicator"
         >
           {bars.toLocaleString('en-US')} bars
@@ -129,11 +120,11 @@ export function LegendRow({
           </span>
         )}
         {hidden && (
-          <span className="flex h-5 w-5 items-center justify-center text-[color:var(--c-fg2)]">
+          <span className="flex h-5 w-5 items-center justify-center text-fg2">
             <Icon name="eye-off" size={14} />
           </span>
         )}
-        <span className="absolute left-0 top-0 z-[var(--z-chart-base)] hidden h-full items-center gap-2 rounded-md bg-[color:var(--c-bg)] px-1 ring-1 ring-[color:var(--c-border)] group-hover:flex max-md:group-focus-within:flex">
+        <span className="absolute left-0 top-0 z-[var(--z-chart-base)] hidden h-full items-center gap-2 rounded-md bg-bg px-1 ring-1 ring-border group-hover:flex max-md:group-focus-within:flex">
           {head}
           <span className="flex items-center gap-0.5">
             <button

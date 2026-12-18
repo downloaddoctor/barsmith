@@ -105,12 +105,10 @@ export function JournalPanel({ symbol, tf }: { symbol: string; tf: string }) {
 
   const tabCls = (k: JournalKind) =>
     'flex flex-1 items-center justify-center gap-1 border-b-2 px-1.5 py-2 text-[11px] font-semibold ' +
-    (kind === k
-      ? 'border-[color:var(--c-accent)] text-[color:var(--c-strong)]'
-      : 'border-transparent hover:text-[color:var(--c-fg)] ' + muted)
+    (kind === k ? 'border-accent text-strong' : 'border-transparent hover:text-fg ' + muted)
 
   return (
-    <aside className="flex min-h-0 w-full flex-1 flex-col bg-[color:var(--c-bg)]">
+    <aside className="flex min-h-0 w-full flex-1 flex-col bg-bg">
       <div className="flex items-center gap-1 px-3 pb-1 pt-2.5">
         <span className={'me-auto text-[11px] font-semibold uppercase tracking-wide ' + muted}>
           Journal
@@ -138,7 +136,7 @@ export function JournalPanel({ symbol, tf }: { symbol: string; tf: string }) {
         <button
           type="button"
           onClick={create}
-          className="flex items-center gap-1 rounded-md bg-[color:var(--c-accent)] px-2 py-1 text-[11px] text-[color:var(--c-on-accent)] hover:brightness-125"
+          className="flex items-center gap-1 rounded-md bg-accent px-2 py-1 text-[11px] text-on-accent hover:brightness-125"
         >
           <Icon name="plus" size={12} />
           New
@@ -148,7 +146,7 @@ export function JournalPanel({ symbol, tf }: { symbol: string; tf: string }) {
         <JournalEditor key={open} id={open} onBack={() => setOpen(null)} />
       ) : (
         <>
-          <div className="flex border-b border-[color:var(--c-border)]" role="tablist">
+          <div className="flex border-b border-border" role="tablist">
             {KINDS.map(([k, label]) => (
               <button
                 key={k}
@@ -162,14 +160,14 @@ export function JournalPanel({ symbol, tf }: { symbol: string; tf: string }) {
                 }}
               >
                 {label}
-                <span className="rounded-full bg-[color:var(--c-raised)] px-1.5 text-[10px] font-medium text-[color:var(--c-fg2)]">
+                <span className="rounded-full bg-raised px-1.5 text-[10px] font-medium text-fg2">
                   {entries.filter((e) => e.kind === k).length}
                 </span>
               </button>
             ))}
           </div>
           {kind === 'trade' && stats.decided + stats.rN > 0 && (
-            <div className="grid grid-cols-3 gap-2 border-b border-[color:var(--c-border)] px-3 py-2">
+            <div className="grid grid-cols-3 gap-2 border-b border-border px-3 py-2">
               <div>
                 <div className={'text-[10px] ' + muted}>Win rate</div>
                 <div className="font-mono text-xs font-semibold">
@@ -180,7 +178,7 @@ export function JournalPanel({ symbol, tf }: { symbol: string; tf: string }) {
                 <div className={'text-[10px] ' + muted}>Total R</div>
                 <div
                   className="font-mono text-xs font-semibold"
-                  style={{ color: stats.totalR >= 0 ? 'var(--c-up)' : 'var(--c-down)' }}
+                  style={{ color: stats.totalR >= 0 ? 'var(--color-up)' : 'var(--color-down)' }}
                 >
                   {stats.rN ? fmtR(stats.totalR) : '-'}
                 </div>
@@ -209,19 +207,14 @@ export function JournalPanel({ symbol, tf }: { symbol: string; tf: string }) {
                   key={t}
                   type="button"
                   onClick={() => setTagF(tagF === t ? null : t)}
-                  className={
-                    chip +
-                    (tagF === t
-                      ? ' !bg-[color:var(--c-accent)] !text-[color:var(--c-on-accent)]'
-                      : '')
-                  }
+                  className={chip + (tagF === t ? ' !bg-accent !text-on-accent' : '')}
                 >
                   #{t}
                 </button>
               ))}
             </div>
           )}
-          {error && <p className="px-3 pt-2 text-xs text-[color:var(--c-down)]">{error}</p>}
+          {error && <p className="px-3 pt-2 text-xs text-down">{error}</p>}
           <div className="flex flex-1 flex-col gap-1.5 overflow-auto p-2 scroll-area">
             {list.length === 0 && (
               <p className={'px-4 py-8 text-center text-xs leading-relaxed ' + muted}>
@@ -240,7 +233,7 @@ export function JournalPanel({ symbol, tf }: { symbol: string; tf: string }) {
                   tabIndex={0}
                   onClick={() => setOpen(e.id)}
                   onKeyDown={(k) => k.key === 'Enter' && setOpen(e.id)}
-                  className="flex cursor-pointer gap-2 rounded-lg border border-[color:var(--c-border)] bg-[color:var(--c-raised)]/40 p-2 text-start hover:border-[color:var(--c-border2)]"
+                  className="flex cursor-pointer gap-2 rounded-lg border border-border bg-raised/40 p-2 text-start hover:border-border2"
                   style={
                     e.kind === 'trade' && o
                       ? { borderInlineStartColor: outColor(o), borderInlineStartWidth: 3 }
@@ -256,13 +249,13 @@ export function JournalPanel({ symbol, tf }: { symbol: string; tf: string }) {
                   )}
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-1">
-                      <span className="min-w-0 flex-1 truncate text-xs font-semibold text-[color:var(--c-strong)]">
+                      <span className="min-w-0 flex-1 truncate text-xs font-semibold text-strong">
                         {e.title || 'Untitled'}
                       </span>
                       {e.kind === 'trade' && r !== null && (
                         <span
                           className="shrink-0 font-mono text-[11px] font-semibold"
-                          style={{ color: r >= 0 ? 'var(--c-up)' : 'var(--c-down)' }}
+                          style={{ color: r >= 0 ? 'var(--color-up)' : 'var(--color-down)' }}
                         >
                           {fmtR(r)}
                         </span>
@@ -275,10 +268,7 @@ export function JournalPanel({ symbol, tf }: { symbol: string; tf: string }) {
                         title={e.pinned ? 'Unpin' : 'Pin to top'}
                         aria-label="Pin"
                         className={
-                          'shrink-0 ' +
-                          (e.pinned
-                            ? 'text-[color:var(--c-accent)]'
-                            : 'opacity-40 hover:opacity-100')
+                          'shrink-0 ' + (e.pinned ? 'text-accent' : 'opacity-40 hover:opacity-100')
                         }
                         onClick={(ev) => {
                           ev.stopPropagation()

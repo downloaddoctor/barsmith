@@ -56,7 +56,7 @@ const Gutter = memo(function Gutter({ count, diagLine, top, height, width }: Gut
         className="pr-2"
         style={{
           height: LINE_H,
-          color: bad ? 'var(--c-down)' : undefined,
+          color: bad ? 'var(--color-down)' : undefined,
           fontWeight: bad ? 700 : undefined
         }}
       >
@@ -66,7 +66,7 @@ const Gutter = memo(function Gutter({ count, diagLine, top, height, width }: Gut
   }
   return (
     <div
-      className="pointer-events-none shrink-0 select-none overflow-hidden border-r border-[color:var(--c-border)] bg-[color:var(--c-bg)] text-right font-editor text-xs text-[color:var(--c-muted)]"
+      className="pointer-events-none shrink-0 select-none overflow-hidden border-r border-border bg-bg text-right font-editor text-xs text-muted"
       style={{ width, paddingTop: PAD, lineHeight: LINE_H + 'px' }}
       aria-hidden="true"
     >
@@ -229,7 +229,7 @@ export function ScriptEditor({ value, onChange, onRun }: ScriptEditorProps) {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="relative flex min-h-0 flex-1 bg-[color:var(--c-bg)]">
+      <div className="relative flex min-h-0 flex-1 bg-bg">
         <span
           ref={probeRef}
           className="pointer-events-none invisible absolute font-editor text-xs"
@@ -247,7 +247,7 @@ export function ScriptEditor({ value, onChange, onRun }: ScriptEditorProps) {
         <div className="relative min-w-0 flex-1">
           {diag && (
             <div
-              className="pointer-events-none absolute left-0 right-0 border-b border-[color:var(--c-down)] bg-[color:var(--c-down)]/10"
+              className="pointer-events-none absolute left-0 right-0 border-b border-down bg-down/10"
               style={{
                 top: PAD + (diag.line - 1) * LINE_H - scroll.top,
                 height: LINE_H
@@ -331,17 +331,17 @@ export function ScriptEditor({ value, onChange, onRun }: ScriptEditorProps) {
             wrap="off"
             aria-label="SmithScript editor"
             aria-autocomplete="list"
-            className="absolute inset-0 h-full w-full resize-none bg-transparent font-editor text-xs text-transparent outline-none selection:bg-[color:var(--c-accent)]/40"
+            className="absolute inset-0 h-full w-full resize-none bg-transparent font-editor text-xs text-transparent outline-none selection:bg-accent/40"
             style={{
               padding: PAD,
               lineHeight: LINE_H + 'px',
-              caretColor: 'var(--c-fg)',
+              caretColor: 'var(--color-fg)',
               tabSize: 2
             }}
           />
           {sig && (
             <div
-              className="pointer-events-none absolute z-[var(--z-overlay)] w-max overflow-hidden text-ellipsis whitespace-nowrap rounded-md border border-[color:var(--c-border)] bg-[color:var(--c-bg)] px-2 py-0.5 font-mono text-[11px] text-[color:var(--c-fg2)] shadow-lg"
+              className="pointer-events-none absolute z-[var(--z-overlay)] w-max overflow-hidden text-ellipsis whitespace-nowrap rounded-md border border-border bg-bg px-2 py-0.5 font-mono text-[11px] text-fg2 shadow-lg"
               style={{
                 left: (() => {
                   const ai = Math.max(0, Math.min(sig.arg, sig.params.length - 1))
@@ -357,17 +357,13 @@ export function ScriptEditor({ value, onChange, onRun }: ScriptEditorProps) {
                 top: Math.max(0, PAD + sig.line * LINE_H - scroll.top - 24)
               }}
             >
-              <span className="text-[color:var(--c-syn-fn)]">{sig.name}</span>(
+              <span className="text-syn-fn">{sig.name}</span>(
               {sig.params.map((pm, i) => {
                 const last = sig.params.length - 1
                 const active = i === sig.arg || (i === last && sig.arg > last && pm.includes('...'))
                 return (
                   <span key={i}>
-                    <span
-                      className={
-                        active ? 'font-bold text-[color:var(--c-strong)] underline' : undefined
-                      }
-                    >
+                    <span className={active ? 'font-bold text-strong underline' : undefined}>
                       {pm}
                     </span>
                     {i < last ? ', ' : ''}
@@ -404,9 +400,7 @@ export function ScriptEditor({ value, onChange, onRun }: ScriptEditorProps) {
                   }}
                   className={
                     'flex items-center gap-2 rounded-md px-2 py-0.5 ' +
-                    (i === popup.index
-                      ? 'bg-[color:var(--c-accent)]/20 text-[color:var(--c-strong)]'
-                      : 'text-[color:var(--c-fg)]')
+                    (i === popup.index ? 'bg-accent/20 text-strong' : 'text-fg')
                   }
                 >
                   <span className="w-3 shrink-0 text-center text-[9px] opacity-70">
@@ -435,7 +429,7 @@ export function ScriptEditor({ value, onChange, onRun }: ScriptEditorProps) {
           type="button"
           onClick={goToError}
           title="Jump to error"
-          className="flex items-center gap-2 border-t border-[color:var(--c-border)] bg-[color:var(--c-down)]/10 px-2 py-1 text-left font-mono text-[11px] text-[color:var(--c-down)] hover:bg-[color:var(--c-down)]/20"
+          className="flex items-center gap-2 border-t border-border bg-down/10 px-2 py-1 text-left font-mono text-[11px] text-down hover:bg-down/20"
         >
           <span className="shrink-0">
             {diag.line}:{diag.col}

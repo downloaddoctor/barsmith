@@ -82,7 +82,7 @@ export function Wheel({
           role="option"
           aria-selected={i.key === value}
           onClick={onTap}
-          className="block h-6 w-full snap-center truncate px-2 text-start text-sm font-semibold leading-6 text-[color:var(--c-fg)]"
+          className="block h-6 w-full snap-center truncate px-2 text-start text-sm font-semibold leading-6 text-fg"
         >
           {i.label}
         </button>

@@ -141,7 +141,7 @@ function Form({ alert }: { alert: PriceAlert }) {
                 useStore.getState().removePriceAlert(alert.id)
                 close()
               }}
-              className="rounded-lg border border-[color:var(--c-down)] p-2 text-[color:var(--c-down)] hover:bg-[color:var(--c-down)]/10"
+              className="rounded-lg border border-down p-2 text-down hover:bg-down/10"
             >
               <Icon name="trash-2" size={16} />
             </button>
@@ -150,12 +150,10 @@ function Form({ alert }: { alert: PriceAlert }) {
           onOk={save}
           okLabel="Save"
         >
-          <div className="grid grid-cols-[96px_1fr] items-start gap-x-3 gap-y-3 text-sm text-[color:var(--c-fg)]">
-            <span className="pt-2 text-[color:var(--c-fg2)]">Condition</span>
+          <div className="grid grid-cols-[96px_1fr] items-start gap-x-3 gap-y-3 text-sm text-fg">
+            <span className="pt-2 text-fg2">Condition</span>
             <div className="flex flex-col gap-2">
-              <div className="rounded-lg border border-[color:var(--c-border)] px-3 py-2 text-[color:var(--c-strong)]">
-                Price
-              </div>
+              <div className="rounded-lg border border-border px-3 py-2 text-strong">Price</div>
               <Dropdown
                 value={cond as string}
                 onChange={(v) => setCond(v as AlertCond)}
@@ -173,7 +171,7 @@ function Form({ alert }: { alert: PriceAlert }) {
               />
             </div>
 
-            <span className="pt-2 text-[color:var(--c-fg2)]">Trigger</span>
+            <span className="pt-2 text-fg2">Trigger</span>
             <Dropdown
               value={trigger as string}
               onChange={(v) => setTrigger(v as AlertTrigger)}
@@ -187,7 +185,7 @@ function Form({ alert }: { alert: PriceAlert }) {
               menuWidth={300}
             />
 
-            <span className="pt-2 text-[color:var(--c-fg2)]">Expiration</span>
+            <span className="pt-2 text-fg2">Expiration</span>
             <div className="flex flex-col gap-2">
               <Dropdown
                 value={expMode as string}
@@ -202,14 +200,14 @@ function Form({ alert }: { alert: PriceAlert }) {
               )}
             </div>
 
-            <span className="pt-2 text-[color:var(--c-fg2)]">Message</span>
+            <span className="pt-2 text-fg2">Message</span>
             <button
               type="button"
-              className="flex items-center justify-between py-2 text-left text-[color:var(--c-strong)]"
+              className="flex items-center justify-between py-2 text-left text-strong"
               onClick={() => setView('message')}
             >
               <span className="truncate">{alertMessage(draft)}</span>
-              <span className="ms-2 text-[color:var(--c-muted)]">›</span>
+              <span className="ms-2 text-muted">›</span>
             </button>
           </div>
         </Modal>
@@ -229,13 +227,13 @@ function Form({ alert }: { alert: PriceAlert }) {
           onOk={() => setView('main')}
           okLabel="Apply"
         >
-          <label className="block text-xs text-[color:var(--c-fg2)]">Alert name</label>
+          <label className="block text-xs text-fg2">Alert name</label>
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
             className={field + ' mt-1'}
           />
-          <label className="mt-4 block text-xs text-[color:var(--c-fg2)]">Message</label>
+          <label className="mt-4 block text-xs text-fg2">Message</label>
           <textarea
             value={message}
             placeholder={alertMessage({ ...draft, message: '' })}

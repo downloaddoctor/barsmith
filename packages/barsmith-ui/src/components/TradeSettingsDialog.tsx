@@ -5,8 +5,7 @@ import { DEFAULTS, useTradeSettings } from '../trading/tradeSettings'
 
 import { muted } from './uiTokens'
 const chip = (on: boolean) =>
-  'flex-1 rounded-md px-2 py-1.5 text-[11px] font-semibold ' +
-  (on ? 'bg-[color:var(--c-border)] text-[color:var(--c-fg)]' : muted)
+  'flex-1 rounded-md px-2 py-1.5 text-[11px] font-semibold ' + (on ? 'bg-border text-fg' : muted)
 
 /** Trading settings: paper account capital and the defaults the order panel starts with. */
 export function TradeSettingsDialog({ onClose }: { onClose: () => void }) {
@@ -87,7 +86,7 @@ export function TradeSettingsDialog({ onClose }: { onClose: () => void }) {
         </label>
         <div>
           <span className={'mb-1 block text-xs ' + muted}>Default product (live orders)</span>
-          <div className="flex rounded-lg border border-[color:var(--c-border)] bg-[color:var(--c-raised)] p-0.5">
+          <div className="flex rounded-lg border border-border bg-raised p-0.5">
             <button type="button" onClick={() => setProduct('I')} className={chip(product === 'I')}>
               Intraday
             </button>

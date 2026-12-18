@@ -24,7 +24,7 @@ export function useChartBench({ vpRef, barsRef, rendererRef, benchRef, onViewpor
     let btn: HTMLButtonElement | null = null
     const box = document.createElement('div')
     box.style.cssText =
-      'position:fixed;right:8px;bottom:40px;z-index:99;background:var(--c-bg);color:var(--c-fg);font:11px monospace;padding:6px 8px;border:1px solid var(--c-border);white-space:pre'
+      'position:fixed;right:8px;bottom:40px;z-index:99;background:var(--color-bg);color:var(--color-fg);font:11px monospace;padding:6px 8px;border:1px solid var(--color-border);white-space:pre'
     box.textContent = 'bench: warming up...'
     document.body.appendChild(box)
     const start = window.setTimeout(() => {
@@ -72,7 +72,7 @@ export function useChartBench({ vpRef, barsRef, rendererRef, benchRef, onViewpor
         btn = document.createElement('button')
         btn.textContent = 'Copy result'
         btn.style.cssText =
-          'position:fixed;right:8px;bottom:12px;z-index:99;background:var(--c-bg);color:var(--c-fg);font:11px monospace;padding:4px 8px;border:1px solid var(--c-border);border-radius:6px;cursor:pointer'
+          'position:fixed;right:8px;bottom:12px;z-index:99;background:var(--color-bg);color:var(--color-fg);font:11px monospace;padding:4px 8px;border:1px solid var(--color-border);border-radius:6px;cursor:pointer'
         btn.onclick = () => {
           const done = () => {
             if (btn) btn.textContent = 'Copied'

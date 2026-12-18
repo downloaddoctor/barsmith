@@ -33,7 +33,7 @@ const STEPS: Record<Broker, ReactNode[]> = {
         href="https://account.upstox.com/reports/trade"
         target="_blank"
         rel="noreferrer"
-        className="font-semibold text-[color:var(--c-accent)] underline"
+        className="font-semibold text-accent underline"
       >
         Upstox trade reports
       </a>
@@ -54,7 +54,7 @@ const STEPS: Record<Broker, ReactNode[]> = {
 function Heading({ n, children }: { n: number; children: ReactNode }) {
   return (
     <h3 className={'mb-2 flex items-center gap-2 text-sm ' + bold}>
-      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[color:var(--c-strong)] text-[11px] text-[color:var(--c-bg)]">
+      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-strong text-[11px] text-bg">
         {n}
       </span>
       {children}
@@ -155,8 +155,8 @@ export function OrdersDialog({ onClose }: { onClose: () => void }) {
               className={
                 'flex-1 rounded-lg border py-1.5 text-sm font-semibold ' +
                 (broker === b
-                  ? 'border-[color:var(--c-accent)] bg-[color:var(--c-raised)] ' + fg
-                  : line + ' hover:bg-[color:var(--c-hover2)] ' + muted)
+                  ? 'border-accent bg-raised ' + fg
+                  : line + ' hover:bg-hover2 ' + muted)
               }
             >
               {b}
@@ -183,18 +183,16 @@ export function OrdersDialog({ onClose }: { onClose: () => void }) {
           <Heading n={2}>Add the file here</Heading>
           <label
             className={
-              'group relative flex cursor-pointer flex-col items-center gap-3 rounded-lg border border-dashed px-4 py-6 text-center transition-colors focus-within:border-[color:var(--c-accent)] hover:border-[color:var(--c-accent)] hover:bg-[color:var(--c-hover2)] ' +
-              (over
-                ? 'border-[color:var(--c-accent)] bg-[color:var(--c-raised)]'
-                : line + ' bg-[color:var(--c-raised)]/40')
+              'group relative flex cursor-pointer flex-col items-center gap-3 rounded-lg border border-dashed px-4 py-6 text-center transition-colors focus-within:border-accent hover:border-accent hover:bg-hover2 ' +
+              (over ? 'border-accent bg-raised' : line + ' bg-raised/40')
             }
           >
             <span
               className={
-                'flex aspect-square h-11 min-h-11 w-11 min-w-11 shrink-0 items-center justify-center rounded-full border bg-[color:var(--c-bg)] transition-transform group-hover:-translate-y-0.5 ' +
+                'flex aspect-square h-11 min-h-11 w-11 min-w-11 shrink-0 items-center justify-center rounded-full border bg-bg transition-transform group-hover:-translate-y-0.5 ' +
                 line +
                 ' ' +
-                (over ? 'scale-110 text-[color:var(--c-accent)]' : fg)
+                (over ? 'scale-110 text-accent' : fg)
               }
             >
               <Icon name="upload" size={20} />
@@ -204,9 +202,8 @@ export function OrdersDialog({ onClose }: { onClose: () => void }) {
                 {busy ? 'Reading...' : over ? 'Release to add' : 'Drop files here'}
               </span>
               <span className={'text-xs ' + muted}>
-                or{' '}
-                <span className="font-semibold text-[color:var(--c-accent)] underline">browse</span>{' '}
-                from your device
+                or <span className="font-semibold text-accent underline">browse</span> from your
+                device
               </span>
             </span>
             <span className="flex items-center gap-1.5">
@@ -247,7 +244,7 @@ export function OrdersDialog({ onClose }: { onClose: () => void }) {
         </div>
 
         {errs.map((m) => (
-          <p key={m} className="mt-3 text-xs text-[color:var(--c-down)]">
+          <p key={m} className="mt-3 text-xs text-down">
             {m}
           </p>
         ))}

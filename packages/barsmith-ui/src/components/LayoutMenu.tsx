@@ -11,7 +11,7 @@ import { SectionRows, layoutRows } from './SectionRows'
 import { useStore } from '../state/store'
 
 const ACTION_BTN =
-  'invisible cursor-pointer text-[color:var(--c-muted)] hover:text-[color:var(--c-strong)] group-hover:visible max-md:visible'
+  'invisible cursor-pointer text-muted hover:text-strong group-hover:visible max-md:visible'
 
 /** TopBar layout switcher: each layout keeps its own drawings (per symbol) and indicators; a new one starts empty. */
 export function LayoutMenu({ block = false }: { block?: boolean }) {
@@ -60,8 +60,8 @@ export function LayoutMenu({ block = false }: { block?: boolean }) {
           block
             ? fieldCls() +
               ' flex !h-11 w-full items-center justify-between gap-2 text-start disabled:opacity-40'
-            : 'flex h-7 items-center gap-1.5 rounded-md border border-[color:var(--c-border)] px-2 text-xs text-[color:var(--c-fg)] hover:bg-[color:var(--c-border)] disabled:opacity-40 ' +
-              (open ? 'bg-[color:var(--c-border)]' : '')
+            : 'flex h-7 items-center gap-1.5 rounded-md border border-border px-2 text-xs text-fg hover:bg-border disabled:opacity-40 ' +
+              (open ? 'bg-border' : '')
         }
       >
         <span className="flex min-w-0 items-center gap-1.5">
@@ -162,7 +162,7 @@ export function LayoutMenu({ block = false }: { block?: boolean }) {
             <button
               type="button"
               onClick={add}
-              className="h-7 rounded-md border border-[color:var(--c-border)] px-2 text-[11px] text-[color:var(--c-fg)] hover:bg-[color:var(--c-border)]"
+              className="h-7 rounded-md border border-border px-2 text-[11px] text-fg hover:bg-border"
             >
               Create
             </button>
@@ -224,7 +224,7 @@ function LayoutDetails({ id }: { id: string }) {
   return (
     <div className="scroll-area mt-3 max-h-64 overflow-auto">
       {rows.length === 0 ? (
-        <p className="px-2 py-1.5 text-xs text-[color:var(--c-muted)]">The layout is empty.</p>
+        <p className="px-2 py-1.5 text-xs text-muted">The layout is empty.</p>
       ) : (
         <SectionRows rows={rows} />
       )}

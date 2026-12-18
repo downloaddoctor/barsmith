@@ -36,9 +36,7 @@ export function TextTab({ tool, draft, setDraft, setStyle }: TabProps) {
           onClick={() => setStyle({ bold: !st.bold })}
           className={
             'h-9 w-9 rounded-md border text-xs font-bold ' +
-            (st.bold
-              ? 'border-[color:var(--c-accent)] text-[color:var(--c-fg)]'
-              : 'border-[color:var(--c-border)] text-[color:var(--c-muted)] hover:border-[color:var(--c-border2)]')
+            (st.bold ? 'border-accent text-fg' : 'border-border text-muted hover:border-border2')
           }
         >
           B
@@ -48,9 +46,7 @@ export function TextTab({ tool, draft, setDraft, setStyle }: TabProps) {
           onClick={() => setStyle({ italic: !st.italic })}
           className={
             'h-9 w-9 rounded-md border text-xs italic ' +
-            (st.italic
-              ? 'border-[color:var(--c-accent)] text-[color:var(--c-fg)]'
-              : 'border-[color:var(--c-border)] text-[color:var(--c-muted)] hover:border-[color:var(--c-border2)]')
+            (st.italic ? 'border-accent text-fg' : 'border-border text-muted hover:border-border2')
           }
         >
           I
@@ -98,9 +94,7 @@ export function CoordsTab({ tool, draft, setDraft }: TabProps) {
     <>
       {draft.points.map((p, i) => (
         <div key={i} className="flex flex-col gap-2">
-          <span className="text-[11px] uppercase tracking-wide text-[color:var(--c-muted)]">
-            Point {i + 1}
-          </span>
+          <span className="text-[11px] uppercase tracking-wide text-muted">Point {i + 1}</span>
           {tool !== 'vline' && (
             <Row label="Price">
               <input

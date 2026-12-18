@@ -10,7 +10,7 @@ import { muted } from './uiTokens'
 const rowAction = 'rounded p-1 ' + muted
 // the buttons show on hover, over the figure; touch screens have no hover, so there they sit beside it
 const rowActions =
-  'invisible flex items-center rounded-md bg-[color:var(--c-raised)] group-focus-within:visible group-hover:visible max-md:visible max-md:bg-transparent'
+  'invisible flex items-center rounded-md bg-raised group-focus-within:visible group-hover:visible max-md:visible max-md:bg-transparent'
 
 /**
  * One row per account, the same in every account menu: pick it, its settings, its delete / log out.
@@ -43,9 +43,7 @@ export function useAccountItems(rows: AccountRow[], close: () => void, shown?: n
           <span
             className={
               'flex h-7 w-7 items-center justify-center rounded-full text-xs font-semibold ' +
-              (r.active
-                ? 'bg-[color:var(--c-accent)] text-[color:var(--c-on-accent)]'
-                : 'bg-[color:var(--c-raised)] text-[color:var(--c-fg)]')
+              (r.active ? 'bg-accent text-on-accent' : 'bg-raised text-fg')
             }
           >
             {r.name.slice(0, 1).toUpperCase()}
@@ -65,7 +63,7 @@ export function useAccountItems(rows: AccountRow[], close: () => void, shown?: n
                     r.select()
                     setSettings(true)
                   })}
-                  className={rowAction + ' hover:text-[color:var(--c-fg)]'}
+                  className={rowAction + ' hover:text-fg'}
                 >
                   <Icon name="settings" size={14} />
                 </button>
@@ -76,7 +74,7 @@ export function useAccountItems(rows: AccountRow[], close: () => void, shown?: n
                   title={r.remove.label}
                   aria-label={r.remove.label + ' ' + r.name}
                   onClick={pick(() => setRemoving(r.id))}
-                  className={rowAction + ' hover:text-[color:var(--c-down)]'}
+                  className={rowAction + ' hover:text-down'}
                 >
                   <Icon name={r.remove.icon} size={14} />
                 </button>
@@ -124,7 +122,7 @@ export function useAccountItems(rows: AccountRow[], close: () => void, shown?: n
           width="w-80"
           align="center"
         >
-          <p className="text-sm text-[color:var(--c-fg)]">
+          <p className="text-sm text-fg">
             {doomed.name}: {doomed.remove.warning}
           </p>
         </Modal>

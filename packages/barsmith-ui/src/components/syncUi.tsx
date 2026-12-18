@@ -9,15 +9,11 @@ import { muted, fg, line, bold } from './uiTokens'
 export { muted, fg, line, bold }
 
 export const primary =
-  'h-8 shrink-0 rounded-md bg-[color:var(--c-strong)] px-3 text-xs font-semibold text-[color:var(--c-bg)] hover:bg-[color:var(--c-fg)] disabled:opacity-40'
+  'h-8 shrink-0 rounded-md bg-strong px-3 text-xs font-semibold text-bg hover:bg-fg disabled:opacity-40'
 export const ghost = GHOST_BTN + ' !h-8 shrink-0'
-export const box = (hi?: boolean) =>
-  'rounded-lg border ' + (hi ? 'border-[color:var(--c-accent)]' : line)
+export const box = (hi?: boolean) => 'rounded-lg border ' + (hi ? 'border-accent' : line)
 export const pick = (on: boolean) =>
-  'rounded-lg border ' +
-  (on
-    ? 'border-[color:var(--c-accent)] bg-[color:var(--c-raised)] ' + fg
-    : line + ' hover:bg-[color:var(--c-hover2)] ' + muted)
+  'rounded-lg border ' + (on ? 'border-accent bg-raised ' + fg : line + ' hover:bg-hover2 ' + muted)
 
 export const MODES: { id: Mode; title: string; text: string; icon: string }[] = [
   {
@@ -79,12 +75,12 @@ export function Heading({ children }: { children: ReactNode }) {
 
 export function Avatar({ name, on }: { name: string; on?: boolean }) {
   return (
-    <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[color:var(--c-raised)]">
+    <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-raised">
       <Icon name={kindIcon(name)} size={20} />
       {on !== undefined && (
         <span
-          className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full ring-2 ring-[color:var(--c-bg)]"
-          style={{ background: on ? 'var(--c-up)' : 'var(--c-muted)' }}
+          className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full ring-2 ring-bg"
+          style={{ background: on ? 'var(--color-up)' : 'var(--color-muted)' }}
         />
       )}
     </span>

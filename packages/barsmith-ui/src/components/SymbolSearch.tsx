@@ -54,12 +54,12 @@ const TYPE_TAG: Record<string, string> = {
 }
 
 const COLORS = [
-  'var(--c-accent)',
-  'var(--c-up)',
-  'var(--c-down)',
-  'var(--c-purple)',
-  'var(--c-orange)',
-  'var(--c-cyan)'
+  'var(--color-accent)',
+  'var(--color-up)',
+  'var(--color-down)',
+  'var(--color-purple)',
+  'var(--color-orange)',
+  'var(--color-cyan)'
 ]
 
 function badgeColor(s: string): string {
@@ -76,7 +76,7 @@ function highlight(text: string, q: string): ReactNode {
   return (
     <>
       {text.slice(0, i)}
-      <span className="rounded-sm bg-[color:var(--c-accent)]/30 text-[color:var(--c-strong)]">
+      <span className="rounded-sm bg-accent/30 text-strong">
         {text.slice(i, i + needle.length)}
       </span>
       {text.slice(i + needle.length)}
@@ -86,7 +86,7 @@ function highlight(text: string, q: string): ReactNode {
 
 function Kbd({ children }: { children: ReactNode }) {
   return (
-    <span className="rounded-md border border-[color:var(--c-border)] bg-[color:var(--c-hover2)] px-1.5 py-px text-[10px] font-medium text-[color:var(--c-fg)]">
+    <span className="rounded-md border border-border bg-hover2 px-1.5 py-px text-[10px] font-medium text-fg">
       {children}
     </span>
   )
@@ -204,24 +204,24 @@ export function SymbolSearch({ onPick, onClose, initial, action = 'open' }: Symb
       onMouseDown={onClose}
     >
       <div
-        className="flex h-[78vh] max-md:h-[80dvh] w-[680px] max-w-[94vw] flex-col overflow-hidden rounded-2xl border border-[color:var(--c-border)] max-md:w-full max-md:max-w-full max-md:rounded-b-none max-md:rounded-t-2xl max-md:border-b-0 max-md:pb-[env(safe-area-inset-bottom)] bg-[color:var(--c-bg)] op-shadow-panel"
+        className="flex h-[78vh] max-md:h-[80dvh] w-[680px] max-w-[94vw] flex-col overflow-hidden rounded-2xl border border-border max-md:w-full max-md:max-w-full max-md:rounded-b-none max-md:rounded-t-2xl max-md:border-b-0 max-md:pb-[env(safe-area-inset-bottom)] bg-bg op-shadow-panel"
         onMouseDown={(e) => e.stopPropagation()}
       >
-        <div className="mx-auto mt-2 h-1 w-9 shrink-0 rounded-full bg-[color:var(--c-border2)] md:hidden" />
-        <div className="flex items-center justify-between border-b border-[color:var(--c-line)] px-4 pb-2 pt-3 max-md:px-3 max-md:pt-1">
-          <div className="text-base font-semibold text-[color:var(--c-strong)]">Symbol Search</div>
+        <div className="mx-auto mt-2 h-1 w-9 shrink-0 rounded-full bg-border2 md:hidden" />
+        <div className="flex items-center justify-between border-b border-line px-4 pb-2 pt-3 max-md:px-3 max-md:pt-1">
+          <div className="text-base font-semibold text-strong">Symbol Search</div>
           <button
             type="button"
             onClick={onClose}
             title="Close [Esc]"
-            className="flex h-9 w-9 items-center justify-center rounded-md text-lg leading-none text-[color:var(--c-muted)] hover:bg-[color:var(--c-hover2)] hover:text-[color:var(--c-fg)]"
+            className="flex h-9 w-9 items-center justify-center rounded-md text-lg leading-none text-muted hover:bg-hover2 hover:text-fg"
           >
             {'\u00d7'}
           </button>
         </div>
         <div className="px-3 pt-3">
-          <div className="flex items-center gap-3 rounded-md border border-[color:var(--c-border)] bg-[color:var(--c-bg)] h-10 px-3 focus-within:border-[color:var(--c-accent)]">
-            <Icon name="search" size={20} className="shrink-0 text-[color:var(--c-muted)]" />
+          <div className="flex items-center gap-3 rounded-md border border-border bg-bg h-10 px-3 focus-within:border-accent">
+            <Icon name="search" size={20} className="shrink-0 text-muted" />
             <input
               ref={inputRef}
               value={query}
@@ -234,10 +234,10 @@ export function SymbolSearch({ onPick, onClose, initial, action = 'open' }: Symb
               spellCheck={false}
               autoComplete="off"
               style={{ outline: 'none', boxShadow: 'none' }}
-              className="w-full border-0 bg-transparent text-base text-[color:var(--c-fg)] placeholder:text-[color:var(--c-muted)]"
+              className="w-full border-0 bg-transparent text-base text-fg placeholder:text-muted"
             />
             {busy && (
-              <span className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-[color:var(--c-border)] border-t-[color:var(--c-accent)]" />
+              <span className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-border border-t-accent" />
             )}
             {query && (
               <button
@@ -246,7 +246,7 @@ export function SymbolSearch({ onPick, onClose, initial, action = 'open' }: Symb
                   setQuery('')
                   inputRef.current?.focus()
                 }}
-                className="shrink-0 rounded-md px-2 py-0.5 text-xs text-[color:var(--c-muted)] hover:bg-[color:var(--c-hover2)] hover:text-[color:var(--c-fg)]"
+                className="shrink-0 rounded-md px-2 py-0.5 text-xs text-muted hover:bg-hover2 hover:text-fg"
               >
                 Clear
               </button>
@@ -269,8 +269,8 @@ export function SymbolSearch({ onPick, onClose, initial, action = 'open' }: Symb
                 className={
                   'flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-4 text-xs leading-none transition-colors ' +
                   (c === cat
-                    ? 'border-[color:var(--c-accent)] bg-[color:var(--c-accent)]/20 font-medium text-[color:var(--c-strong)]'
-                    : 'border-[color:var(--c-border)] text-[color:var(--c-fg)] hover:bg-[color:var(--c-border)]') +
+                    ? 'border-accent bg-accent/20 font-medium text-strong'
+                    : 'border-border text-fg hover:bg-border') +
                   (off && c !== cat ? ' opacity-40' : '')
                 }
               >
@@ -279,9 +279,7 @@ export function SymbolSearch({ onPick, onClose, initial, action = 'open' }: Symb
                   <span
                     className={
                       'rounded-full px-1.5 py-0.5 text-[10px] font-semibold leading-none ' +
-                      (c === cat
-                        ? 'bg-[color:var(--c-border)] text-[color:var(--c-fg)]'
-                        : 'bg-[color:var(--c-border)] text-[color:var(--c-muted)]')
+                      (c === cat ? 'bg-border text-fg' : 'bg-border text-muted')
                     }
                   >
                     {n}
@@ -296,24 +294,22 @@ export function SymbolSearch({ onPick, onClose, initial, action = 'open' }: Symb
           className="min-h-[160px] flex-1 overflow-auto scroll-area px-3 pb-4 max-md:pb-3"
         >
           {!q && (
-            <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-[color:var(--c-border)] px-4 py-6 text-center">
-              <Icon name="search" size={28} className="text-[color:var(--c-border2)]" />
-              <div className="text-sm text-[color:var(--c-muted)]">
+            <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-border px-4 py-6 text-center">
+              <Icon name="search" size={28} className="text-border2" />
+              <div className="text-sm text-muted">
                 Start typing to search stocks, crypto, funds and more
               </div>
             </div>
           )}
           {q && busy && shown.length === 0 && (
-            <div className="px-5 py-8 text-center text-sm text-[color:var(--c-muted)]">
-              Searching...
-            </div>
+            <div className="px-5 py-8 text-center text-sm text-muted">Searching...</div>
           )}
           {q && !busy && shown.length === 0 && (
             <div className="flex flex-col items-center gap-1 px-4 py-10 text-center">
-              <div className="text-sm text-[color:var(--c-fg)]">
+              <div className="text-sm text-fg">
                 {errors.length ? 'Search failed' : 'No results'}
               </div>
-              <div className="text-xs text-[color:var(--c-muted)]">
+              <div className="text-xs text-muted">
                 {errors.length
                   ? 'Could not reach: ' + errors.join(', ')
                   : cat === 'All'
@@ -326,10 +322,7 @@ export function SymbolSearch({ onPick, onClose, initial, action = 'open' }: Symb
             const expanded = open.has(g.key)
             const list = expanded ? g.items : g.items.slice(0, 1)
             return (
-              <div
-                key={g.key}
-                className="mb-2 overflow-hidden rounded-lg border border-[color:var(--c-border)]"
-              >
+              <div key={g.key} className="mb-2 overflow-hidden rounded-lg border border-border">
                 {list.map((h, k) => {
                   const i = rows.indexOf(h)
                   const base = h.label.split('/')[0]
@@ -345,12 +338,12 @@ export function SymbolSearch({ onPick, onClose, initial, action = 'open' }: Symb
                       onClick={() => pick(h)}
                       className={
                         'relative flex w-full items-center gap-3 px-3 py-2 text-start transition-colors ' +
-                        (active ? 'bg-[color:var(--c-hover2)]' : '')
+                        (active ? 'bg-hover2' : '')
                       }
                     >
                       {head ? (
                         <span
-                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold text-[color:var(--c-strong)] shadow-inner"
+                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold text-strong shadow-inner"
                           style={{ background: badgeColor(base) }}
                         >
                           {base.slice(0, 2).toUpperCase()}
@@ -360,7 +353,7 @@ export function SymbolSearch({ onPick, onClose, initial, action = 'open' }: Symb
                       )}
                       <span className="min-w-0 flex-1">
                         <span className="flex items-center gap-1.5">
-                          <span className="truncate text-sm font-semibold text-[color:var(--c-fg)]">
+                          <span className="truncate text-sm font-semibold text-fg">
                             {highlight(h.label, q)}
                           </span>
                           <span
@@ -372,20 +365,20 @@ export function SymbolSearch({ onPick, onClose, initial, action = 'open' }: Symb
                               e.stopPropagation()
                               toggleWatch(instrumentId(h.providerId, h.id))
                             }}
-                            className="flex h-4 w-4 items-center justify-center rounded-md text-[color:var(--c-muted)] hover:bg-[color:var(--c-border)] hover:text-[color:var(--c-fg)]"
+                            className="flex h-4 w-4 items-center justify-center rounded-md text-muted hover:bg-border hover:text-fg"
                           >
                             <Icon
                               name="star"
                               size={14}
-                              className={watched ? 'fill-current text-[color:var(--c-fg)]' : ''}
+                              className={watched ? 'fill-current text-fg' : ''}
                             />
                           </span>
                         </span>
 
-                        <span className="flex items-center gap-2 text-xs text-[color:var(--c-muted)]">
+                        <span className="flex items-center gap-2 text-xs text-muted">
                           <span className="truncate">{highlight(h.name ?? h.label, q)}</span>
                           {h.type && TYPE_TAG[h.type] && (
-                            <span className="shrink-0 rounded-md bg-[color:var(--c-border)] px-1.5 py-px text-[10px] font-semibold tracking-wide text-[color:var(--c-muted)]">
+                            <span className="shrink-0 rounded-md bg-border px-1.5 py-px text-[10px] font-semibold tracking-wide text-muted">
                               {TYPE_TAG[h.type]}
                             </span>
                           )}
@@ -393,7 +386,7 @@ export function SymbolSearch({ onPick, onClose, initial, action = 'open' }: Symb
                       </span>
                       <span className="flex shrink-0 items-center gap-2">
                         {h.exchange && h.exchange !== h.providerName.split(' ')[0] && (
-                          <span className="text-xs text-[color:var(--c-muted)]">{h.exchange}</span>
+                          <span className="text-xs text-muted">{h.exchange}</span>
                         )}
                         {head && g.items.length > 1 && (
                           <span
@@ -404,7 +397,7 @@ export function SymbolSearch({ onPick, onClose, initial, action = 'open' }: Symb
                               e.stopPropagation()
                               toggle(g.key)
                             }}
-                            className="rounded-full border border-[color:var(--c-border)] px-2 py-0.5 text-xs text-[color:var(--c-fg)] hover:bg-[color:var(--c-border)]"
+                            className="rounded-full border border-border px-2 py-0.5 text-xs text-fg hover:bg-border"
                           >
                             {'+' + (g.items.length - 1) + (expanded ? ' ▴' : ' ▾')}
                           </span>
@@ -418,12 +411,12 @@ export function SymbolSearch({ onPick, onClose, initial, action = 'open' }: Symb
             )
           })}
           {errors.length > 0 && shown.length > 0 && (
-            <div className="px-5 py-1.5 text-xs text-[color:var(--c-muted)]">
+            <div className="px-5 py-1.5 text-xs text-muted">
               Some sources failed: {errors.join(', ')}
             </div>
           )}
         </div>
-        <div className="flex items-center gap-4 border-t border-[color:var(--c-border)] bg-[color:var(--c-bg)] px-5 py-2 text-[11px] text-[color:var(--c-muted)] max-md:hidden">
+        <div className="flex items-center gap-4 border-t border-border bg-bg px-5 py-2 text-[11px] text-muted max-md:hidden">
           <span className="flex items-center gap-1">
             <Kbd>{'\u2191'}</Kbd>
             <Kbd>{'\u2193'}</Kbd> navigate

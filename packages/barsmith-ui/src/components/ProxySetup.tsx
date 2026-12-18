@@ -129,7 +129,7 @@ function save(name: string, text: string): void {
 function Heading({ n, children }: { n: number; children: ReactNode }) {
   return (
     <h3 className={'mb-2 flex items-center gap-2 text-sm ' + bold}>
-      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[color:var(--c-strong)] text-[11px] text-[color:var(--c-bg)]">
+      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-strong text-[11px] text-bg">
         {n}
       </span>
       {children}
@@ -142,8 +142,7 @@ function Cmd({ text }: { text: string }) {
   return (
     <div
       className={
-        'mt-1.5 flex items-center gap-2 rounded-md border bg-[color:var(--c-raised)] py-1 pe-1 ps-2.5 ' +
-        line
+        'mt-1.5 flex items-center gap-2 rounded-md border bg-raised py-1 pe-1 ps-2.5 ' + line
       }
     >
       <code
@@ -154,7 +153,7 @@ function Cmd({ text }: { text: string }) {
       <button
         type="button"
         title="Copy"
-        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md hover:bg-[color:var(--c-border)]"
+        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md hover:bg-border"
         onClick={() => {
           void navigator.clipboard?.writeText(text)
           setDone(true)
@@ -164,7 +163,7 @@ function Cmd({ text }: { text: string }) {
         <Icon
           name={done ? 'check' : 'copy'}
           size={13}
-          style={done ? { color: 'var(--c-up)' } : undefined}
+          style={done ? { color: 'var(--color-up)' } : undefined}
         />
       </button>
     </div>
@@ -184,7 +183,7 @@ function Promises() {
     <div className={'grid grid-cols-2 gap-x-4 gap-y-2 rounded-lg border p-3 ' + line}>
       {PROMISES.map((p) => (
         <div key={p.title} className="flex items-start gap-2">
-          <Icon name={p.icon} size={14} className="mt-0.5 shrink-0 text-[color:var(--c-accent)]" />
+          <Icon name={p.icon} size={14} className="mt-0.5 shrink-0 text-accent" />
           <div className="min-w-0">
             <div className={'text-xs ' + bold}>{p.title}</div>
             <div className={'text-[11px] leading-4 ' + muted}>{p.text}</div>
@@ -214,12 +213,12 @@ export function ProxyModal({ onClose }: { onClose: () => void }) {
     >
       <div className={'flex flex-col gap-5 text-xs max-md:gap-3 ' + fg}>
         <div className={'flex items-center gap-3 rounded-lg border p-3 ' + line}>
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[color:var(--c-raised)]">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-raised">
             <ProxyIcon state={state} size={22} />
           </span>
           <div className="min-w-0 flex-1">
             <div className={'flex items-center gap-1.5 text-sm ' + bold}>
-              {up && <Icon name="check" size={14} style={{ color: 'var(--c-up)' }} />}
+              {up && <Icon name="check" size={14} style={{ color: 'var(--color-up)' }} />}
               {up ? 'Proxy connected' : lost ? 'Proxy disconnected' : 'Proxy not connected'}
             </div>
             <div className={'mt-0.5 text-[11px] ' + muted}>
@@ -263,9 +262,7 @@ export function ProxyModal({ onClose }: { onClose: () => void }) {
                 onClick={() => setOs(k)}
                 className={
                   'flex flex-1 flex-col items-center gap-1 rounded-lg border py-2 text-[11px] font-semibold ' +
-                  (os === k
-                    ? 'border-[color:var(--c-accent)] bg-[color:var(--c-raised)] ' + fg
-                    : line + ' hover:bg-[color:var(--c-hover2)] ' + muted)
+                  (os === k ? 'border-accent bg-raised ' + fg : line + ' hover:bg-hover2 ' + muted)
                 }
               >
                 <Icon name={LAUNCHERS[k].icon} size={16} />
@@ -280,7 +277,7 @@ export function ProxyModal({ onClose }: { onClose: () => void }) {
           <button
             type="button"
             onClick={() => save(l.name, l.text)}
-            className="mb-3 flex h-9 w-full items-center justify-center gap-2 rounded-md bg-[color:var(--c-strong)] text-xs font-semibold text-[color:var(--c-bg)] hover:bg-[color:var(--c-fg)]"
+            className="mb-3 flex h-9 w-full items-center justify-center gap-2 rounded-md bg-strong text-xs font-semibold text-bg hover:bg-fg"
           >
             <Icon name="download" size={14} />
             Download {l.name}
@@ -309,10 +306,7 @@ export function ProxyModal({ onClose }: { onClose: () => void }) {
           <Heading n={3}>Then use the app</Heading>
           <p className={muted}>
             Stay on this page and it connects by itself, or open{' '}
-            <a
-              href="http://localhost:24730"
-              className="font-semibold text-[color:var(--c-accent)] underline"
-            >
+            <a href="http://localhost:24730" className="font-semibold text-accent underline">
               localhost:24730
             </a>{' '}
             (24731 if taken; the launcher prints the address). The local copy works offline after

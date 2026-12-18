@@ -18,7 +18,7 @@ export const fromLocal = (s: string) => Math.floor(new Date(s).getTime() / 1000)
 export function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex items-center gap-3">
-      <span className="w-24 shrink-0 text-xs text-[color:var(--c-fg)]">{label}</span>
+      <span className="w-24 shrink-0 text-xs text-fg">{label}</span>
       <div className="flex flex-1 items-center gap-2">{children}</div>
     </div>
   )
@@ -34,7 +34,7 @@ export function Check({
   label?: string
 }) {
   return (
-    <label className="flex items-center gap-2 text-xs text-[color:var(--c-fg)]">
+    <label className="flex items-center gap-2 text-xs text-fg">
       <input
         type="checkbox"
         checked={checked}

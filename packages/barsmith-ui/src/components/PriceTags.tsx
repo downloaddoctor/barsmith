@@ -45,17 +45,20 @@ export function PriceTags({
         const tag = (bar: Bar, filled: boolean, sub: string) => {
           const frac = (bar.close - viewport.bottom) / span
           if (!Number.isFinite(frac) || frac < 0 || frac > 1) return
-          const color = cssColor(ctx, bar.close >= bar.open ? 'var(--c-up)' : 'var(--c-down)')
+          const color = cssColor(
+            ctx,
+            bar.close >= bar.open ? 'var(--color-up)' : 'var(--color-down)'
+          )
           const h = sub ? 30 : 18
           const top = (1 - frac) * height - h / 2
-          ctx.fillStyle = filled ? color : cssColor(ctx, 'var(--c-bg)')
+          ctx.fillStyle = filled ? color : cssColor(ctx, 'var(--color-bg)')
           ctx.fillRect(0, top, width, h)
           if (!filled) {
             ctx.strokeStyle = color
             ctx.lineWidth = 1
             ctx.strokeRect(0.5, top + 0.5, width - 1, h - 1)
           }
-          ctx.fillStyle = filled ? cssColor(ctx, 'var(--c-on-accent)') : color
+          ctx.fillStyle = filled ? cssColor(ctx, 'var(--color-on-accent)') : color
           ctx.font = '600 11px ' + family
           ctx.fillText(formatPrice(bar.close), 9, top + 9)
           if (!sub) return

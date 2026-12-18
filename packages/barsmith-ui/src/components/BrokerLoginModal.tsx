@@ -18,7 +18,7 @@ export function BrokerLoginModal({ id, onClose }: { id: string; onClose: () => v
     >
       <div className="mb-3 flex items-center gap-3">
         <ProviderIcon id={api.id} name={name} size={36} />
-        <p className="text-xs text-[color:var(--c-muted)]">
+        <p className="text-xs text-muted">
           The login stays on this device and the account is added to your account list.
         </p>
       </div>

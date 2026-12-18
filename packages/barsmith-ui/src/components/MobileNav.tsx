@@ -122,10 +122,10 @@ export function MobileNav(p: MobileNavProps) {
     (i) => i.sec === p.timeframe || s.favIntervals.includes(i.sec)
   ).map((i) => ({ key: String(i.sec), label: i.label }))
   const stripBtn =
-    'flex h-10 min-w-10 shrink-0 items-center justify-center gap-1 rounded-md px-2 text-sm font-semibold text-[color:var(--c-fg)] disabled:opacity-30'
+    'flex h-10 min-w-10 shrink-0 items-center justify-center gap-1 rounded-md px-2 text-sm font-semibold text-fg disabled:opacity-30'
   return (
-    <div className="order-3 shrink-0 bg-[color:var(--c-bg)] md:hidden">
-      <div className="relative z-[var(--z-phone-nav)] box-content flex h-11 items-center gap-1 border-t border-[color:var(--c-border)] px-1 pb-[env(safe-area-inset-bottom)]">
+    <div className="order-3 shrink-0 bg-bg md:hidden">
+      <div className="relative z-[var(--z-phone-nav)] box-content flex h-11 items-center gap-1 border-t border-border px-1 pb-[env(safe-area-inset-bottom)]">
         <Wheel
           label="Watchlist symbol"
           className="min-w-0 flex-1"
@@ -272,12 +272,12 @@ export function MobileNav(p: MobileNavProps) {
           <button
             type="button"
             onClick={run(() => s.setCanvasSettingsOpen(true))}
-            className="flex min-h-11 w-full items-center justify-between rounded-lg border border-[color:var(--c-border)] px-3 text-xs text-[color:var(--c-fg)]"
+            className="flex min-h-11 w-full items-center justify-between rounded-lg border border-border px-3 text-xs text-fg"
           >
             Chart settings
             <Icon name="settings" size={16} />
           </button>
-          <label className="mt-2 flex min-h-11 items-center justify-between rounded-lg border border-[color:var(--c-border)] px-3 text-xs text-[color:var(--c-fg)]">
+          <label className="mt-2 flex min-h-11 items-center justify-between rounded-lg border border-border px-3 text-xs text-fg">
             Dark theme
             <input
               type="checkbox"

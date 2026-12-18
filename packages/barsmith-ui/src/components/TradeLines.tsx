@@ -135,9 +135,9 @@ function TradeLinesView({
         gain === null
           ? '...'
           : (gain >= 0 ? '+' : '-') + formatPrice(Math.abs(gain)) + ' ' + currency,
-      labelColor: gain === null ? undefined : gain >= 0 ? 'var(--c-up)' : 'var(--c-down)',
+      labelColor: gain === null ? undefined : gain >= 0 ? 'var(--color-up)' : 'var(--color-down)',
       price: pos.avg,
-      color: side === 'BUY' ? 'var(--c-accent)' : 'var(--c-down)',
+      color: side === 'BUY' ? 'var(--color-accent)' : 'var(--color-down)',
       sl: pos.sl,
       tp: pos.tp,
       remove:
@@ -204,9 +204,9 @@ function TradeLinesView({
       side,
       qty: Math.abs(net),
       label: gain === null ? '...' : (gain >= 0 ? '+' : '-') + formatPrice(Math.abs(gain)) + ' INR',
-      labelColor: gain === null ? undefined : gain >= 0 ? 'var(--c-up)' : 'var(--c-down)',
+      labelColor: gain === null ? undefined : gain >= 0 ? 'var(--color-up)' : 'var(--color-down)',
       price: livePos.avg,
-      color: side === 'BUY' ? 'var(--c-accent)' : 'var(--c-down)',
+      color: side === 'BUY' ? 'var(--color-accent)' : 'var(--color-down)',
       sl: slOrder?.price ?? undefined,
       tp: tpOrder?.price ?? undefined,
       noLevels: plain,
@@ -301,7 +301,7 @@ function TradeLinesView({
         label:
           (side === 'BUY' ? 'Buy ' : 'Sell ') + (o.detail.split(' · ')[0] || 'order').toLowerCase(),
         price: o.price!,
-        color: side === 'BUY' ? 'var(--c-accent)' : 'var(--c-down)',
+        color: side === 'BUY' ? 'var(--color-accent)' : 'var(--color-down)',
         noLevels: true,
         remove: () =>
           setAsk({
@@ -332,9 +332,9 @@ function TradeLinesView({
       qty: Math.abs(Math.round(imp.net * 100) / 100),
       label:
         gain === null ? '...' : (gain >= 0 ? '+' : '-') + formatPrice(Math.abs(gain)) + ' ' + ccy,
-      labelColor: gain === null ? undefined : gain >= 0 ? 'var(--c-up)' : 'var(--c-down)',
+      labelColor: gain === null ? undefined : gain >= 0 ? 'var(--color-up)' : 'var(--color-down)',
       price: imp.avg,
-      color: side === 'BUY' ? 'var(--c-accent)' : 'var(--c-down)',
+      color: side === 'BUY' ? 'var(--color-accent)' : 'var(--color-down)',
       noLevels: true,
       setLevel: () => {}
     })
@@ -359,7 +359,7 @@ function TradeLinesView({
         qty: o.qty,
         label: (o.side === 'BUY' ? 'Buy ' : 'Sell ') + kind,
         price: o.price,
-        color: o.side === 'BUY' ? 'var(--c-accent)' : 'var(--c-down)',
+        color: o.side === 'BUY' ? 'var(--color-accent)' : 'var(--color-down)',
         sl: o.sl,
         tp: o.tp,
         labelAt: (v) =>
@@ -416,7 +416,7 @@ function TradeLinesView({
           (mine.side === 'BUY' ? 'buy ' : 'sell ') +
           mine.type.toLowerCase(),
         price,
-        color: mine.side === 'BUY' ? 'var(--c-accent)' : 'var(--c-down)',
+        color: mine.side === 'BUY' ? 'var(--color-accent)' : 'var(--color-down)',
         sl: mine.sl,
         tp: mine.tp,
         remove: () => setDraft(null),

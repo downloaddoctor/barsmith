@@ -21,7 +21,7 @@ interface DropdownProps<T extends string | number> {
   ariaLabel?: string
   // also show the selected option's hint on the closed button
   showHint?: boolean
-  // 'field' = same box as the dialog text inputs (fieldCls: rounded-md, --c-border border, text-xs)
+  // 'field' = same box as the dialog text inputs (fieldCls: rounded-md, --color-border border, text-xs)
   variant?: 'compact' | 'field' | 'bare'
 }
 
@@ -101,11 +101,9 @@ export function Dropdown<T extends string | number>({
       >
         <span className="truncate">{cur?.label ?? ''}</span>
         {showHint && cur?.hint && (
-          <span className="ms-auto shrink-0 text-[11px] text-[color:var(--c-muted)]">
-            {cur.hint}
-          </span>
+          <span className="ms-auto shrink-0 text-[11px] text-muted">{cur.hint}</span>
         )}
-        <span className="shrink-0 text-[color:var(--c-muted)]">▾</span>
+        <span className="shrink-0 text-muted">▾</span>
       </button>
       {open && (
         <div
@@ -136,9 +134,7 @@ export function Dropdown<T extends string | number>({
                 aria-selected={o.value === value}
                 className={
                   'block w-full cursor-pointer rounded-md px-3 py-1.5 text-left transition-colors ' +
-                  (o.value === value
-                    ? 'bg-[color:var(--c-accent)]/20 text-[color:var(--c-fg)]'
-                    : 'text-[color:var(--c-fg)] hover:bg-[color:var(--c-border)]')
+                  (o.value === value ? 'bg-accent/20 text-fg' : 'text-fg hover:bg-border')
                 }
                 onClick={() => {
                   onChange(o.value)
@@ -149,20 +145,13 @@ export function Dropdown<T extends string | number>({
                   <span className="text-xs font-semibold">{o.label}</span>
                   {o.hint && (
                     <span
-                      className={
-                        'text-[11px] ' +
-                        (o.value === value
-                          ? 'text-[color:var(--c-fg2)]'
-                          : 'text-[color:var(--c-muted)]')
-                      }
+                      className={'text-[11px] ' + (o.value === value ? 'text-fg2' : 'text-muted')}
                     >
                       {o.hint}
                     </span>
                   )}
                 </div>
-                {o.desc && (
-                  <div className={'text-[11px] ' + 'text-[color:var(--c-fg2)]'}>{o.desc}</div>
-                )}
+                {o.desc && <div className={'text-[11px] ' + 'text-fg2'}>{o.desc}</div>}
               </button>
             ))}
           </div>

@@ -20,20 +20,20 @@ export function loadEditorStyle(): EditorStyle | null {
 }
 
 const SURF_VARS: Record<keyof Surface, string[]> = {
-  bg: ['--c-bg'],
-  raised: ['--c-raised'],
-  border: ['--c-border'],
-  line: ['--c-line'],
-  hover: ['--c-hover2', '--c-line2']
+  bg: ['--color-bg'],
+  raised: ['--color-raised'],
+  border: ['--color-border'],
+  line: ['--color-line'],
+  hover: ['--color-hover2', '--color-line2']
 }
 const ALL_SURF_VARS = Object.values(SURF_VARS).flat()
 
 /** Applies (or clears) accent + surface overrides for the active mode on the document root. */
 export function applyAccentStyle(s: AccentStyle | null, mode: ThemeMode): void {
   const st = document.documentElement.style
-  for (const n of ['--c-accent', ...ALL_SURF_VARS]) st.removeProperty(n)
+  for (const n of ['--color-accent', ...ALL_SURF_VARS]) st.removeProperty(n)
   if (s) {
-    st.setProperty('--c-accent', s.accent)
+    st.setProperty('--color-accent', s.accent)
     const surf = s[mode]
     if (surf) {
       for (const k of Object.keys(SURF_VARS) as (keyof Surface)[]) {
@@ -48,8 +48,8 @@ export function applyAccentStyle(s: AccentStyle | null, mode: ThemeMode): void {
 /** Applies (or clears) the editor syntax colour overrides. */
 export function applyEditorStyle(s: EditorStyle | null): void {
   const st = document.documentElement.style
-  for (const k of SYN_KEYS) st.removeProperty('--c-syn-' + k)
-  if (s) for (const k of SYN_KEYS) st.setProperty('--c-syn-' + k, s[k])
+  for (const k of SYN_KEYS) st.removeProperty('--color-syn-' + k)
+  if (s) for (const k of SYN_KEYS) st.setProperty('--color-syn-' + k, s[k])
   if (s) local.setObject(EDITOR_KEY, s, 150)
   else local.remove(EDITOR_KEY)
 }
@@ -59,21 +59,21 @@ const cssVar = (n: string) => getComputedStyle(document.documentElement).getProp
 /** Colours currently in effect: the starting point when the user begins a custom theme. */
 export function currentSurface(): Surface {
   return {
-    bg: cssVar('--c-bg'),
-    raised: cssVar('--c-raised'),
-    border: cssVar('--c-border'),
-    line: cssVar('--c-line'),
-    hover: cssVar('--c-hover2')
+    bg: cssVar('--color-bg'),
+    raised: cssVar('--color-raised'),
+    border: cssVar('--color-border'),
+    line: cssVar('--color-line'),
+    hover: cssVar('--color-hover2')
   }
 }
 
 export function currentAccent(mode: ThemeMode): AccentStyle {
-  return { accent: cssVar('--c-accent'), [mode]: currentSurface() }
+  return { accent: cssVar('--color-accent'), [mode]: currentSurface() }
 }
 
 export function currentEditor(): EditorStyle {
   const out = {} as EditorStyle
-  for (const k of SYN_KEYS) out[k] = cssVar('--c-syn-' + k)
+  for (const k of SYN_KEYS) out[k] = cssVar('--color-syn-' + k)
   return out
 }
 

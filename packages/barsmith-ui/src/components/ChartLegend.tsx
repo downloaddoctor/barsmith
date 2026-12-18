@@ -62,7 +62,7 @@ const KIND_LABELS: Record<string, string> = {
 function Item({ k, v, color }: { k: string; v: number; color: string }) {
   return (
     <span className="flex gap-1 max-md:hidden">
-      <span className="text-[color:var(--c-muted)]">{k}</span>
+      <span className="text-muted">{k}</span>
       <span style={{ color }}>{formatPrice(v)}</span>
     </span>
   )
@@ -103,8 +103,8 @@ const LegendHeader = memo(function LegendHeader({
 }: HeaderProps) {
   const watched = useIsWatched(symbolId ?? '')
   return (
-    <div className="pointer-events-auto flex w-fit items-center gap-1.5 rounded-md px-1 text-[13px] font-semibold text-[color:var(--c-fg)] ring-1 ring-transparent hover:bg-[color:var(--c-bg)] hover:ring-[color:var(--c-border)]">
-      <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[color:var(--c-orange)] text-[9px] font-bold leading-none text-[color:var(--c-on-accent)]">
+    <div className="pointer-events-auto flex w-fit items-center gap-1.5 rounded-md px-1 text-[13px] font-semibold text-fg ring-1 ring-transparent hover:bg-bg hover:ring-border">
+      <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-orange text-[9px] font-bold leading-none text-on-accent">
         {symbol.charAt(0)}
       </span>
       <span>{symbol}</span>
@@ -119,38 +119,27 @@ const LegendHeader = memo(function LegendHeader({
             aria-label={watched ? 'Remove from watchlist' : 'Add to watchlist'}
             onClick={() => toggleWatch(symbolId)}
           >
-            <Icon
-              name="star"
-              size={14}
-              className={watched ? 'fill-current text-[color:var(--c-fg)]' : ''}
-            />
+            <Icon name="star" size={14} className={watched ? 'fill-current text-fg' : ''} />
           </button>
         </Tooltip>
       )}
-      <span className="text-[color:var(--c-muted)]">·</span>
+      <span className="text-muted">·</span>
       <span>{timeframeLabel}</span>
-      <span className="text-[color:var(--c-muted)]">·</span>
+      <span className="text-muted">·</span>
       {kind && <span>{KIND_LABELS[kind] ?? kind}</span>}
       {marketOpen !== null && marketOpen !== undefined && (
         <span
           className={
             'hidden items-center gap-1 rounded-full px-1.5 min-[720px]:flex text-[11px] font-medium leading-4 ' +
-            (marketOpen
-              ? 'bg-[color:var(--c-up)]/20 text-[color:var(--c-up)]'
-              : 'bg-[color:var(--c-down)]/20 text-[color:var(--c-down)]')
+            (marketOpen ? 'bg-up/20 text-up' : 'bg-down/20 text-down')
           }
         >
-          <span
-            className={
-              'h-1.5 w-1.5 rounded-full ' +
-              (marketOpen ? 'bg-[color:var(--c-up)]' : 'bg-[color:var(--c-down)]')
-            }
-          />
+          <span className={'h-1.5 w-1.5 rounded-full ' + (marketOpen ? 'bg-up' : 'bg-down')} />
           {marketOpen ? 'Open' : 'Closed'}
         </span>
       )}
       {source && (
-        <span className="hidden items-center gap-1 rounded-full bg-[color:var(--c-border)] px-1.5 min-[720px]:flex text-[11px] font-medium leading-4 text-[color:var(--c-fg2)]">
+        <span className="hidden items-center gap-1 rounded-full bg-border px-1.5 min-[720px]:flex text-[11px] font-medium leading-4 text-fg2">
           {source}
         </span>
       )}
@@ -162,22 +151,19 @@ const LegendHeader = memo(function LegendHeader({
           <span
             aria-label="SharedArrayBuffer in use"
             role="img"
-            className="flex shrink-0 items-center text-[color:var(--c-muted)]"
+            className="flex shrink-0 items-center text-muted"
           >
             <Icon name="cpu" size={14} />
           </span>
         </Tooltip>
       )}
       {loading ? (
-        <span
-          role="status"
-          className="shrink-0 animate-pulse text-[11px] font-medium text-[color:var(--c-orange)]"
-        >
+        <span role="status" className="shrink-0 animate-pulse text-[11px] font-medium text-orange">
           {loading === symbol ? 'loading…' : `loading ${loading}…`}
         </span>
       ) : (
         <Tooltip title="Bars loaded" text="Candles currently held in memory for this chart.">
-          <span className="shrink-0 text-[11px] font-medium text-[color:var(--c-muted)]">
+          <span className="shrink-0 text-[11px] font-medium text-muted">
             {barCount.toLocaleString('en-US')} bars
           </span>
         </Tooltip>
@@ -220,7 +206,7 @@ export function ChartLegend({
   const ref = prev ? prev.close : bar.open
   const change = bar.close - ref
   const pct = ref ? (change / ref) * 100 : 0
-  const color = change >= 0 ? 'var(--c-up)' : 'var(--c-down)'
+  const color = change >= 0 ? 'var(--color-up)' : 'var(--color-down)'
   const sign = change >= 0 ? '+' : ''
 
   const si = index - scriptOffset
@@ -273,15 +259,15 @@ export function ChartLegend({
           barCount={bars.length}
         />
         <div className="group pointer-events-auto relative flex w-fit max-w-[70vw] items-center">
-          <div className="flex w-fit max-w-[70vw] flex-wrap items-center gap-x-2 gap-y-0 rounded-md px-1 font-mono text-[11px] leading-5 ring-1 ring-transparent group-hover:bg-[color:var(--c-bg)] group-hover:ring-[color:var(--c-border)]">
+          <div className="flex w-fit max-w-[70vw] flex-wrap items-center gap-x-2 gap-y-0 rounded-md px-1 font-mono text-[11px] leading-5 ring-1 ring-transparent group-hover:bg-bg group-hover:ring-border">
             <Item k="O" v={bar.open} color={color} />
             <Item k="H" v={bar.high} color={color} />
             <Item k="L" v={bar.low} color={color} />
             <Item k="C" v={bar.close} color={color} />
             {bar.volume !== undefined && (
               <span className="flex gap-1">
-                <span className="text-[color:var(--c-muted)]">Vol</span>
-                <span className="text-[color:var(--c-fg)]">
+                <span className="text-muted">Vol</span>
+                <span className="text-fg">
                   {bar.volume >= 1000 ? (bar.volume / 1000).toFixed(1) + 'K' : String(bar.volume)}
                 </span>
               </span>
@@ -315,7 +301,7 @@ export function ChartLegend({
           title={collapsed ? 'Show indicators' : 'Hide indicators'}
           aria-label={collapsed ? 'Show indicators' : 'Hide indicators'}
           onClick={() => setCollapsed((v) => !v)}
-          className="pointer-events-auto flex h-5 w-8 items-center justify-center rounded-md border border-[color:var(--c-border)] bg-[color:var(--c-bg)]/70 text-[color:var(--c-fg2)] hover:bg-[color:var(--c-border)] hover:text-[color:var(--c-strong)]"
+          className="pointer-events-auto flex h-5 w-8 items-center justify-center rounded-md border border-border bg-bg/70 text-fg2 hover:bg-border hover:text-strong"
         >
           <Icon
             name="chevron-up"

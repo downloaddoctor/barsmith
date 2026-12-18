@@ -47,8 +47,8 @@ export function MobileIntervalSheet({ open, onClose, timeframe, onTimeframe }: I
             className={
               'h-9 shrink-0 rounded-full border px-4 text-xs transition-colors ' +
               (ivTab === name && !iq
-                ? 'border-[color:var(--c-accent)] bg-[color:var(--c-accent)]/20 font-medium text-[color:var(--c-strong)]'
-                : 'border-[color:var(--c-border)] text-[color:var(--c-fg)] hover:bg-[color:var(--c-border)]')
+                ? 'border-accent bg-accent/20 font-medium text-strong'
+                : 'border-border text-fg hover:bg-border')
             }
           >
             {name}
@@ -57,7 +57,7 @@ export function MobileIntervalSheet({ open, onClose, timeframe, onTimeframe }: I
       </div>
       <Section>Intervals</Section>
       {shownIntervals.length === 0 && (
-        <p className="rounded-lg border border-dashed border-[color:var(--c-border)] px-3 py-6 text-center text-xs text-[color:var(--c-muted)]">
+        <p className="rounded-lg border border-dashed border-border px-3 py-6 text-center text-xs text-muted">
           {ivTab === 'Favorites' && !iq ? 'Star an interval to pin it here' : 'No intervals found'}
         </p>
       )}
@@ -75,24 +75,24 @@ export function MobileIntervalSheet({ open, onClose, timeframe, onTimeframe }: I
                 className={
                   'flex min-h-[4.5rem] w-full flex-col items-center justify-center gap-1 rounded-lg border px-1 transition-colors ' +
                   (timeframe === i.sec
-                    ? 'border-[color:var(--c-accent)] bg-[color:var(--c-accent)]/15 text-[color:var(--c-strong)]'
-                    : 'border-[color:var(--c-border)] bg-[color:var(--c-bg)] text-[color:var(--c-fg)] hover:bg-[color:var(--c-border)]')
+                    ? 'border-accent bg-accent/15 text-strong'
+                    : 'border-border bg-bg text-fg hover:bg-border')
                 }
               >
                 <span className="text-lg font-semibold">{i.label}</span>
-                <span className="text-[11px] text-[color:var(--c-muted)]">{i.name}</span>
+                <span className="text-[11px] text-muted">{i.name}</span>
               </button>
               <button
                 type="button"
                 aria-label={'Favorite ' + i.name}
                 onClick={() => s.toggleFavInterval(i.sec)}
-                className="absolute end-0 top-0 flex h-9 w-9 items-center justify-center text-[color:var(--c-muted)]"
+                className="absolute end-0 top-0 flex h-9 w-9 items-center justify-center text-muted"
               >
                 <Icon
                   name="star"
                   size={14}
                   fill={fav ? 'currentColor' : 'none'}
-                  className={fav ? 'text-[color:var(--c-fg)]' : ''}
+                  className={fav ? 'text-fg' : ''}
                 />
               </button>
             </div>

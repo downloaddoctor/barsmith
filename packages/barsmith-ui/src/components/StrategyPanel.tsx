@@ -8,10 +8,10 @@ import type { ReportMeta, Side } from '../script/strategyStats'
 
 export type { ReportMeta }
 
-const GREEN = 'var(--c-up)'
-const RED = 'var(--c-down)'
-const MUTED = 'var(--c-muted)'
-const TEXT = 'var(--c-fg)'
+const GREEN = 'var(--color-up)'
+const RED = 'var(--color-down)'
+const MUTED = 'var(--color-muted)'
+const TEXT = 'var(--color-fg)'
 
 const f2 = (n: number) => (Number.isFinite(n) ? n.toFixed(2) : '—')
 const fs = (n: number) => (Number.isFinite(n) ? (n >= 0 ? '+' : '') + n.toFixed(2) : '—')
@@ -62,7 +62,7 @@ function StatTable({
   }
   return (
     <div className="text-[11px]">
-      <div className="grid grid-cols-[1.6fr_1fr_1fr_1fr] gap-x-2 border-b border-[color:var(--c-border)] pb-1 text-[10px] uppercase text-[color:var(--c-muted)]">
+      <div className="grid grid-cols-[1.6fr_1fr_1fr_1fr] gap-x-2 border-b border-border pb-1 text-[10px] uppercase text-muted">
         <span />
         <span className="text-end">All</span>
         <span className="text-end">Long</span>
@@ -71,9 +71,9 @@ function StatTable({
       {rows.map((r) => (
         <div
           key={r.label}
-          className="grid grid-cols-[1.6fr_1fr_1fr_1fr] gap-x-2 border-b border-[color:var(--c-line2)] py-1"
+          className="grid grid-cols-[1.6fr_1fr_1fr_1fr] gap-x-2 border-b border-line2 py-1"
         >
-          <span className="text-[color:var(--c-muted)]">{r.label}</span>
+          <span className="text-muted">{r.label}</span>
           {cell(r, all)}
           {r.allOnly ? <span /> : cell(r, long, true)}
           {r.allOnly ? <span /> : cell(r, short, true)}
@@ -86,7 +86,7 @@ function StatTable({
 function Kv({ k, v, color }: { k: string; v: ReactNode; color?: string }) {
   return (
     <div className="flex justify-between gap-3 py-0.5 text-[11px]">
-      <span className="shrink-0 text-[color:var(--c-muted)]">{k}</span>
+      <span className="shrink-0 text-muted">{k}</span>
       <span className="text-end" style={{ color: color ?? TEXT }}>
         {v}
       </span>
@@ -105,12 +105,12 @@ function Section({
 }) {
   const [open, setOpen] = useState(defaultOpen)
   return (
-    <div className="mb-3 rounded-md border border-[color:var(--c-border)] p-2">
+    <div className="mb-3 rounded-md border border-border p-2">
       <button
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center gap-1.5 text-start text-[10px] font-semibold uppercase tracking-wide text-[color:var(--c-muted)] hover:text-[color:var(--c-fg)]"
+        className="flex w-full items-center gap-1.5 text-start text-[10px] font-semibold uppercase tracking-wide text-muted hover:text-fg"
       >
         <span className="inline-block w-2 text-[9px]">{open ? '▼' : '▶'}</span>
         {title}
@@ -252,13 +252,13 @@ export function StrategyPanel({
     i.kind === 'bool' ? (i.value === '1' || i.value === 'true' ? 'On' : 'Off') : i.value
 
   return (
-    <aside className="max-md:fixed max-md:inset-x-0 max-md:top-auto max-md:bottom-[calc(2.75rem+env(safe-area-inset-bottom))] max-md:z-[var(--z-phone-sheet)] max-md:h-[55dvh] max-md:w-full max-md:border-s-0 max-md:border-t flex w-96 shrink-0 flex-col border-s border-[color:var(--c-border)] bg-[color:var(--c-bg)]">
-      <div className="truncate border-b border-[color:var(--c-border)] px-3 py-2 text-xs font-semibold text-[color:var(--c-fg)]">
+    <aside className="max-md:fixed max-md:inset-x-0 max-md:top-auto max-md:bottom-[calc(2.75rem+env(safe-area-inset-bottom))] max-md:z-[var(--z-phone-sheet)] max-md:h-[55dvh] max-md:w-full max-md:border-s-0 max-md:border-t flex w-96 shrink-0 flex-col border-s border-border bg-bg">
+      <div className="truncate border-b border-border px-3 py-2 text-xs font-semibold text-fg">
         Strategy report · {meta.title}
       </div>
       <div className="scroll-area flex-1 overflow-auto p-2">
         {!has && (
-          <p className="px-1 py-3 text-xs text-[color:var(--c-muted)]">
+          <p className="px-1 py-3 text-xs text-muted">
             No trades yet. Add a strategy script to the chart (it must call strategy.entry and
             strategy.close or strategy.exit). Capital, order size, commission and slippage are in
             the indicator's settings (gear icon in the legend, group Strategy).
@@ -268,10 +268,8 @@ export function StrategyPanel({
         {has && (
           <>
             <div className="mb-3 grid grid-cols-2 gap-2">
-              <div className="rounded-md border border-[color:var(--c-border)] p-2">
-                <div className="text-[10px] uppercase text-[color:var(--c-muted)]">
-                  Total P&amp;L
-                </div>
+              <div className="rounded-md border border-border p-2">
+                <div className="text-[10px] uppercase text-muted">Total P&amp;L</div>
                 <div
                   className="text-base font-semibold"
                   style={{ color: r.all.net >= 0 ? GREEN : RED }}
@@ -280,30 +278,24 @@ export function StrategyPanel({
                   <span className="text-[11px]">{fs((r.all.net / capital) * 100)}%</span>
                 </div>
               </div>
-              <div className="rounded-md border border-[color:var(--c-border)] p-2">
-                <div className="text-[10px] uppercase text-[color:var(--c-muted)]">
-                  Max drawdown
-                </div>
-                <div className="text-base font-semibold text-[color:var(--c-fg)]">
+              <div className="rounded-md border border-border p-2">
+                <div className="text-[10px] uppercase text-muted">Max drawdown</div>
+                <div className="text-base font-semibold text-fg">
                   {f2(r.maxDd)} <span className="text-[11px]">{f2(r.maxDdPct)}%</span>
                 </div>
               </div>
-              <div className="rounded-md border border-[color:var(--c-border)] p-2">
-                <div className="text-[10px] uppercase text-[color:var(--c-muted)]">
-                  Profitable trades
-                </div>
-                <div className="text-base font-semibold text-[color:var(--c-fg)]">
+              <div className="rounded-md border border-border p-2">
+                <div className="text-[10px] uppercase text-muted">Profitable trades</div>
+                <div className="text-base font-semibold text-fg">
                   {fp(r.all.winRate)}{' '}
                   <span className="text-[11px]">
                     {r.all.wins}/{r.all.n}
                   </span>
                 </div>
               </div>
-              <div className="rounded-md border border-[color:var(--c-border)] p-2">
-                <div className="text-[10px] uppercase text-[color:var(--c-muted)]">
-                  Profit factor
-                </div>
-                <div className="text-base font-semibold text-[color:var(--c-fg)]">
+              <div className="rounded-md border border-border p-2">
+                <div className="text-[10px] uppercase text-muted">Profit factor</div>
+                <div className="text-base font-semibold text-fg">
                   {r.all.pf === Infinity ? '∞' : f2(r.all.pf)}
                 </div>
               </div>
@@ -311,10 +303,8 @@ export function StrategyPanel({
 
             <Section title="Equity chart">
               <div className="mb-1 flex items-center justify-between">
-                <span className="text-[10px] uppercase text-[color:var(--c-muted)]">
-                  Cumulative P&amp;L
-                </span>
-                <div className="flex overflow-hidden rounded-md border border-[color:var(--c-border)] text-[10px]">
+                <span className="text-[10px] uppercase text-muted">Cumulative P&amp;L</span>
+                <div className="flex overflow-hidden rounded-md border border-border text-[10px]">
                   {[false, true].map((m) => (
                     <button
                       key={String(m)}
@@ -322,9 +312,7 @@ export function StrategyPanel({
                       onClick={() => setPctMode(m)}
                       className={
                         'px-2 py-0.5 ' +
-                        (pctMode === m
-                          ? 'bg-[color:var(--c-fg)] text-[color:var(--c-bg)]'
-                          : 'text-[color:var(--c-muted)] hover:text-[color:var(--c-strong)]')
+                        (pctMode === m ? 'bg-fg text-bg' : 'text-muted hover:text-strong')
                       }
                     >
                       {m ? 'Percent' : 'Regular'}
@@ -334,7 +322,7 @@ export function StrategyPanel({
               </div>
               <div className="relative">
                 <svg
-                  className="h-36 w-full rounded-md border border-[color:var(--c-border)]"
+                  className="h-36 w-full rounded-md border border-border"
                   viewBox={`0 0 ${CW} ${CH}`}
                   preserveAspectRatio="none"
                   aria-label="Cumulative P&L"
@@ -344,7 +332,7 @@ export function StrategyPanel({
                     x2={CW}
                     y1={zeroY}
                     y2={zeroY}
-                    stroke="var(--c-border2)"
+                    stroke="var(--color-border2)"
                     strokeDasharray="4 4"
                     vectorEffect="non-scaling-stroke"
                   />
@@ -357,27 +345,25 @@ export function StrategyPanel({
                     vectorEffect="non-scaling-stroke"
                   />
                 </svg>
-                <span className="absolute left-1 top-0.5 text-[9px] text-[color:var(--c-muted)]">
+                <span className="absolute left-1 top-0.5 text-[9px] text-muted">
                   {f2(hi)}
                   {pctMode ? '%' : ''}
                 </span>
-                <span className="absolute bottom-0.5 left-1 text-[9px] text-[color:var(--c-muted)]">
+                <span className="absolute bottom-0.5 left-1 text-[9px] text-muted">
                   {f2(lo)}
                   {pctMode ? '%' : ''}
                 </span>
                 <span
-                  className="absolute end-1 top-0.5 rounded-md px-1 text-[10px] font-semibold text-[color:var(--c-strong)]"
+                  className="absolute end-1 top-0.5 rounded-md px-1 text-[10px] font-semibold text-strong"
                   style={{ background: up ? GREEN : RED }}
                 >
                   {f2(last)}
                   {pctMode ? '%' : ''}
                 </span>
               </div>
-              <div className="mt-2 text-[10px] uppercase text-[color:var(--c-muted)]">
-                P&amp;L per trade
-              </div>
+              <div className="mt-2 text-[10px] uppercase text-muted">P&amp;L per trade</div>
               <svg
-                className="h-14 w-full rounded-md border border-[color:var(--c-border)]"
+                className="h-14 w-full rounded-md border border-border"
                 viewBox={`0 0 ${CW} ${BH}`}
                 preserveAspectRatio="none"
                 aria-label="P&L per trade"
@@ -387,7 +373,7 @@ export function StrategyPanel({
                   x2={CW}
                   y1={BH / 2}
                   y2={BH / 2}
-                  stroke="var(--c-border2)"
+                  stroke="var(--color-border2)"
                   vectorEffect="non-scaling-stroke"
                 />
                 {r.sorted.map((t, i) => {
@@ -405,9 +391,9 @@ export function StrategyPanel({
                   )
                 })}
               </svg>
-              <div className="mt-2 text-[10px] uppercase text-[color:var(--c-muted)]">Drawdown</div>
+              <div className="mt-2 text-[10px] uppercase text-muted">Drawdown</div>
               <svg
-                className="h-12 w-full rounded-md border border-[color:var(--c-border)]"
+                className="h-12 w-full rounded-md border border-border"
                 viewBox={`0 0 ${CW} ${CH}`}
                 preserveAspectRatio="none"
                 aria-label="Drawdown"
@@ -451,14 +437,14 @@ export function StrategyPanel({
           <Kv k="Timeframe" v={tfLabel(meta.timeframe)} />
           <Kv k="Bars loaded" v={bars.length} />
           {stratProps.length > 0 && (
-            <div className="mt-1 border-t border-[color:var(--c-line2)] pt-1">
+            <div className="mt-1 border-t border-line2 pt-1">
               {stratProps.map((i) => (
                 <Kv key={i.name} k={i.name} v={showVal(i)} />
               ))}
             </div>
           )}
           {stratInputs.length > 0 && (
-            <div className="mt-1 border-t border-[color:var(--c-line2)] pt-1">
+            <div className="mt-1 border-t border-line2 pt-1">
               {stratInputs.map((i) => (
                 <Kv key={i.name} k={i.name} v={showVal(i)} />
               ))}
@@ -474,14 +460,14 @@ export function StrategyPanel({
                   key={i}
                   title="Click to jump to this trade"
                   onClick={() => onFocusTrade(t)}
-                  className="cursor-pointer border-b border-[color:var(--c-line2)] px-1 py-1.5 text-[11px] hover:bg-[color:var(--c-hover2)]"
+                  className="cursor-pointer border-b border-line2 px-1 py-1.5 text-[11px] hover:bg-hover2"
                 >
                   <div className="flex items-center gap-2">
-                    <span className="text-[color:var(--c-muted)]">#{i + 1}</span>
+                    <span className="text-muted">#{i + 1}</span>
                     <span style={{ color: t.dir > 0 ? GREEN : RED }}>
                       {t.dir > 0 ? 'Long' : 'Short'}
                     </span>
-                    <span className="truncate text-[color:var(--c-fg)]">{t.id}</span>
+                    <span className="truncate text-fg">{t.id}</span>
                     <span
                       className="ms-auto font-semibold"
                       style={{ color: t.pnl >= 0 ? GREEN : RED }}
@@ -495,12 +481,12 @@ export function StrategyPanel({
                         e.stopPropagation()
                         onReplayTrade(t)
                       }}
-                      className="rounded-md border border-[color:var(--c-border)] px-1.5 text-[10px] text-[color:var(--c-fg)] hover:bg-[color:var(--c-accent)]"
+                      className="rounded-md border border-border px-1.5 text-[10px] text-fg hover:bg-accent"
                     >
                       Replay
                     </button>
                   </div>
-                  <div className="mt-0.5 flex flex-wrap gap-x-3 text-[10px] text-[color:var(--c-muted)]">
+                  <div className="mt-0.5 flex flex-wrap gap-x-3 text-[10px] text-muted">
                     <span>
                       {fmtTime(barTimeOf(t.entryBar))} → {fmtTime(barTimeOf(t.exitBar))}
                     </span>

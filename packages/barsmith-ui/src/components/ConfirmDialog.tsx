@@ -34,7 +34,7 @@ export function ConfirmDialog({
       danger
       enterOk
     >
-      <p className="text-sm text-[color:var(--c-fg2)]">{message}</p>
+      <p className="text-sm text-fg2">{message}</p>
       {details}
     </Modal>
   )

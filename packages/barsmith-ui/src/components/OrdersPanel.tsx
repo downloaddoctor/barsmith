@@ -164,7 +164,7 @@ function OrdersPanel({ active, onGo }: Props) {
 
   return (
     <div className="flex w-full min-w-0 flex-1 flex-col">
-      <div className="sticky top-0 z-[var(--z-chart-base)] bg-[color:var(--c-bg)] pb-2">
+      <div className="sticky top-0 z-[var(--z-chart-base)] bg-bg pb-2">
         <div className={'flex shrink-0 border-b ' + line}>
           {tabs.map(([k, label]) => (
             <button
@@ -178,8 +178,8 @@ function OrdersPanel({ active, onGo }: Props) {
               className={
                 'flex-1 border-b-2 py-2 text-sm font-medium ' +
                 (tab === k
-                  ? 'border-[color:var(--c-strong)] text-[color:var(--c-strong)]'
-                  : 'border-transparent hover:text-[color:var(--c-fg)] ' + muted)
+                  ? 'border-strong text-strong'
+                  : 'border-transparent hover:text-fg ' + muted)
               }
             >
               {label}
@@ -187,7 +187,7 @@ function OrdersPanel({ active, onGo }: Props) {
           ))}
         </div>
 
-        {error && <p className="shrink-0 text-xs text-[color:var(--c-down)]">{error}</p>}
+        {error && <p className="shrink-0 text-xs text-down">{error}</p>}
 
         {
           <div className="flex shrink-0 items-center gap-1.5 py-2">
@@ -215,7 +215,7 @@ function OrdersPanel({ active, onGo }: Props) {
                 aria-expanded={sortMenu}
                 onClick={() => setSortMenu((v) => !v)}
                 className={
-                  'flex h-7 w-7 items-center justify-center rounded-md border hover:bg-[color:var(--c-border)] ' +
+                  'flex h-7 w-7 items-center justify-center rounded-md border hover:bg-border ' +
                   line +
                   ' ' +
                   fg
@@ -251,7 +251,7 @@ function OrdersPanel({ active, onGo }: Props) {
               }
               onClick={flipSort}
               className={
-                'flex h-7 w-7 shrink-0 items-center justify-center rounded-md border hover:bg-[color:var(--c-border)] ' +
+                'flex h-7 w-7 shrink-0 items-center justify-center rounded-md border hover:bg-border ' +
                 line +
                 ' ' +
                 fg
@@ -379,7 +379,7 @@ function OrdersPanel({ active, onGo }: Props) {
                     title={'Go to ' + p.name + ' ' + stamp(o.time)}
                     onClick={() => go(o)}
                     className={
-                      'block w-full border-t px-3 py-2 text-start font-mono text-[11px] hover:bg-[color:var(--c-border)] ' +
+                      'block w-full border-t px-3 py-2 text-start font-mono text-[11px] hover:bg-border ' +
                       line
                     }
                   >
@@ -404,7 +404,7 @@ function OrdersPanel({ active, onGo }: Props) {
                         <span
                           role="button"
                           title="Remove this manual order"
-                          className="ms-2 cursor-pointer text-[color:var(--c-down)]"
+                          className="ms-2 cursor-pointer text-down"
                           onClick={(e) => {
                             e.stopPropagation()
                             data.removeOrder?.(o.id)

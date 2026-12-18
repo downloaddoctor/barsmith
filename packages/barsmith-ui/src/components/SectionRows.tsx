@@ -28,9 +28,9 @@ function ChipPill({ chip }: { chip: Chip }) {
   return (
     <span
       title={chip.title}
-      className="flex h-6 items-center gap-1 rounded-full bg-[color:var(--c-bg)] px-2 text-[11px] font-semibold text-[color:var(--c-fg)]"
+      className="flex h-6 items-center gap-1 rounded-full bg-bg px-2 text-[11px] font-semibold text-fg"
     >
-      <Icon name={chip.icon} size={13} className="shrink-0 text-[color:var(--c-accent)]" />
+      <Icon name={chip.icon} size={13} className="shrink-0 text-accent" />
       <span className="max-w-32 truncate">{chip.text}</span>
     </span>
   )
@@ -54,18 +54,16 @@ export function SectionRows<K extends string>({
           <label
             key={r.key}
             className={
-              'flex items-center gap-3 rounded-lg bg-[color:var(--c-hover2)] px-3 py-2.5 transition-opacity ' +
-              (onToggle ? 'cursor-pointer hover:bg-[color:var(--c-border)] ' : '') +
+              'flex items-center gap-3 rounded-lg bg-hover2 px-3 py-2.5 transition-opacity ' +
+              (onToggle ? 'cursor-pointer hover:bg-border ' : '') +
               (on ? '' : 'opacity-50')
             }
           >
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[color:var(--c-bg)] text-[color:var(--c-accent)]">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-bg text-accent">
               <Icon name={r.icon ?? KEY_ICONS[r.key] ?? 'folder-open'} size={20} />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-sm font-semibold text-[color:var(--c-strong)]">
-                {r.label}
-              </span>
+              <span className="block text-sm font-semibold text-strong">{r.label}</span>
               {r.chips && r.chips.length > 0 ? (
                 <span className="mt-1.5 flex flex-wrap gap-1.5">
                   {r.chips.map((c, i) => (
@@ -74,9 +72,7 @@ export function SectionRows<K extends string>({
                 </span>
               ) : (
                 r.detail && (
-                  <span className="block truncate text-[11px] text-[color:var(--c-muted)]">
-                    {r.detail}
-                  </span>
+                  <span className="block truncate text-[11px] text-muted">{r.detail}</span>
                 )
               )}
             </span>

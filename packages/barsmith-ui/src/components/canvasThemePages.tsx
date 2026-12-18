@@ -37,10 +37,7 @@ export function ThemePage({ onModeChange }: { onModeChange: () => void }) {
               if (t === theme) apply()
               else revealTheme(e.currentTarget, apply)
             }}
-            className={
-              GHOST_BTN +
-              (theme === t ? ' !border-[color:var(--c-accent)] text-[color:var(--c-strong)]' : '')
-            }
+            className={GHOST_BTN + (theme === t ? ' !border-accent text-strong' : '')}
           >
             {t === 'dark' ? 'Dark' : 'Light'}
           </button>
@@ -63,12 +60,12 @@ export function ThemePage({ onModeChange }: { onModeChange: () => void }) {
                 else revealTheme(e.currentTarget, apply)
               }}
               className={
-                'flex items-center gap-2 rounded-md border px-3 py-2 text-start text-sm text-[color:var(--c-fg)] hover:bg-[color:var(--c-border)] ' +
-                (on ? 'border-[color:var(--c-accent)]' : 'border-[color:var(--c-border)]')
+                'flex items-center gap-2 rounded-md border px-3 py-2 text-start text-sm text-fg hover:bg-border ' +
+                (on ? 'border-accent' : 'border-border')
               }
             >
               <span
-                className="flex h-4 w-6 shrink-0 overflow-hidden rounded-sm border border-[color:var(--c-border2)]"
+                className="flex h-4 w-6 shrink-0 overflow-hidden rounded-sm border border-border2"
                 title={tp.name}
               >
                 <span
@@ -122,10 +119,8 @@ export function ThemePage({ onModeChange }: { onModeChange: () => void }) {
             type="button"
             onClick={() => useStore.getState().setFont(f.id)}
             className={
-              'flex flex-col rounded-md border px-3 py-2 text-start text-[color:var(--c-fg)] hover:bg-[color:var(--c-border)] ' +
-              (fontId === f.id
-                ? 'border-[color:var(--c-accent)]'
-                : 'border-[color:var(--c-border)]')
+              'flex flex-col rounded-md border px-3 py-2 text-start text-fg hover:bg-border ' +
+              (fontId === f.id ? 'border-accent' : 'border-border')
             }
           >
             <span
@@ -136,7 +131,7 @@ export function ThemePage({ onModeChange }: { onModeChange: () => void }) {
             >
               {f.name} 1234.56
             </span>
-            <span className="text-[11px] text-[color:var(--c-fg2)]">{f.note}</span>
+            <span className="text-[11px] text-fg2">{f.note}</span>
           </button>
         ))}
       </div>
@@ -158,10 +153,8 @@ export function EditorPage() {
             type="button"
             onClick={() => useStore.getState().setEditorFont(f.id)}
             className={
-              'flex flex-col rounded-md border px-3 py-2 text-start text-[color:var(--c-fg)] hover:bg-[color:var(--c-border)] ' +
-              (editorFontId === f.id
-                ? 'border-[color:var(--c-accent)]'
-                : 'border-[color:var(--c-border)]')
+              'flex flex-col rounded-md border px-3 py-2 text-start text-fg hover:bg-border ' +
+              (editorFontId === f.id ? 'border-accent' : 'border-border')
             }
           >
             <span
@@ -172,7 +165,7 @@ export function EditorPage() {
             >
               {f.name} =&gt; !=
             </span>
-            <span className="text-[11px] text-[color:var(--c-fg2)]">{f.note}</span>
+            <span className="text-[11px] text-fg2">{f.note}</span>
           </button>
         ))}
       </div>
@@ -192,8 +185,8 @@ export function EditorPage() {
                 else revealTheme(e.currentTarget, apply)
               }}
               className={
-                'flex items-center gap-2 rounded-md border px-3 py-2 text-start text-sm text-[color:var(--c-fg)] hover:bg-[color:var(--c-border)] ' +
-                (on ? 'border-[color:var(--c-accent)]' : 'border-[color:var(--c-border)]')
+                'flex items-center gap-2 rounded-md border px-3 py-2 text-start text-sm text-fg hover:bg-border ' +
+                (on ? 'border-accent' : 'border-border')
               }
             >
               <span className="flex h-4 w-6 shrink-0 overflow-hidden rounded-sm">

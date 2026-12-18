@@ -106,7 +106,11 @@ export function createDrawingPainter({
     }
     if (path.length < 2) return
     const color =
-      hit === 'target' ? 'var(--c-up)' : hit === 'stop' ? 'var(--c-down)' : 'var(--c-fg)'
+      hit === 'target'
+        ? 'var(--color-up)'
+        : hit === 'stop'
+          ? 'var(--color-down)'
+          : 'var(--color-fg)'
     const px = path.map(toPx)
     ctx.save()
     ctx.strokeStyle = cssColor(ctx, color)
@@ -149,7 +153,7 @@ export function createDrawingPainter({
     ctx.font = '10px ui-monospace, monospace'
     for (const lb of geo.labels) {
       ctx.textAlign = lb.anchor === 'end' ? 'right' : 'left'
-      outlinedText(ctx, lb.text, lb.x, lb.y, lb.color ?? 'var(--c-fg)')
+      outlinedText(ctx, lb.text, lb.x, lb.y, lb.color ?? 'var(--color-fg)')
     }
     paintTips(ctx, geo.tips)
 
@@ -192,7 +196,7 @@ export function createDrawingPainter({
     const locked = !!d.locked || lockAll
     const half = locked ? 3 : 5
     ctx.fillStyle = cssColor(ctx, handleBg)
-    ctx.strokeStyle = cssColor(ctx, 'var(--c-accent)')
+    ctx.strokeStyle = cssColor(ctx, 'var(--color-accent)')
     ctx.lineWidth = 2
     for (const h of handleDefs(d)) {
       ctx.beginPath()

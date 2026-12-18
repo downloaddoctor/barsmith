@@ -25,8 +25,8 @@ export interface Group {
   setLevel: (k: Level, price: number | undefined) => void
 }
 
-export const TP = 'var(--c-up)'
-export const SL = 'var(--c-orange)'
+export const TP = 'var(--color-up)'
+export const SL = 'var(--color-orange)'
 export const LEVELS: Array<[Level, string, string, string]> = [
   ['tp', 'TP', TP, 'take profit'],
   ['sl', 'SL', SL, 'stop loss']

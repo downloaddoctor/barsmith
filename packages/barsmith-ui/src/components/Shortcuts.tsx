@@ -117,10 +117,10 @@ const selection = (st: State): string[] =>
 function Kbd({ text, tone }: { text: string; tone?: Tone }) {
   const cls =
     tone === 'action'
-      ? 'border-[color:var(--c-accent)]/40 bg-[color:var(--c-accent)]/10 text-[color:var(--c-accent)]'
+      ? 'border-accent/40 bg-accent/10 text-accent'
       : tone === 'danger'
-        ? 'border-[color:var(--c-down)]/40 bg-[color:var(--c-down)]/10 text-[color:var(--c-down)]'
-        : 'border-[color:var(--c-border2)] bg-[color:var(--c-raised)] text-[color:var(--c-fg)]'
+        ? 'border-down/40 bg-down/10 text-down'
+        : 'border-border2 bg-raised text-fg'
   return (
     <span
       className={
@@ -139,7 +139,7 @@ function Keys({ row }: { row: Row }) {
       {row.keys.map((k, j) => (
         <span key={j} className="flex items-center gap-1">
           {j > 0 && (
-            <span className="text-[11px] text-[color:var(--c-muted)]">
+            <span className="text-[11px] text-muted">
               {j === row.keys.length - 1 && row.sep ? row.sep : '+'}
             </span>
           )}
@@ -327,7 +327,7 @@ export function Shortcuts({
       }
     >
       {groups.length === 0 ? (
-        <p className="py-6 text-center text-xs text-[color:var(--c-muted)]">
+        <p className="py-6 text-center text-xs text-muted">
           No shortcuts match &quot;{query}&quot;
         </p>
       ) : (
@@ -335,21 +335,17 @@ export function Shortcuts({
           {groups.map((g) => (
             <section
               key={g.title}
-              className="mb-4 break-inside-avoid overflow-hidden rounded-lg border border-[color:var(--c-border)]"
+              className="mb-4 break-inside-avoid overflow-hidden rounded-lg border border-border"
             >
               <button
                 type="button"
                 aria-expanded={!folded[g.title] || !!needle}
                 onClick={() => setFolded((f) => ({ ...f, [g.title]: !f[g.title] }))}
-                className="flex w-full cursor-pointer items-center gap-2 bg-[color:var(--c-raised)] px-3 py-2 text-start text-xs font-semibold text-[color:var(--c-strong)] hover:bg-[color:var(--c-border)]"
+                className="flex w-full cursor-pointer items-center gap-2 bg-raised px-3 py-2 text-start text-xs font-semibold text-strong hover:bg-border"
               >
-                <Icon
-                  name={GROUP_ICONS[g.title] ?? 'list'}
-                  size={14}
-                  className="text-[color:var(--c-fg2)]"
-                />
+                <Icon name={GROUP_ICONS[g.title] ?? 'list'} size={14} className="text-fg2" />
                 {g.title}
-                <span className="ms-auto rounded-full bg-[color:var(--c-bg)] px-1.5 text-[10px] font-medium text-[color:var(--c-muted)]">
+                <span className="ms-auto rounded-full bg-bg px-1.5 text-[10px] font-medium text-muted">
                   {g.rows.length}
                 </span>
                 <Icon
@@ -359,10 +355,10 @@ export function Shortcuts({
                 />
               </button>
               {(!folded[g.title] || !!needle) && (
-                <div className="divide-y divide-[color:var(--c-line)] px-3">
+                <div className="divide-y divide-line px-3">
                   {g.rows.map((row, i) => (
                     <div key={i} className="flex items-center justify-between gap-3 py-2">
-                      <span className="min-w-0 text-xs text-[color:var(--c-fg2)]">{row.desc}</span>
+                      <span className="min-w-0 text-xs text-fg2">{row.desc}</span>
                       <Keys row={row} />
                     </div>
                   ))}

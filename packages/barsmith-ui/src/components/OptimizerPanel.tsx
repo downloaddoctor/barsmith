@@ -25,7 +25,7 @@ const SCORES: ScoreKey[] = ['netPnl', 'sharpe', 'sortino', 'profitFactor', 'winR
 const MAX_VALUES = 60
 const field = 'w-full ' + fieldCls(true)
 const smallBtn =
-  'rounded-md border border-[color:var(--c-border)] px-2 py-1 text-[11px] text-[color:var(--c-fg)] hover:bg-[color:var(--c-border)] disabled:opacity-40'
+  'rounded-md border border-border px-2 py-1 text-[11px] text-fg hover:bg-border disabled:opacity-40'
 
 type Bounds = { min?: number; max?: number; step?: number }
 
@@ -82,29 +82,29 @@ const paramText = (p: Params): string =>
 
 function Stats({ title, s }: { title: string; s: Summary }) {
   return (
-    <div className="rounded-md border border-[color:var(--c-border)] p-2 text-[11px]">
-      <div className="mb-1 text-[10px] uppercase text-[color:var(--c-muted)]">{title}</div>
+    <div className="rounded-md border border-border p-2 text-[11px]">
+      <div className="mb-1 text-[10px] uppercase text-muted">{title}</div>
       <div className="flex justify-between">
-        <span className="text-[color:var(--c-muted)]">Net P&amp;L</span>
-        <span style={{ color: s.netPnl >= 0 ? 'var(--c-up)' : 'var(--c-down)' }}>
+        <span className="text-muted">Net P&amp;L</span>
+        <span style={{ color: s.netPnl >= 0 ? 'var(--color-up)' : 'var(--color-down)' }}>
           {fmt(s.netPnl)}
         </span>
       </div>
       <div className="flex justify-between">
-        <span className="text-[color:var(--c-muted)]">Trades / win</span>
-        <span className="text-[color:var(--c-fg)]">
+        <span className="text-muted">Trades / win</span>
+        <span className="text-fg">
           {s.trades} / {s.winRate.toFixed(0)}%
         </span>
       </div>
       <div className="flex justify-between">
-        <span className="text-[color:var(--c-muted)]">Sharpe / PF</span>
-        <span className="text-[color:var(--c-fg)]">
+        <span className="text-muted">Sharpe / PF</span>
+        <span className="text-fg">
           {f2(s.sharpe)} / {f2(s.profitFactor)}
         </span>
       </div>
       <div className="flex justify-between">
-        <span className="text-[color:var(--c-muted)]">Max DD</span>
-        <span className="text-[color:var(--c-down)]">-{s.maxDrawdown.toFixed(2)}</span>
+        <span className="text-muted">Max DD</span>
+        <span className="text-down">-{s.maxDrawdown.toFixed(2)}</span>
       </div>
     </div>
   )
@@ -201,25 +201,21 @@ export function OptimizerPanel({ bars }: { bars: Bar[] }) {
       className={field}
     />
   )
-  const label = (t: string) => (
-    <div className="mb-0.5 text-[10px] uppercase text-[color:var(--c-muted)]">{t}</div>
-  )
+  const label = (t: string) => <div className="mb-0.5 text-[10px] uppercase text-muted">{t}</div>
 
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-[11px] text-[color:var(--c-muted)]">
+      <p className="text-[11px] text-muted">
         Optimizes the console script. Run it once first so its inputs appear here.
       </p>
       {numDefs.length === 0 && (
-        <p className="text-xs text-[color:var(--c-muted)]">
-          No numeric inputs (input.int / input.float) found.
-        </p>
+        <p className="text-xs text-muted">No numeric inputs (input.int / input.float) found.</p>
       )}
       {numDefs.map((d, i) => {
         const r = rowOf(d, i)
         return (
-          <div key={d.name} className="rounded-md border border-[color:var(--c-border)] p-2">
-            <label className="flex items-center gap-2 text-[11px] text-[color:var(--c-fg)]">
+          <div key={d.name} className="rounded-md border border-border p-2">
+            <label className="flex items-center gap-2 text-[11px] text-fg">
               <input
                 type="checkbox"
                 className="op-check"
@@ -227,7 +223,7 @@ export function OptimizerPanel({ bars }: { bars: Bar[] }) {
                 onChange={(e) => patch(d, i, { on: e.target.checked })}
               />
               <span className="truncate">{d.name}</span>
-              <span className="ml-auto text-[color:var(--c-muted)]">now {String(d.def)}</span>
+              <span className="ml-auto text-muted">now {String(d.def)}</span>
             </label>
             {r.on && (
               <div className="mt-1 grid grid-cols-3 gap-1">
@@ -314,35 +310,35 @@ export function OptimizerPanel({ bars }: { bars: Bar[] }) {
         ) : (
           <button
             type="button"
-            className="rounded-md bg-[color:var(--c-accent)] px-3 py-1 text-[11px] font-semibold text-[color:var(--c-on-accent)] hover:opacity-90"
+            className="rounded-md bg-accent px-3 py-1 text-[11px] font-semibold text-on-accent hover:opacity-90"
             onClick={run}
           >
             Run optimizer
           </button>
         )}
-        <span className="text-[11px] text-[color:var(--c-muted)]">
+        <span className="text-[11px] text-muted">
           {used} combination{used === 1 ? '' : 's'}
           {mode === 'walk' ? ' per window' : ''}
         </span>
       </div>
       {progress && (
-        <div className="h-1.5 w-full overflow-hidden rounded-md bg-[color:var(--c-border)]">
+        <div className="h-1.5 w-full overflow-hidden rounded-md bg-border">
           <div
-            className="h-full bg-[color:var(--c-accent)]"
+            className="h-full bg-accent"
             style={{ width: Math.round((progress[0] / Math.max(1, progress[1])) * 100) + '%' }}
           />
         </div>
       )}
-      {err && <p className="text-[11px] text-[color:var(--c-down)]">{err}</p>}
+      {err && <p className="text-[11px] text-down">{err}</p>}
       {out && out.mode === 'sweep' && (
         <>
-          <div className="text-[10px] text-[color:var(--c-muted)]">
+          <div className="text-[10px] text-muted">
             {out.combos} combinations in {out.ms} ms. Tuned on the train split; the holdout was
             scored once.
           </div>
           {out.best ? (
             <>
-              <div className="flex items-center gap-2 text-[11px] text-[color:var(--c-fg)]">
+              <div className="flex items-center gap-2 text-[11px] text-fg">
                 <span className="truncate">Best: {paramText(out.best.inputs)}</span>
                 <button
                   type="button"
@@ -356,22 +352,18 @@ export function OptimizerPanel({ bars }: { bars: Bar[] }) {
               <Stats title="Holdout (unseen)" s={out.best.holdout} />
             </>
           ) : (
-            <p className="text-[11px] text-[color:var(--c-muted)]">
-              No candidate reached the minimum trade count.
-            </p>
+            <p className="text-[11px] text-muted">No candidate reached the minimum trade count.</p>
           )}
-          <div className="text-[10px] uppercase text-[color:var(--c-muted)]">
-            Top by {by} (train)
-          </div>
+          <div className="text-[10px] uppercase text-muted">Top by {by} (train)</div>
           {out.top.map((t, i) => (
             <div
               key={i}
-              className="flex items-center gap-2 rounded-md px-1 py-1 text-[11px] hover:bg-[color:var(--c-border)]"
+              className="flex items-center gap-2 rounded-md px-1 py-1 text-[11px] hover:bg-border"
             >
-              <span className="truncate text-[color:var(--c-fg)]">{paramText(t.inputs)}</span>
+              <span className="truncate text-fg">{paramText(t.inputs)}</span>
               <span
                 className="ml-auto"
-                style={{ color: t.metrics.netPnl >= 0 ? 'var(--c-up)' : 'var(--c-down)' }}
+                style={{ color: t.metrics.netPnl >= 0 ? 'var(--color-up)' : 'var(--color-down)' }}
               >
                 {fmt(t.metrics.netPnl)}
               </span>
@@ -384,29 +376,29 @@ export function OptimizerPanel({ bars }: { bars: Bar[] }) {
       )}
       {out && out.mode === 'walk' && out.oos && (
         <>
-          <div className="text-[10px] text-[color:var(--c-muted)]">
+          <div className="text-[10px] text-muted">
             {out.windows?.length ?? 0} windows, {out.combos} combinations each, {out.ms} ms. Test
             periods were never tuned on.
           </div>
-          <div className="rounded-md border border-[color:var(--c-border)] p-2 text-[11px]">
-            <div className="mb-1 text-[10px] uppercase text-[color:var(--c-muted)]">
-              Out-of-sample total
-            </div>
+          <div className="rounded-md border border-border p-2 text-[11px]">
+            <div className="mb-1 text-[10px] uppercase text-muted">Out-of-sample total</div>
             <div className="flex justify-between">
-              <span className="text-[color:var(--c-muted)]">Net P&amp;L</span>
-              <span style={{ color: out.oos.netPnl >= 0 ? 'var(--c-up)' : 'var(--c-down)' }}>
+              <span className="text-muted">Net P&amp;L</span>
+              <span
+                style={{ color: out.oos.netPnl >= 0 ? 'var(--color-up)' : 'var(--color-down)' }}
+              >
                 {fmt(out.oos.netPnl)}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-[color:var(--c-muted)]">Trades / win</span>
-              <span className="text-[color:var(--c-fg)]">
+              <span className="text-muted">Trades / win</span>
+              <span className="text-fg">
                 {out.oos.trades} / {out.oos.winRate.toFixed(0)}%
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-[color:var(--c-muted)]">Profitable windows</span>
-              <span className="text-[color:var(--c-fg)]">
+              <span className="text-muted">Profitable windows</span>
+              <span className="text-fg">
                 {out.oos.profitableWindows} / {out.windows?.length ?? 0}
               </span>
             </div>
@@ -414,12 +406,12 @@ export function OptimizerPanel({ bars }: { bars: Bar[] }) {
           {(out.windows ?? []).map((w, i) => (
             <div
               key={i}
-              className="flex items-center gap-2 rounded-md px-1 py-1 text-[11px] hover:bg-[color:var(--c-border)]"
+              className="flex items-center gap-2 rounded-md px-1 py-1 text-[11px] hover:bg-border"
             >
-              <span className="truncate text-[color:var(--c-fg)]">{paramText(w.inputs)}</span>
+              <span className="truncate text-fg">{paramText(w.inputs)}</span>
               <span
                 className="ml-auto"
-                style={{ color: w.test.netPnl >= 0 ? 'var(--c-up)' : 'var(--c-down)' }}
+                style={{ color: w.test.netPnl >= 0 ? 'var(--color-up)' : 'var(--color-down)' }}
               >
                 {fmt(w.test.netPnl)}
               </span>

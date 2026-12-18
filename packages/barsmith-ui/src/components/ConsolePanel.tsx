@@ -88,12 +88,10 @@ export function ConsolePanel({ bars }: ConsolePanelProps) {
 
   const btnClass = (disabled: boolean) =>
     'inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md ' +
-    (disabled
-      ? 'text-[color:var(--c-border2)]'
-      : 'text-[color:var(--c-muted)] hover:bg-[color:var(--c-border)] hover:text-[color:var(--c-fg)]')
+    (disabled ? 'text-border2' : 'text-muted hover:bg-border hover:text-fg')
 
   return (
-    <div className="relative flex min-h-0 flex-1 flex-col bg-[color:var(--c-bg)]">
+    <div className="relative flex min-h-0 flex-1 flex-col bg-bg">
       {confirmDelete && (
         <ConfirmDialog
           title="Delete script"
@@ -110,7 +108,7 @@ export function ConsolePanel({ bars }: ConsolePanelProps) {
         />
       )}
       {/* Toolbar: run / stop / clear + execution status */}
-      <div className="flex flex-wrap items-center gap-1 border-b border-[color:var(--c-border)] px-2 py-1 [&_img]:shrink-0">
+      <div className="flex flex-wrap items-center gap-1 border-b border-border px-2 py-1 [&_img]:shrink-0">
         <div className="relative inline-flex shrink-0">
           <button
             type="button"
@@ -121,7 +119,7 @@ export function ConsolePanel({ bars }: ConsolePanelProps) {
           >
             <Icon name="play" rail="sm" />
           </button>
-          <span className="pointer-events-none absolute bottom-0 end-0 min-w-[14px] select-none rounded-sm bg-[color:var(--c-raised)]/60 px-0.5 text-center font-mono text-[8px] leading-[10px] text-[color:var(--c-fg)] backdrop-blur-sm">
+          <span className="pointer-events-none absolute bottom-0 end-0 min-w-[14px] select-none rounded-sm bg-raised/60 px-0.5 text-center font-mono text-[8px] leading-[10px] text-fg backdrop-blur-sm">
             {/^\d/.test(status)
               ? status
               : status.startsWith('err') || status === 'failed'
@@ -155,9 +153,7 @@ export function ConsolePanel({ bars }: ConsolePanelProps) {
           title="Re-run the script on every tick (realtime bar)"
           className={
             'inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md ' +
-            (liveMode
-              ? 'bg-[color:var(--c-accent)] text-[color:var(--c-on-accent)]'
-              : 'text-[color:var(--c-muted)] hover:bg-[color:var(--c-border)] hover:text-[color:var(--c-fg)]')
+            (liveMode ? 'bg-accent text-on-accent' : 'text-muted hover:bg-border hover:text-fg')
           }
         >
           <Icon name="zap" rail="sm" />
@@ -172,7 +168,7 @@ export function ConsolePanel({ bars }: ConsolePanelProps) {
             data-dd=""
             title="Open a script on the chart"
             className={
-              'inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[color:var(--c-muted)] hover:bg-[color:var(--c-border)] hover:text-[color:var(--c-fg)]'
+              'inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-muted hover:bg-border hover:text-fg'
             }
           >
             <Icon name="folder-open" rail="sm" />
@@ -187,7 +183,7 @@ export function ConsolePanel({ bars }: ConsolePanelProps) {
                 <button
                   type="button"
                   onClick={newScript}
-                  className="flex items-center gap-1 rounded-lg bg-[color:var(--c-strong)] px-3 py-1 text-xs font-semibold text-[color:var(--c-bg)] hover:bg-[color:var(--c-fg)]"
+                  className="flex items-center gap-1 rounded-lg bg-strong px-3 py-1 text-xs font-semibold text-bg hover:bg-fg"
                 >
                   <Icon name="plus" size={12} />
                   New
@@ -213,7 +209,7 @@ export function ConsolePanel({ bars }: ConsolePanelProps) {
                           }}
                           title="Delete script"
                           aria-label={'Delete ' + d.title}
-                          className="cursor-pointer text-[color:var(--c-muted)] opacity-0 hover:text-[color:var(--c-down)] focus-visible:opacity-100 group-hover:opacity-100 max-md:opacity-100"
+                          className="cursor-pointer text-muted opacity-0 hover:text-down focus-visible:opacity-100 group-hover:opacity-100 max-md:opacity-100"
                         >
                           <Icon name="trash-2" size={14} />
                         </button>
@@ -221,17 +217,15 @@ export function ConsolePanel({ bars }: ConsolePanelProps) {
                     >
                       <span className="truncate">{d.title}</span>
                       {versionCounts[d.id] > 0 && (
-                        <span className="shrink-0 text-[10px] text-[color:var(--c-muted)]">
+                        <span className="shrink-0 text-[10px] text-muted">
                           {'v' + versionCounts[d.id]}
                         </span>
                       )}
                       {n > 0 && (
-                        <span className="shrink-0 text-[10px] text-[color:var(--c-muted)]">
-                          {n + ' on chart'}
-                        </span>
+                        <span className="shrink-0 text-[10px] text-muted">{n + ' on chart'}</span>
                       )}
                       {d.id === linkedDef && (
-                        <span className="ms-auto rounded-md bg-[color:var(--c-strong)] px-1.5 py-px text-[10px] font-semibold text-[color:var(--c-bg)]">
+                        <span className="ms-auto rounded-md bg-strong px-1.5 py-px text-[10px] font-semibold text-bg">
                           editing
                         </span>
                       )}
@@ -239,7 +233,7 @@ export function ConsolePanel({ bars }: ConsolePanelProps) {
                   )
                 })}
               </div>
-              <div className="flex gap-2 border-t border-[color:var(--c-border)] px-3 py-2 text-xs text-[color:var(--c-fg)]">
+              <div className="flex gap-2 border-t border-border px-3 py-2 text-xs text-fg">
                 <button
                   type="button"
                   onClick={() => importRef.current?.click()}
@@ -271,7 +265,7 @@ export function ConsolePanel({ bars }: ConsolePanelProps) {
           onClick={newScript}
           title="New script"
           className={
-            'inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[color:var(--c-muted)] hover:bg-[color:var(--c-border)] hover:text-[color:var(--c-fg)]'
+            'inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-muted hover:bg-border hover:text-fg'
           }
         >
           <Icon name="plus" rail="sm" />
@@ -283,13 +277,13 @@ export function ConsolePanel({ bars }: ConsolePanelProps) {
           className={
             'inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md ' +
             (outputHidden
-              ? 'text-[color:var(--c-muted)] hover:bg-[color:var(--c-border)] hover:text-[color:var(--c-fg)]'
-              : 'bg-[color:var(--c-raised)] text-[color:var(--c-fg)] hover:bg-[color:var(--c-border)]')
+              ? 'text-muted hover:bg-border hover:text-fg'
+              : 'bg-raised text-fg hover:bg-border')
           }
         >
           <Icon name="panel-bottom" rail="sm" />
         </button>
-        <div className="ms-auto flex shrink-0 items-center gap-0.5 rounded-md border border-[color:var(--c-border)] p-0.5 ps-0.5">
+        <div className="ms-auto flex shrink-0 items-center gap-0.5 rounded-md border border-border p-0.5 ps-0.5">
           <button
             type="button"
             onClick={() => {
@@ -303,7 +297,7 @@ export function ConsolePanel({ bars }: ConsolePanelProps) {
               'inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md ' +
               (inputDefs.length === 0 && !linkedExists
                 ? 'opacity-40'
-                : 'text-[color:var(--c-muted)] hover:bg-[color:var(--c-border)] hover:text-[color:var(--c-fg)]')
+                : 'text-muted hover:bg-border hover:text-fg')
             }
           >
             <Icon name="settings" rail="sm" />
@@ -318,7 +312,7 @@ export function ConsolePanel({ bars }: ConsolePanelProps) {
               data-dd=""
               title="Version history"
               className={
-                'inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[color:var(--c-muted)] hover:bg-[color:var(--c-border)] hover:text-[color:var(--c-fg)]'
+                'inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-muted hover:bg-border hover:text-fg'
               }
             >
               <Icon name="history" rail="sm" />
@@ -350,9 +344,7 @@ export function ConsolePanel({ bars }: ConsolePanelProps) {
             title="Delete this script completely"
             className={
               'inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md ' +
-              (linkedDefExists
-                ? 'text-[color:var(--c-down)] hover:bg-[color:var(--c-border)]'
-                : 'opacity-40')
+              (linkedDefExists ? 'text-down hover:bg-border' : 'opacity-40')
             }
           >
             <Icon name="trash-2" rail="sm" />

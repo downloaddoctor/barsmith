@@ -80,13 +80,13 @@ export function useProxyState(): ProxyState {
 export function ProxyIcon({ state: s, size }: { state: ProxyState; size: number }) {
   const up = s.up === true
   // gray is the base of the filling animation (and of the very first check); a failed attempt shows red
-  const idle = s.up === false && !s.busy ? 'var(--c-down)' : 'var(--c-muted)'
+  const idle = s.up === false && !s.busy ? 'var(--color-down)' : 'var(--color-muted)'
   return (
     <Icon
       name="wifi"
       size={size}
       className={!up && s.busy ? 'proxy-searching shrink-0' : 'shrink-0'}
-      style={{ color: up ? 'var(--c-accent)' : idle }}
+      style={{ color: up ? 'var(--color-accent)' : idle }}
     />
   )
 }

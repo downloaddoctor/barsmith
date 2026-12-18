@@ -204,11 +204,7 @@ export function SyncDialog() {
         <div className={'grid grid-cols-2 gap-x-4 gap-y-2 p-3 ' + box()}>
           {PROMISES.map((p) => (
             <div key={p.title} className="flex items-start gap-2">
-              <Icon
-                name={p.icon}
-                size={14}
-                className="mt-0.5 shrink-0 text-[color:var(--c-accent)]"
-              />
+              <Icon name={p.icon} size={14} className="mt-0.5 shrink-0 text-accent" />
               <div className="min-w-0">
                 <div className={bold}>{p.title}</div>
                 <div className={'text-[11px] leading-4 ' + muted}>{p.text}</div>

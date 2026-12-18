@@ -13,7 +13,7 @@ const fmt = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 2 
 const badge = (letter: string, tone: string, size: string) => (
   <span
     className={
-      'flex shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-[color:var(--c-on-accent)] ' +
+      'flex shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-on-accent ' +
       size
     }
     style={{ background: tone }}
@@ -24,8 +24,8 @@ const badge = (letter: string, tone: string, size: string) => (
 
 const Stat = ({ value, label }: { value: string | number; label: string }) => (
   <div>
-    <div className="font-mono text-xs text-[color:var(--c-strong)]">{value}</div>
-    <div className="text-[10px] text-[color:var(--c-muted)]">{label}</div>
+    <div className="font-mono text-xs text-strong">{value}</div>
+    <div className="text-[10px] text-muted">{label}</div>
   </div>
 )
 
@@ -45,14 +45,14 @@ function Stats() {
 function PillFigure() {
   const { card } = useAccount()
   return (
-    <span className="font-mono text-[11px] text-[color:var(--c-fg2)]">
+    <span className="font-mono text-[11px] text-fg2">
       {card.figure === undefined ? '--' : fmt(card.figure)}
     </span>
   )
 }
 
 const SIDE_BTN =
-  'h-7 px-3.5 text-xs font-semibold text-[color:var(--c-on-accent)] transition hover:brightness-110 active:brightness-95'
+  'h-7 px-3.5 text-xs font-semibold text-on-accent transition hover:brightness-110 active:brightness-95'
 
 /**
  * TopBar trading control: Sell and Buy buttons, then the account chip (badge, name over balance).
@@ -75,7 +75,7 @@ export function TradeMenu() {
       title={side === 'BUY' ? 'Buy' : 'Sell'}
       onClick={() => window.dispatchEvent(new CustomEvent('barsmith:open-order', { detail: side }))}
       className={SIDE_BTN}
-      style={{ background: side === 'BUY' ? 'var(--c-accent)' : 'var(--c-down)' }}
+      style={{ background: side === 'BUY' ? 'var(--color-accent)' : 'var(--color-down)' }}
     >
       {side === 'BUY' ? 'Buy' : 'Sell'}
     </button>
@@ -92,29 +92,31 @@ export function TradeMenu() {
         title={'Account (' + (live ? brokerName() : 'Demo') + ')'}
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="flex h-7 items-center gap-1.5 rounded-md bg-[color:var(--c-raised)] pl-1 pr-2 text-xs transition-colors hover:bg-[color:var(--c-border)]"
+        className="flex h-7 items-center gap-1.5 rounded-md bg-raised pl-1 pr-2 text-xs transition-colors hover:bg-border"
       >
-        {badge(live ? brokerName()[0] : 'D', live ? 'var(--c-up)' : 'var(--c-accent)', 'h-5 w-5')}
-        <span className="max-w-24 truncate font-semibold text-[color:var(--c-strong)] max-xl:hidden">
-          {name}
-        </span>
+        {badge(
+          live ? brokerName()[0] : 'D',
+          live ? 'var(--color-up)' : 'var(--color-accent)',
+          'h-5 w-5'
+        )}
+        <span className="max-w-24 truncate font-semibold text-strong max-xl:hidden">{name}</span>
         <AccountScope kind={live ? 'live' : 'paper'}>
           <PillFigure />
         </AccountScope>
         <Icon
           name="chevron-down"
           rail="xs"
-          className="text-[color:var(--c-muted)] transition-transform duration-200"
+          className="text-muted transition-transform duration-200"
           style={{ transform: open ? 'rotate(180deg)' : undefined }}
         />
       </button>
       {open && (
         <Popup onClose={close} className="end-0 top-full z-[var(--z-menu)] mt-1 w-64">
-          <div className="m-1 space-y-2 rounded-lg bg-[color:var(--c-raised)] p-2.5">
-            <div className="flex items-center gap-1.5 text-[11px] text-[color:var(--c-fg2)]">
+          <div className="m-1 space-y-2 rounded-lg bg-raised p-2.5">
+            <div className="flex items-center gap-1.5 text-[11px] text-fg2">
               <span
                 className="h-1.5 w-1.5 rounded-full"
-                style={{ background: live ? 'var(--c-up)' : 'var(--c-accent)' }}
+                style={{ background: live ? 'var(--color-up)' : 'var(--color-accent)' }}
               />
               {live ? 'Real account · ' + brokerName() : 'Demo account · ' + demoName}
             </div>

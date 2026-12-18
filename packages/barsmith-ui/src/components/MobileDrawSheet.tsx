@@ -59,8 +59,8 @@ export function MobileDrawSheet({ open, onClose }: { open: boolean; onClose: () 
             className={
               'h-9 shrink-0 rounded-full border px-4 text-xs transition-colors ' +
               (tab === name && !q
-                ? 'border-[color:var(--c-accent)] bg-[color:var(--c-accent)]/20 font-medium text-[color:var(--c-strong)]'
-                : 'border-[color:var(--c-border)] text-[color:var(--c-fg)] hover:bg-[color:var(--c-border)]')
+                ? 'border-accent bg-accent/20 font-medium text-strong'
+                : 'border-border text-fg hover:bg-border')
             }
           >
             {name}
@@ -69,7 +69,7 @@ export function MobileDrawSheet({ open, onClose }: { open: boolean; onClose: () 
       </div>
       <Section>Tools</Section>
       {tools.length === 0 && (
-        <p className="rounded-lg border border-dashed border-[color:var(--c-border)] px-3 py-6 text-center text-xs text-[color:var(--c-muted)]">
+        <p className="rounded-lg border border-dashed border-border px-3 py-6 text-center text-xs text-muted">
           {tab === 'Favorites' && !q ? 'Star a tool to pin it here' : 'No tools found'}
         </p>
       )}
@@ -86,13 +86,13 @@ export function MobileDrawSheet({ open, onClose }: { open: boolean; onClose: () 
               type="button"
               aria-label={'Favorite ' + TOOL_LABELS[id]}
               onClick={() => s.toggleFavTool(id)}
-              className="absolute end-0 top-0 flex h-9 w-9 items-center justify-center text-[color:var(--c-muted)]"
+              className="absolute end-0 top-0 flex h-9 w-9 items-center justify-center text-muted"
             >
               <Icon
                 name="star"
                 size={14}
                 fill={s.favTools.includes(id) ? 'currentColor' : 'none'}
-                className={s.favTools.includes(id) ? 'text-[color:var(--c-fg)]' : ''}
+                className={s.favTools.includes(id) ? 'text-fg' : ''}
               />
             </button>
           </div>
@@ -129,7 +129,7 @@ export function MobileDrawSheet({ open, onClose }: { open: boolean; onClose: () 
           }}
         />
       </div>
-      <label className="mt-3 flex min-h-11 items-center justify-between rounded-lg border border-[color:var(--c-border)] px-3 text-xs text-[color:var(--c-fg)]">
+      <label className="mt-3 flex min-h-11 items-center justify-between rounded-lg border border-border px-3 text-xs text-fg">
         Show favorites on chart
         <input
           type="checkbox"

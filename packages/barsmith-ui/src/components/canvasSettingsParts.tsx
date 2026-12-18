@@ -2,9 +2,9 @@ import type { ReactNode } from 'react'
 import { ColorPopover } from './ColorPopover'
 
 // Row building blocks shared by the settings dialog pages.
-export const label = 'text-sm text-[color:var(--c-fg)]'
+export const label = 'text-sm text-fg'
 export const section =
-  'mb-2 mt-5 border-b border-[color:var(--c-line)] pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-[color:var(--c-muted)]'
+  'mb-2 mt-5 border-b border-line pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted'
 export function Color({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return <ColorPopover color={value} onColor={onChange} />
 }

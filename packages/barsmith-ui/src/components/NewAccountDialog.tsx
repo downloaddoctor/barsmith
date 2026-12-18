@@ -6,25 +6,25 @@ import { listBrokers } from '@barsmith/data-adapters'
 export type NewBroker = string
 
 const CARD =
-  'flex w-full items-center gap-3 rounded-lg border border-[color:var(--c-border)] px-3 py-2.5 text-start hover:border-[color:var(--c-accent)] hover:bg-[color:var(--c-hover2)]'
+  'flex w-full items-center gap-3 rounded-lg border border-border px-3 py-2.5 text-start hover:border-accent hover:bg-hover2'
 
 function Card(p: { icon: React.ReactNode; title: string; text: string; onClick: () => void }) {
   return (
     <button type="button" onClick={p.onClick} className={CARD}>
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[color:var(--c-raised)] text-[color:var(--c-fg)]">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-raised text-fg">
         {p.icon}
       </span>
       <span className="min-w-0 flex-1 leading-tight">
-        <span className="block text-sm font-semibold text-[color:var(--c-strong)]">{p.title}</span>
-        <span className="block truncate text-[11px] text-[color:var(--c-muted)]">{p.text}</span>
+        <span className="block text-sm font-semibold text-strong">{p.title}</span>
+        <span className="block truncate text-[11px] text-muted">{p.text}</span>
       </span>
-      <Icon name="chevron-right" size={14} className="shrink-0 text-[color:var(--c-muted)]" />
+      <Icon name="chevron-right" size={14} className="shrink-0 text-muted" />
     </button>
   )
 }
 
 const Label = ({ children }: { children: string }) => (
-  <div className="px-1 pb-1.5 pt-3 text-[10px] font-semibold uppercase tracking-wide text-[color:var(--c-muted)] first:pt-0">
+  <div className="px-1 pb-1.5 pt-3 text-[10px] font-semibold uppercase tracking-wide text-muted first:pt-0">
     {children}
   </div>
 )

@@ -47,8 +47,8 @@ export function ProviderIcon({ id, name, size = 28 }: { id: string; name: string
       style={{
         width: size,
         height: size,
-        background: m?.bg ?? 'var(--c-border)',
-        color: m?.fg ?? 'var(--c-fg)'
+        background: m?.bg ?? 'var(--color-border)',
+        color: m?.fg ?? 'var(--color-fg)'
       }}
     >
       <svg width={size * 0.75} height={size * 0.75} viewBox="0 0 24 24" aria-hidden="true">

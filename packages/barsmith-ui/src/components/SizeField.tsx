@@ -12,8 +12,7 @@ const INFO: Partial<Record<Mode, string>> = {
   riskCcy: 'Amount lost if the stop loss is hit',
   riskPct: 'Loss at the stop loss as a share of the available margin'
 }
-const TRIGGER =
-  'flex items-center gap-1 text-[13px] text-[color:var(--c-fg2)] hover:text-[color:var(--c-strong)]'
+const TRIGGER = 'flex items-center gap-1 text-[13px] text-fg2 hover:text-strong'
 
 interface Props {
   ccy: string
@@ -123,10 +122,7 @@ export function SizeField(p: Props) {
           key={m}
           onClick={() => pick(m)}
           hint={values ? pretty(m) : undefined}
-          className={
-            'min-h-8 !text-[13px] ' +
-            (m === selected ? '!bg-[color:var(--c-strong)] !text-[color:var(--c-bg)]' : '')
-          }
+          className={'min-h-8 !text-[13px] ' + (m === selected ? '!bg-strong !text-bg' : '')}
         >
           <span>{name(m)}</span>
           {INFO[m] && (
@@ -152,8 +148,8 @@ export function SizeField(p: Props) {
       </button>
       {menu === 'main' && list(primary, false)}
       <div
-        className="grid h-[38px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-0.5 rounded-lg border border-[color:var(--c-border)] bg-[color:var(--c-bg)] px-1 focus-within:border-[color:var(--c-accent)]"
-        style={p.over ? { borderColor: 'var(--c-down)' } : undefined}
+        className="grid h-[38px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-0.5 rounded-lg border border-border bg-bg px-1 focus-within:border-accent"
+        style={p.over ? { borderColor: 'var(--color-down)' } : undefined}
       >
         <TextField
           className="!h-auto w-full min-w-0 !border-0 !bg-transparent !px-2 !text-sm font-medium !outline-none"
@@ -174,7 +170,7 @@ export function SizeField(p: Props) {
             setAlt(primary)
             setText(null)
           }}
-          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[color:var(--c-muted)] hover:bg-[color:var(--c-border)] hover:text-[color:var(--c-strong)]"
+          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted hover:bg-border hover:text-strong"
         >
           <Icon name="arrow-left-right" size={16} />
         </button>
@@ -183,10 +179,10 @@ export function SizeField(p: Props) {
           type="button"
           onClick={() => setMenu((v) => (v === 'alt' ? null : 'alt'))}
           title={pretty(secondary) + ' ' + name(secondary)}
-          className="flex h-7 min-w-0 max-w-full items-center gap-0.5 justify-self-end whitespace-nowrap rounded-md bg-[color:var(--c-raised)] px-1 text-xs text-[color:var(--c-strong)]"
+          className="flex h-7 min-w-0 max-w-full items-center gap-0.5 justify-self-end whitespace-nowrap rounded-md bg-raised px-1 text-xs text-strong"
         >
           <span className="min-w-0 truncate">{pretty(secondary)}</span>
-          <span className="shrink-0 text-[11px] text-[color:var(--c-fg2)]">
+          <span className="shrink-0 text-[11px] text-fg2">
             {secondary === 'units' ? 'units' : name(secondary)}
           </span>
           <Icon name="chevron-down" size={12} className="shrink-0" />

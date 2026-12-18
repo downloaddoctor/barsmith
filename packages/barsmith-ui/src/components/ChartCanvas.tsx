@@ -343,7 +343,7 @@ export function ChartCanvas({
       {marqueeOn && (
         <div
           ref={marqueeElRef}
-          className="pointer-events-none absolute border border-[color:var(--c-accent)] bg-[color:var(--c-accent)]/15"
+          className="pointer-events-none absolute border border-accent bg-accent/15"
         />
       )}
       <div

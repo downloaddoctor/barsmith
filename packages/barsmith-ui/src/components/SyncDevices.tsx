@@ -49,7 +49,7 @@ function PeerLayouts({ peer, close }: { peer: Peer; close: () => void }) {
             <span className="flex items-center gap-2">
               <span className={'truncate ' + bold}>{l.name}</span>
               {now && (
-                <span className="shrink-0 rounded-full border border-[color:var(--c-accent)] px-1.5 text-[10px] text-[color:var(--c-accent)]">
+                <span className="shrink-0 rounded-full border border-accent px-1.5 text-[10px] text-accent">
                   Open there
                 </span>
               )}
@@ -210,7 +210,7 @@ export function PeerSettings({ peer }: { peer: string }) {
       </div>
       <p className={muted}>{MODES.find((m) => m.id === mode)?.text}</p>
       {mode === 'all' && allowedSecs(peer).has('credentials') && (
-        <p className="text-[11px] text-[color:var(--c-warn)]">
+        <p className="text-[11px] text-warn">
           Access tokens cross your local network without encryption. Use All only between devices
           you trust.
         </p>
@@ -231,7 +231,7 @@ export function PeerSettings({ peer }: { peer: string }) {
                   <button
                     type="button"
                     aria-label={'Delete template ' + p.name}
-                    className={'py-1 pe-2 ps-1 hover:text-[color:var(--c-down)] ' + muted}
+                    className={'py-1 pe-2 ps-1 hover:text-down ' + muted}
                     onClick={() => s.deletePreset(p.id)}
                   >
                     <Icon name="x" size={12} />

@@ -291,8 +291,7 @@ export function TradeWidget({ symbol, dock }: { symbol: string; dock?: HTMLEleme
         <div className="pointer-events-auto absolute right-2 top-2 flex flex-col items-end gap-1">
           <div
             className={
-              'max-h-[50vh] w-60 overflow-y-auto scroll-area rounded-lg border bg-[color:var(--c-bg)] p-2 ' +
-              line
+              'max-h-[50vh] w-60 overflow-y-auto scroll-area rounded-lg border bg-bg p-2 ' + line
             }
           >
             {extras}
@@ -335,7 +334,7 @@ export function TradeWidget({ symbol, dock }: { symbol: string; dock?: HTMLEleme
           danger
           align="center"
         >
-          <div className="space-y-1 text-sm text-[color:var(--c-fg)]">
+          <div className="space-y-1 text-sm text-fg">
             <p className="font-semibold">
               {confirm.ticket.side} {confirm.ticket.qty} {parseInstrument(symbol)?.symbol}
             </p>
@@ -369,7 +368,7 @@ export function TradeWidget({ symbol, dock }: { symbol: string; dock?: HTMLEleme
           danger
           align="center"
         >
-          <p className="text-sm text-[color:var(--c-fg)]">{cancel.text}</p>
+          <p className="text-sm text-fg">{cancel.text}</p>
         </Modal>
       )}
     </div>

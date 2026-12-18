@@ -18,8 +18,9 @@ export const num = (n: number) =>
 export const money = (n: number) => (n >= 0 ? '+' : '-') + num(Math.abs(r2(n)))
 export const percent = (n: number) => (n >= 0 ? '+' : '') + r2(n) + '%'
 export const tone = (n: number) =>
-  n > 0 ? 'var(--c-up)' : n < 0 ? 'var(--c-down)' : 'var(--c-muted)'
-export const sideColor = (s: 'BUY' | 'SELL') => (s === 'BUY' ? 'var(--c-accent)' : 'var(--c-down)')
+  n > 0 ? 'var(--color-up)' : n < 0 ? 'var(--color-down)' : 'var(--color-muted)'
+export const sideColor = (s: 'BUY' | 'SELL') =>
+  s === 'BUY' ? 'var(--color-accent)' : 'var(--color-down)'
 export const sideName = (s: 'BUY' | 'SELL') => (s === 'BUY' ? 'Buy' : 'Sell')
 
 export const WEEK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']

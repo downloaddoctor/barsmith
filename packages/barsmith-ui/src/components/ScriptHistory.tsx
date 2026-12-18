@@ -42,7 +42,7 @@ export function ScriptHistory({ scriptId, onAddVersion, onRestore, onClose }: Sc
         <button
           type="button"
           onClick={onClose}
-          className="flex h-6 w-6 items-center justify-center rounded-lg text-[color:var(--c-fg2)] hover:bg-[color:var(--c-border)] hover:text-[color:var(--c-strong)]"
+          className="flex h-6 w-6 items-center justify-center rounded-lg text-fg2 hover:bg-border hover:text-strong"
           aria-label="Close history"
         >
           ✕
@@ -58,7 +58,7 @@ export function ScriptHistory({ scriptId, onAddVersion, onRestore, onClose }: Sc
         {list?.map((v) => (
           <div
             key={v.id}
-            className="group flex items-center gap-2 px-3 py-1.5 text-xs text-[color:var(--c-fg)] hover:bg-[color:var(--c-border)]"
+            className="group flex items-center gap-2 px-3 py-1.5 text-xs text-fg hover:bg-border"
           >
             <button
               type="button"
@@ -70,13 +70,11 @@ export function ScriptHistory({ scriptId, onAddVersion, onRestore, onClose }: Sc
               title="Restore this version into the editor"
             >
               <span className="truncate">{v.title}</span>
-              <span className="ms-auto shrink-0 text-[10px] text-[color:var(--c-muted)]">
-                {ago(v.time)}
-              </span>
+              <span className="ms-auto shrink-0 text-[10px] text-muted">{ago(v.time)}</span>
             </button>
             <button
               type="button"
-              className="hidden shrink-0 rounded-md border border-[color:var(--c-border2)] px-1.5 py-px text-[10px] text-[color:var(--c-fg)] hover:bg-[color:var(--c-border)] group-hover:block max-md:block"
+              className="hidden shrink-0 rounded-md border border-border2 px-1.5 py-px text-[10px] text-fg hover:bg-border group-hover:block max-md:block"
               title="Run this version on the chart as a new session (the script itself is not changed)"
               onClick={() => {
                 onAddVersion(v)
@@ -87,7 +85,7 @@ export function ScriptHistory({ scriptId, onAddVersion, onRestore, onClose }: Sc
             </button>
             <button
               type="button"
-              className="hidden text-[color:var(--c-muted)] hover:text-[color:var(--c-down)] group-hover:block max-md:block"
+              className="hidden text-muted hover:text-down group-hover:block max-md:block"
               aria-label="Delete version"
               onClick={() => void deleteVersion(scriptId ?? '', v.id).then(setList)}
             >

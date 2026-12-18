@@ -29,11 +29,7 @@ export function Icon({ name, size = 16, fill = 'none', className, style, rail }:
       strokeLinejoin="round"
       className={
         'ic' +
-        (rail === 'sm'
-          ? ' h-3.5 w-3.5 shrink-0 text-[color:var(--c-fg2)]'
-          : rail
-            ? ' h-5 w-5 text-[color:var(--c-fg2)]'
-            : '') +
+        (rail === 'sm' ? ' h-3.5 w-3.5 shrink-0 text-fg2' : rail ? ' h-5 w-5 text-fg2' : '') +
         (className ? ' ' + className : '')
       }
       style={style}

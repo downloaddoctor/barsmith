@@ -7,10 +7,9 @@ import { Popup, PopupItem } from './Popup'
 // Test lab bar, styled like the navigator (LabelNav): case menu, prev/next, auto run with a verdict per case.
 
 const btn =
-  'flex h-7 min-w-7 items-center justify-center gap-1 rounded-md px-2 text-[11px] font-semibold text-[color:var(--c-fg)] hover:bg-[color:var(--c-border)] disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent'
-const card =
-  'rounded-md bg-[color:var(--c-bg)]/90 text-[color:var(--c-fg)] ring-1 ring-[color:var(--c-border)]'
-const divider = <div className="mx-1 h-5 w-px bg-[color:var(--c-border)]" />
+  'flex h-7 min-w-7 items-center justify-center gap-1 rounded-md px-2 text-[11px] font-semibold text-fg hover:bg-border disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent'
+const card = 'rounded-md bg-bg/90 text-fg ring-1 ring-border'
+const divider = <div className="mx-1 h-5 w-px bg-border" />
 
 const MANUAL = [
   'Switch 1m to 1d: the chart changes with no empty state',
@@ -101,10 +100,10 @@ export function TestLabPanel() {
       onOk={() => answer(true)}
       okLabel="Yes"
     >
-      <p className="text-sm font-semibold text-[color:var(--c-strong)]">
+      <p className="text-sm font-semibold text-strong">
         {index + 1}/{SCENARIOS.length} {current.label}
       </p>
-      <p className="mt-1 text-sm text-[color:var(--c-fg2)]">Expected: {current.expect}</p>
+      <p className="mt-1 text-sm text-fg2">Expected: {current.expect}</p>
     </Modal>
   )
 

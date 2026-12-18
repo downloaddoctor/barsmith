@@ -100,9 +100,7 @@ export function TemplateDialog({ onClose }: { onClose: () => void }) {
       }}
       className={
         'flex h-8 flex-1 items-center justify-center gap-1.5 rounded-md text-xs font-semibold ' +
-        (tab === id
-          ? 'bg-[color:var(--c-bg)] text-[color:var(--c-strong)] shadow'
-          : 'text-[color:var(--c-muted)] hover:text-[color:var(--c-fg)]')
+        (tab === id ? 'bg-bg text-strong shadow' : 'text-muted hover:text-fg')
       }
     >
       <Icon name={icon} size={14} />
@@ -124,17 +122,15 @@ export function TemplateDialog({ onClose }: { onClose: () => void }) {
       okDisabled={tab === 'export' ? outPicked.size === 0 : !parsed || picked.size === 0 || busy}
     >
       <div className="flex flex-col gap-4">
-        <div className="flex gap-1 rounded-lg bg-[color:var(--c-border)] p-1">
+        <div className="flex gap-1 rounded-lg bg-border p-1">
           {tabBtn('export', 'Export', 'download')}
           {tabBtn('import', 'Import', 'upload')}
         </div>
 
         {tab === 'export' && (
           <section className="flex flex-col gap-2">
-            <p className="text-[11px] text-[color:var(--c-muted)]">
-              Tick what goes into the JSON file.
-            </p>
-            <div className="rounded-lg border border-[color:var(--c-border)] p-1">
+            <p className="text-[11px] text-muted">Tick what goes into the JSON file.</p>
+            <div className="rounded-lg border border-border p-1">
               <SectionRows
                 rows={current}
                 picked={outPicked}
@@ -159,9 +155,7 @@ export function TemplateDialog({ onClose }: { onClose: () => void }) {
               }}
               className={
                 'flex flex-col items-center gap-2 rounded-lg border border-dashed px-4 py-4 text-center ' +
-                (over
-                  ? 'border-[color:var(--c-accent)] bg-[color:var(--c-hover2)]'
-                  : 'border-[color:var(--c-border2)]')
+                (over ? 'border-accent bg-hover2' : 'border-border2')
               }
             >
               <input
@@ -177,9 +171,7 @@ export function TemplateDialog({ onClose }: { onClose: () => void }) {
                   loadFile(file)
                 }}
               />
-              <p className="text-xs text-[color:var(--c-fg2)]">
-                {parsed ? fileName : 'Drop a template file here'}
-              </p>
+              <p className="text-xs text-fg2">{parsed ? fileName : 'Drop a template file here'}</p>
               <button type="button" onClick={() => fileRef.current?.click()} className={GHOST_BTN}>
                 <span className="flex items-center gap-1.5">
                   <Icon name="upload" size={13} />
@@ -189,14 +181,14 @@ export function TemplateDialog({ onClose }: { onClose: () => void }) {
             </div>
             {parsed && (
               <>
-                <div className="rounded-lg border border-[color:var(--c-border)] p-1">
+                <div className="rounded-lg border border-border p-1">
                   <SectionRows
                     rows={rows}
                     picked={picked}
                     onToggle={(k) => setPicked((p) => flip(p, k))}
                   />
                 </div>
-                <p className="text-[11px] text-[color:var(--c-muted)]">
+                <p className="text-[11px] text-muted">
                   Selected parts replace your current ones. Scripts are merged and never
                   overwritten.
                 </p>
@@ -206,13 +198,7 @@ export function TemplateDialog({ onClose }: { onClose: () => void }) {
         )}
 
         {status && (
-          <p
-            role="status"
-            className={
-              'text-xs ' +
-              (status.error ? 'text-[color:var(--c-down)]' : 'text-[color:var(--c-accent)]')
-            }
-          >
+          <p role="status" className={'text-xs ' + (status.error ? 'text-down' : 'text-accent')}>
             {status.text}
           </p>
         )}

@@ -155,7 +155,7 @@ export function JournalEditor({ id, onBack }: { id: string; onBack: () => void }
           type="button"
           title={entry.pinned ? 'Unpin' : 'Pin to top'}
           aria-label="Pin"
-          className={iconBtn + (entry.pinned ? ' !text-[color:var(--c-accent)]' : '')}
+          className={iconBtn + (entry.pinned ? ' !text-accent' : '')}
           onClick={() => set({ pinned: !entry.pinned })}
         >
           <Icon name="star" size={13} fill={entry.pinned ? 'currentColor' : 'none'} />
@@ -164,7 +164,7 @@ export function JournalEditor({ id, onBack }: { id: string; onBack: () => void }
           type="button"
           title="Delete entry"
           aria-label="Delete entry"
-          className={iconBtn + ' hover:!text-[color:var(--c-down)]'}
+          className={iconBtn + ' hover:!text-down'}
           onClick={() => {
             remove(id)
             onBack()
@@ -182,7 +182,7 @@ export function JournalEditor({ id, onBack }: { id: string; onBack: () => void }
       />
 
       {entry.kind === 'trade' ? (
-        <div className="rounded-lg border border-[color:var(--c-border)] p-2">
+        <div className="rounded-lg border border-border p-2">
           <div className="mb-2 flex gap-1.5">
             {(['long', 'short'] as const).map((s) => (
               <button
@@ -192,8 +192,8 @@ export function JournalEditor({ id, onBack }: { id: string; onBack: () => void }
                 className={
                   'h-7 flex-1 rounded-md border text-xs font-semibold ' +
                   ((entry.fields.side ?? 'long') === s
-                    ? 'border-transparent bg-[color:var(--c-accent)] text-[color:var(--c-on-accent)]'
-                    : 'border-[color:var(--c-border)] hover:text-[color:var(--c-strong)] ' + muted)
+                    ? 'border-transparent bg-accent text-on-accent'
+                    : 'border-border hover:text-strong ' + muted)
                 }
               >
                 {s === 'long' ? 'Long' : 'Short'}
@@ -227,7 +227,7 @@ export function JournalEditor({ id, onBack }: { id: string; onBack: () => void }
             <span
               className="ms-auto font-mono font-semibold"
               style={{
-                color: m.r === null ? undefined : m.r >= 0 ? 'var(--c-up)' : 'var(--c-down)'
+                color: m.r === null ? undefined : m.r >= 0 ? 'var(--color-up)' : 'var(--color-down)'
               }}
             >
               {m.r === null ? '' : fmtR(m.r)}
@@ -241,7 +241,7 @@ export function JournalEditor({ id, onBack }: { id: string; onBack: () => void }
                 onClick={() => set({ outcome: entry.outcome === o ? '' : o })}
                 className="h-6 flex-1 rounded-md border text-[11px] font-semibold"
                 style={{
-                  borderColor: oc === o ? color : 'var(--c-border)',
+                  borderColor: oc === o ? color : 'var(--color-border)',
                   color: oc === o ? color : undefined
                 }}
               >
@@ -260,8 +260,8 @@ export function JournalEditor({ id, onBack }: { id: string; onBack: () => void }
               className={
                 'h-6 rounded-full px-2.5 text-[11px] font-semibold ' +
                 ((entry.fields.status ?? STATUSES[0]) === s
-                  ? 'bg-[color:var(--c-accent)] text-[color:var(--c-on-accent)]'
-                  : 'bg-[color:var(--c-raised)] hover:text-[color:var(--c-strong)] ' + muted)
+                  ? 'bg-accent text-on-accent'
+                  : 'bg-raised hover:text-strong ' + muted)
               }
             >
               {s}
@@ -278,7 +278,7 @@ export function JournalEditor({ id, onBack }: { id: string; onBack: () => void }
             title={n + ' of 5'}
             aria-label={'Rate ' + n}
             onClick={() => set({ rating: entry.rating === n ? 0 : n })}
-            className={iconBtn + (n <= entry.rating ? ' !text-[color:var(--c-warn)]' : '')}
+            className={iconBtn + (n <= entry.rating ? ' !text-warn' : '')}
           >
             <Icon name="star" size={14} fill={n <= entry.rating ? 'currentColor' : 'none'} />
           </button>
@@ -295,7 +295,7 @@ export function JournalEditor({ id, onBack }: { id: string; onBack: () => void }
             <button
               type="button"
               aria-label={'Remove tag ' + t}
-              className="hover:text-[color:var(--c-down)]"
+              className="hover:text-down"
               onClick={() => set({ tags: entry.tags.filter((x) => x !== t) })}
             >
               <Icon name="x" size={10} />
@@ -303,7 +303,7 @@ export function JournalEditor({ id, onBack }: { id: string; onBack: () => void }
           </span>
         ))}
         <input
-          className="min-w-20 flex-1 bg-transparent text-[11px] text-[color:var(--c-fg)] outline-none placeholder:text-[color:var(--c-muted)]"
+          className="min-w-20 flex-1 bg-transparent text-[11px] text-fg outline-none placeholder:text-muted"
           placeholder="Add tag, press Enter"
           value={tag}
           onChange={(e) => setTag(e.target.value)}
@@ -317,7 +317,7 @@ export function JournalEditor({ id, onBack }: { id: string; onBack: () => void }
         />
       </div>
 
-      <div className="flex items-center gap-0.5 border-b border-[color:var(--c-border)] pb-1">
+      <div className="flex items-center gap-0.5 border-b border-border pb-1">
         {!preview && (
           <>
             <button type="button" title="Bold" className={tool} onClick={() => wrap('**')}>
@@ -367,19 +367,16 @@ export function JournalEditor({ id, onBack }: { id: string; onBack: () => void }
         type="button"
         disabled={busy}
         onClick={() => void shoot()}
-        className="flex h-8 items-center justify-center gap-1.5 rounded-md bg-[color:var(--c-accent)] text-xs font-semibold text-[color:var(--c-on-accent)] hover:brightness-110 disabled:opacity-50"
+        className="flex h-8 items-center justify-center gap-1.5 rounded-md bg-accent text-xs font-semibold text-on-accent hover:brightness-110 disabled:opacity-50"
       >
         <Icon name="camera" size={14} />
         {busy ? 'Capturing...' : 'Capture chart'}
       </button>
       <p className={'text-[10px] ' + muted}>You can also paste or drop images here.</p>
-      {error && <p className="text-xs text-[color:var(--c-down)]">{error}</p>}
+      {error && <p className="text-xs text-down">{error}</p>}
       <div className="flex flex-col gap-2">
         {entry.shots.map((s, i) => (
-          <div
-            key={i}
-            className="group relative overflow-hidden rounded-md border border-[color:var(--c-border)]"
-          >
+          <div key={i} className="group relative overflow-hidden rounded-md border border-border">
             <img
               src={s.url}
               alt={s.caption || 'Screenshot ' + (i + 1)}
@@ -387,7 +384,7 @@ export function JournalEditor({ id, onBack }: { id: string; onBack: () => void }
               onClick={() => setZoom(i)}
             />
             <input
-              className="w-full border-t border-[color:var(--c-border)] bg-transparent px-2 py-1 text-[11px] text-[color:var(--c-fg)] outline-none placeholder:text-[color:var(--c-muted)]"
+              className="w-full border-t border-border bg-transparent px-2 py-1 text-[11px] text-fg outline-none placeholder:text-muted"
               placeholder="Caption"
               value={s.caption}
               onChange={(e) =>
@@ -403,7 +400,7 @@ export function JournalEditor({ id, onBack }: { id: string; onBack: () => void }
               title="Remove screenshot"
               aria-label="Remove screenshot"
               onClick={() => set({ shots: entry.shots.filter((_, j) => j !== i) })}
-              className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-[color:var(--c-bg)]/80 text-[color:var(--c-fg)] opacity-0 hover:text-[color:var(--c-down)] group-hover:opacity-100 max-md:opacity-100"
+              className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-bg/80 text-fg opacity-0 hover:text-down group-hover:opacity-100 max-md:opacity-100"
             >
               <Icon name="trash-2" size={12} />
             </button>

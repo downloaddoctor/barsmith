@@ -226,9 +226,9 @@ export function buildGeometry(
         { x: xl, y: yb2 }
       ]
     })
-    geo.fills.push(rect(ent, tgt, 'var(--c-fg)'))
-    geo.fills.push(rect(ent, stp, 'var(--c-orange)'))
-    geo.segs.push({ x1: xl, y1: ent, x2: xr, y2: ent, color: 'var(--c-muted)', width: 1 })
+    geo.fills.push(rect(ent, tgt, 'var(--color-fg)'))
+    geo.fills.push(rect(ent, stp, 'var(--color-orange)'))
+    geo.segs.push({ x1: xl, y1: ent, x2: xr, y2: ent, color: 'var(--color-muted)', width: 1 })
     if (priceAt && selected) {
       const xm = (xl + xr) / 2
       const e0 = priceAt(ent)
@@ -244,8 +244,8 @@ export function buildGeometry(
         y: tgt < ent ? tgt - 4 : tgt + 4,
         above: tgt < ent,
         lines: [f2(t0 - e0) + ' (' + pc(t0).toFixed(3) + '%) ' + f0((t0 - e0) * 100)],
-        fill: 'var(--c-strong)',
-        color: 'var(--c-bg)',
+        fill: 'var(--color-strong)',
+        color: 'var(--color-bg)',
         compact: true
       })
       geo.tips.push({
@@ -253,8 +253,8 @@ export function buildGeometry(
         y: stp < ent ? stp - 4 : stp + 4,
         above: stp < ent,
         lines: [f2(s0 - e0) + ' (' + pc(s0).toFixed(3) + '%) ' + f0((s0 - e0) * 100)],
-        fill: 'var(--c-orange)',
-        color: 'var(--c-scrim)',
+        fill: 'var(--color-orange)',
+        color: 'var(--color-scrim)',
         compact: true
       })
       geo.tips.push({
@@ -263,8 +263,8 @@ export function buildGeometry(
         above: false,
         mid: true,
         lines: [f2(e0), rr.toFixed(2)],
-        fill: 'var(--c-orange)',
-        color: 'var(--c-scrim)',
+        fill: 'var(--color-orange)',
+        color: 'var(--color-scrim)',
         compact: true
       })
     }
@@ -319,7 +319,7 @@ export function buildGeometry(
       y1: p0.y,
       x2: p1.x,
       y2: p1.y,
-      color: style?.diagColor ?? 'var(--c-muted)',
+      color: style?.diagColor ?? 'var(--color-muted)',
       width: style?.diagWidth ?? 1,
       dash: style?.diagDash ?? true,
       dot: style?.diagDot ?? false

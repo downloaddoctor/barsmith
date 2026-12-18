@@ -11,7 +11,7 @@ export function ReplayCutLabel({ viewport }: { viewport: Viewport }) {
     <div
       aria-hidden="true"
       style={{ left: ((cut - viewport.left) / span) * 100 + '%' }}
-      className="pointer-events-none absolute bottom-0 z-[var(--z-hud)] flex h-6 -translate-x-1/2 items-center whitespace-nowrap bg-[color:var(--c-accent)] px-2 text-[11px] font-semibold text-[color:var(--c-on-accent)]"
+      className="pointer-events-none absolute bottom-0 z-[var(--z-hud)] flex h-6 -translate-x-1/2 items-center whitespace-nowrap bg-accent px-2 text-[11px] font-semibold text-on-accent"
     >
       {'Re: ' + formatCrosshairTime(Math.floor(cut / 60) * 60, 0)}
     </div>

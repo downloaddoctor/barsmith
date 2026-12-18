@@ -208,14 +208,14 @@ export default function App() {
           <ChartApp boot={boot} />
         </>
       ) : (
-        <div className="flex h-screen w-screen flex-col items-center justify-center gap-3 bg-[color:var(--c-bg)] text-xs text-[color:var(--c-muted)]">
+        <div className="flex h-screen w-screen flex-col items-center justify-center gap-3 bg-bg text-xs text-muted">
           {error && (
             <>
               <div>Could not load market data: {error}</div>
               <button
                 type="button"
                 onClick={() => window.location.reload()}
-                className="rounded-md bg-[color:var(--c-raised)] px-3 py-1.5 text-[color:var(--c-fg)] hover:bg-[color:var(--c-border)]"
+                className="rounded-md bg-raised px-3 py-1.5 text-fg hover:bg-border"
               >
                 Retry
               </button>
@@ -458,7 +458,7 @@ function ChartApp({ boot }: { boot: Boot }) {
       hlines.forEach((price, k) => {
         out.push({
           id: 'smithscript-hline-' + k,
-          color: 'var(--c-warn)',
+          color: 'var(--color-warn)',
           points: {
             time: Float64Array.of(t0, t1),
             value: Float64Array.of(price, price),
@@ -809,7 +809,7 @@ function ChartApp({ boot }: { boot: Boot }) {
 
   return (
     <div
-      className="flex h-screen flex-col overflow-hidden bg-[color:var(--c-bg)] text-[color:var(--c-fg)] max-md:h-dvh max-md:pt-[env(safe-area-inset-top)]"
+      className="flex h-screen flex-col overflow-hidden bg-bg text-fg max-md:h-dvh max-md:pt-[env(safe-area-inset-top)]"
       style={
         {
           '--axis-fs': canvasSettings.textSize + 'px',
@@ -829,13 +829,13 @@ function ChartApp({ boot }: { boot: Boot }) {
         />
       )}
       {!fullscreen && panelTitle && (
-        <div className="fixed inset-x-0 bottom-[calc(55dvh+env(safe-area-inset-bottom))] z-[var(--z-phone-title)] flex h-10 items-center justify-between rounded-t-2xl border-t border-[color:var(--c-border)] bg-[color:var(--c-bg)] px-3 op-shadow-sheet md:hidden">
-          <span className="text-sm font-semibold text-[color:var(--c-strong)]">{panelTitle}</span>
+        <div className="fixed inset-x-0 bottom-[calc(55dvh+env(safe-area-inset-bottom))] z-[var(--z-phone-title)] flex h-10 items-center justify-between rounded-t-2xl border-t border-border bg-bg px-3 op-shadow-sheet md:hidden">
+          <span className="text-sm font-semibold text-strong">{panelTitle}</span>
           <button
             type="button"
             aria-label="Close panel"
             onClick={closePanels}
-            className="flex h-9 w-9 items-center justify-center rounded-md text-[color:var(--c-fg2)] hover:bg-[color:var(--c-border)] hover:text-[color:var(--c-strong)]"
+            className="flex h-9 w-9 items-center justify-center rounded-md text-fg2 hover:bg-border hover:text-strong"
           >
             ✕
           </button>
@@ -1041,7 +1041,7 @@ function ChartApp({ boot }: { boot: Boot }) {
                     {/* dims at once on a symbol or interval change; below the legend (--z-hud) */}
                     <div
                       aria-hidden
-                      className="pointer-events-none absolute inset-0 z-[var(--z-overlay)] bg-[color:var(--c-bg)]"
+                      className="pointer-events-none absolute inset-0 z-[var(--z-overlay)] bg-bg"
                       style={{ opacity: pendingId ? 0.6 : 0 }}
                     />
                     <ChartLegend
@@ -1081,7 +1081,7 @@ function ChartApp({ boot }: { boot: Boot }) {
                           type="button"
                           onClick={() => scrollLatestRef.current()}
                           aria-label="Scroll to the most recent bar"
-                          className="flex h-9 w-9 items-center justify-center rounded-md bg-[color:var(--c-bg)]/90 text-[color:var(--c-fg)] ring-1 ring-[color:var(--c-border)] hover:bg-[color:var(--c-border)] hover:text-[color:var(--c-strong)]"
+                          className="flex h-9 w-9 items-center justify-center rounded-md bg-bg/90 text-fg ring-1 ring-border hover:bg-border hover:text-strong"
                         >
                           <svg
                             width="16"
@@ -1104,7 +1104,7 @@ function ChartApp({ boot }: { boot: Boot }) {
                     viewport={viewport}
                     onViewport={onViewport}
                     onManualStart={disableAutoFit}
-                    className="absolute bottom-0 right-0 top-0 w-[var(--price-w)] cursor-ns-resize select-none border-l border-[color:var(--c-border)] bg-[color:var(--c-bg)]"
+                    className="absolute bottom-0 right-0 top-0 w-[var(--price-w)] cursor-ns-resize select-none border-l border-border bg-bg"
                     onFit={onFitPrice}
                   >
                     <>
@@ -1201,7 +1201,7 @@ function ChartApp({ boot }: { boot: Boot }) {
                   orientation="time"
                   viewport={viewport}
                   onViewport={onViewport}
-                  className="absolute bottom-0 left-0 right-[var(--price-w)] h-6 cursor-ew-resize select-none border-t border-[color:var(--c-border)] bg-[color:var(--c-bg)]"
+                  className="absolute bottom-0 left-0 right-[var(--price-w)] h-6 cursor-ew-resize select-none border-t border-border bg-bg"
                   panStepSeconds={panStep * (timeframe || 60)}
                   onFit={onFitTime}
                 >
@@ -1219,7 +1219,7 @@ function ChartApp({ boot }: { boot: Boot }) {
                   <CrosshairTimeLabel viewport={viewport} barSeconds={barSec} />
                   <ReplayCutLabel viewport={viewport} />
                 </AxisBar>
-                <div className="absolute bottom-0 right-0 z-[var(--z-hud)] flex h-6 w-[var(--price-w)] items-center justify-center gap-0.5 border-l border-t border-[color:var(--c-border)] bg-[color:var(--c-bg)]">
+                <div className="absolute bottom-0 right-0 z-[var(--z-hud)] flex h-6 w-[var(--price-w)] items-center justify-center gap-0.5 border-l border-t border-border bg-bg">
                   <button
                     type="button"
                     title={
@@ -1227,10 +1227,10 @@ function ChartApp({ boot }: { boot: Boot }) {
                     }
                     onClick={() => (priceAutoFit ? disableAutoFit() : onFitPrice())}
                     className={
-                      'flex h-5 w-5 items-center justify-center rounded-md hover:bg-[color:var(--c-border)] ' +
+                      'flex h-5 w-5 items-center justify-center rounded-md hover:bg-border ' +
                       (priceAutoFit
-                        ? '!text-[color:var(--c-accent)] bg-[color:var(--c-accent)]/15 hover:bg-[color:var(--c-accent)]/25'
-                        : 'hover:text-[color:var(--c-fg)]')
+                        ? '!text-accent bg-accent/15 hover:bg-accent/25'
+                        : 'hover:text-fg')
                     }
                   >
                     <svg
@@ -1256,9 +1256,9 @@ function ChartApp({ boot }: { boot: Boot }) {
                     title="Settings"
                     aria-label="Settings"
                     onClick={() => useStore.getState().setCanvasSettingsOpen(true)}
-                    className="flex h-5 w-5 items-center justify-center rounded-md text-[color:var(--c-muted)] hover:bg-[color:var(--c-border)] hover:text-[color:var(--c-fg)]"
+                    className="flex h-5 w-5 items-center justify-center rounded-md text-muted hover:bg-border hover:text-fg"
                   >
-                    <Icon name="settings" size={14} className="text-[color:var(--c-fg2)]" />
+                    <Icon name="settings" size={14} className="text-fg2" />
                   </button>
                 </div>
               </div>
@@ -1317,7 +1317,7 @@ function ChartApp({ boot }: { boot: Boot }) {
             It only runs the script on explicit Run; chart indicators run in ScriptIndicatorRunners. */}
         <div
           className={
-            'relative flex shrink-0 flex-col border-s border-[color:var(--c-border)] bg-[color:var(--c-bg)] max-md:fixed max-md:inset-x-0 max-md:top-auto max-md:bottom-0 max-md:z-[var(--z-phone-panel)] max-md:h-[calc(55dvh+env(safe-area-inset-bottom))] max-md:pb-[env(safe-area-inset-bottom)] max-md:w-full max-md:border-s-0 max-md:border-t ' +
+            'relative flex shrink-0 flex-col border-s border-border bg-bg max-md:fixed max-md:inset-x-0 max-md:top-auto max-md:bottom-0 max-md:z-[var(--z-phone-panel)] max-md:h-[calc(55dvh+env(safe-area-inset-bottom))] max-md:pb-[env(safe-area-inset-bottom)] max-md:w-full max-md:border-s-0 max-md:border-t ' +
             (fullscreen ||
             !(
               consoleOpen ||
@@ -1339,7 +1339,7 @@ function ChartApp({ boot }: { boot: Boot }) {
               aria-orientation="vertical"
               aria-label="Resize chart and editor"
               title="Drag to resize (double-click to reset)"
-              className="absolute left-0 top-0 z-[var(--z-overlay)] h-full w-1.5 -translate-x-1/2 cursor-col-resize touch-none hover:bg-[color:var(--c-accent)]"
+              className="absolute left-0 top-0 z-[var(--z-overlay)] h-full w-1.5 -translate-x-1/2 cursor-col-resize touch-none hover:bg-accent"
               onPointerDown={(e) => {
                 consoleDragRef.current = true
                 e.currentTarget.setPointerCapture(e.pointerId)

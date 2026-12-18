@@ -21,13 +21,13 @@ const KEYWORDS = new Set([
 ])
 const LITERALS = new Set(['true', 'false', 'na'])
 
-const C_KW = 'var(--c-syn-kw)'
-const C_FN = 'var(--c-syn-fn)'
-const C_NUM = 'var(--c-syn-num)'
-const C_STR = 'var(--c-syn-str)'
-const C_COM = 'var(--c-syn-com)'
-const C_LIT = 'var(--c-syn-lit)'
-const C_CONST = 'var(--c-syn-const)'
+const C_KW = 'var(--color-syn-kw)'
+const C_FN = 'var(--color-syn-fn)'
+const C_NUM = 'var(--color-syn-num)'
+const C_STR = 'var(--color-syn-str)'
+const C_COM = 'var(--color-syn-com)'
+const C_LIT = 'var(--color-syn-lit)'
+const C_CONST = 'var(--color-syn-const)'
 
 interface Tok {
   t: string
@@ -145,7 +145,7 @@ export const EditorHighlight = memo(function EditorHighlight({
   }
   return (
     <div
-      className="pointer-events-none absolute inset-0 overflow-hidden font-editor text-xs text-[color:var(--c-fg)]"
+      className="pointer-events-none absolute inset-0 overflow-hidden font-editor text-xs text-fg"
       style={{ lineHeight: lineH + 'px', tabSize: 2 }}
       aria-hidden="true"
     >

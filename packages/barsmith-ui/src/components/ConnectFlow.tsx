@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { ProviderApi } from '@barsmith/data-adapters'
 import { GHOST_BTN, TextField } from './Field'
 
-const FRAME = 'mx-4 mb-3 flex flex-col gap-2 rounded-lg border border-[color:var(--c-border)] p-3'
+const FRAME = 'mx-4 mb-3 flex flex-col gap-2 rounded-lg border border-border p-3'
 
 /** The connect steps a provider declares in ProviderApi.connect, one form per step (the last step finishes). */
 export function Flow({
@@ -48,16 +48,16 @@ export function Flow({
         void submit()
       }}
     >
-      <div className="text-xs font-semibold text-[color:var(--c-strong)]">
+      <div className="text-xs font-semibold text-strong">
         {step.title}{' '}
-        <span className="font-normal text-[color:var(--c-muted)]">
+        <span className="font-normal text-muted">
           ({i + 1}/{steps.length})
         </span>
       </div>
-      {step.hint && <p className="text-[11px] text-[color:var(--c-muted)]">{step.hint}</p>}
-      {msg && <p className="text-[11px] text-[color:var(--c-fg2)]">{msg}</p>}
+      {step.hint && <p className="text-[11px] text-muted">{step.hint}</p>}
+      {msg && <p className="text-[11px] text-fg2">{msg}</p>}
       {step.fields.map((f) => (
-        <label key={f.name} className="flex flex-col gap-1 text-[11px] text-[color:var(--c-fg2)]">
+        <label key={f.name} className="flex flex-col gap-1 text-[11px] text-fg2">
           {f.label}
           <TextField
             secret={f.type === 'password'}
@@ -69,7 +69,7 @@ export function Flow({
           />
         </label>
       ))}
-      {err && <p className="text-[11px] text-[color:var(--c-down)]">{err}</p>}
+      {err && <p className="text-[11px] text-down">{err}</p>}
       <button type="submit" disabled={!ready || busy} className={GHOST_BTN + ' self-start'}>
         {busy ? 'Working...' : step.submit}
       </button>

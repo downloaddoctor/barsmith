@@ -8,7 +8,7 @@ export function SeamMarker({ at, zero }: { at: number; zero: number }) {
   return (
     <div className="pointer-events-none absolute bottom-0 left-0 right-[var(--price-w)] top-0 z-[var(--z-hud)] overflow-hidden">
       <div
-        className="absolute top-0 border-l border-dashed border-[color:var(--c-accent)]"
+        className="absolute top-0 border-l border-dashed border-accent"
         // ends above the icon, so it never cuts through it
         style={{ left: at * 100 + '%', bottom: 'calc(' + floor * 100 + '% + 32px)' }}
       />
@@ -16,7 +16,7 @@ export function SeamMarker({ at, zero }: { at: number; zero: number }) {
         role="img"
         aria-label={title}
         title={title}
-        className="pointer-events-auto absolute -translate-x-1/2 text-[color:var(--c-accent)]"
+        className="pointer-events-auto absolute -translate-x-1/2 text-accent"
         style={{ left: at * 100 + '%', bottom: 'calc(' + floor * 100 + '% + 2px)' }}
       >
         <svg

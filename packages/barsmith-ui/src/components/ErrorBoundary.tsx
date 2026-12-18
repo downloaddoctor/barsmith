@@ -25,23 +25,21 @@ export class ErrorBoundary extends Component<Props, State> {
     return (
       <div
         role="alert"
-        className="fixed inset-0 flex flex-col items-center justify-center gap-3 bg-[color:var(--c-bg)] p-6 text-center text-[color:var(--c-fg)]"
+        className="fixed inset-0 flex flex-col items-center justify-center gap-3 bg-bg p-6 text-center text-fg"
       >
         <div className="text-base font-semibold">Something went wrong</div>
-        <div className="max-w-md break-words text-sm text-[color:var(--c-muted)]">
-          {error.message}
-        </div>
+        <div className="max-w-md break-words text-sm text-muted">{error.message}</div>
         <div className="flex gap-2">
           <button
             type="button"
-            className="h-9 rounded-md border border-[color:var(--c-border)] px-4 text-sm hover:bg-[color:var(--c-hover2)]"
+            className="h-9 rounded-md border border-border px-4 text-sm hover:bg-hover2"
             onClick={() => this.setState({ error: null })}
           >
             Try again
           </button>
           <button
             type="button"
-            className="h-9 rounded-md border border-[color:var(--c-border)] px-4 text-sm hover:bg-[color:var(--c-hover2)]"
+            className="h-9 rounded-md border border-border px-4 text-sm hover:bg-hover2"
             onClick={() => window.location.reload()}
           >
             Reload

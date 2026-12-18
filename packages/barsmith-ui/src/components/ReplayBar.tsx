@@ -3,8 +3,7 @@ import { Icon } from './Icon'
 import { useStore } from '../state/store'
 
 const REPLAY_SPEEDS = [1, 2, 5, 10]
-const iconBtn =
-  'flex h-7 w-7 items-center justify-center rounded-md hover:bg-[color:var(--c-border)]'
+const iconBtn = 'flex h-7 w-7 items-center justify-center rounded-md hover:bg-border'
 
 // Replay transport controls, floating at the bottom-center of the chart area.
 export function ReplayBar({ step = 60 }: { step?: number }) {
@@ -50,7 +49,7 @@ export function ReplayBar({ step = 60 }: { step?: number }) {
   if (!replay.active) return null
   return (
     <div
-      className="max-md:w-max max-md:[&_button]:min-h-10 max-md:[&_button]:min-w-10 absolute bottom-2 z-[var(--z-hud)] flex -translate-x-1/2 items-center gap-0.5 rounded-md bg-[color:var(--c-bg)]/90 px-1.5 py-1 ring-1 ring-[color:var(--c-border)]"
+      className="max-md:w-max max-md:[&_button]:min-h-10 max-md:[&_button]:min-w-10 absolute bottom-2 z-[var(--z-hud)] flex -translate-x-1/2 items-center gap-0.5 rounded-md bg-bg/90 px-1.5 py-1 ring-1 ring-border"
       style={{ left: 'calc(50% - var(--price-w) / 2)' }}
     >
       <button
@@ -87,7 +86,7 @@ export function ReplayBar({ step = 60 }: { step?: number }) {
             speed: REPLAY_SPEEDS[(REPLAY_SPEEDS.indexOf(replay.speed) + 1) % REPLAY_SPEEDS.length]
           })
         }
-        className="rounded-md px-1.5 py-1 text-[11px] font-semibold text-[color:var(--c-fg)] hover:bg-[color:var(--c-border)]"
+        className="rounded-md px-1.5 py-1 text-[11px] font-semibold text-fg hover:bg-border"
       >
         {replay.speed}x
       </button>
@@ -95,7 +94,7 @@ export function ReplayBar({ step = 60 }: { step?: number }) {
         type="button"
         title="Exit replay [Esc]"
         onClick={() => setReplay({ active: false, playing: false, picking: false })}
-        className="rounded-md px-1.5 py-1 text-[11px] font-semibold text-[color:var(--c-fg)] hover:bg-[color:var(--c-border)]"
+        className="rounded-md px-1.5 py-1 text-[11px] font-semibold text-fg hover:bg-border"
       >
         Exit
       </button>

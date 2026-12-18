@@ -14,13 +14,13 @@ export const NOTE_EVENT = 'barsmith:note'
 
 const TAGS = ['entry', 'exit', 'mistake', 'idea', 'news']
 const TAG_COLOR: Record<string, string> = {
-  entry: 'var(--c-up)',
-  exit: 'var(--c-accent)',
-  mistake: 'var(--c-down)',
-  idea: 'var(--c-warn)',
-  news: 'var(--c-fg2)'
+  entry: 'var(--color-up)',
+  exit: 'var(--color-accent)',
+  mistake: 'var(--color-down)',
+  idea: 'var(--color-warn)',
+  news: 'var(--color-fg2)'
 }
-const colorOf = (n: { tags: string[] }) => TAG_COLOR[n.tags[0]] ?? 'var(--c-warn)'
+const colorOf = (n: { tags: string[] }) => TAG_COLOR[n.tags[0]] ?? 'var(--color-warn)'
 const rtOf = (b: Bar) => b.rt ?? b.time
 const tfLabel = (tf: number) =>
   tf >= 86400 ? tf / 86400 + 'D' : tf >= 3600 ? tf / 3600 + 'h' : tf / 60 + 'm'
@@ -103,10 +103,10 @@ function NoteCard({
   useEffect(() => area.current?.focus(), [])
   return (
     <div
-      className="pointer-events-auto absolute bottom-12 left-3 z-[var(--z-toolbar)] flex w-72 max-w-[calc(100%-1.5rem)] flex-col gap-2 rounded-lg bg-[color:var(--c-bg)] p-2.5 ring-1 ring-[color:var(--c-border)] shadow-lg"
+      className="pointer-events-auto absolute bottom-12 left-3 z-[var(--z-toolbar)] flex w-72 max-w-[calc(100%-1.5rem)] flex-col gap-2 rounded-lg bg-bg p-2.5 ring-1 ring-border shadow-lg"
       onPointerDown={(e) => e.stopPropagation()}
     >
-      <div className="flex items-center gap-1.5 text-[11px] text-[color:var(--c-muted)]">
+      <div className="flex items-center gap-1.5 text-[11px] text-muted">
         <Icon name="notebook-pen" size={13} />
         <span className="min-w-0 flex-1 truncate">{head}</span>
         {onDelete && (
@@ -114,7 +114,7 @@ function NoteCard({
             type="button"
             title="Delete note"
             aria-label="Delete note"
-            className="hover:text-[color:var(--c-down)]"
+            className="hover:text-down"
             onClick={onDelete}
           >
             <Icon name="trash-2" size={13} />
@@ -131,7 +131,7 @@ function NoteCard({
           if (e.key === 'Escape') onDone()
           if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) onDone()
         }}
-        className="min-h-16 w-full resize-y rounded-md border border-[color:var(--c-border)] bg-[color:var(--c-raised)]/40 px-2 py-1.5 text-xs text-[color:var(--c-fg)] outline-none focus:border-[color:var(--c-accent)]"
+        className="min-h-16 w-full resize-y rounded-md border border-border bg-raised/40 px-2 py-1.5 text-xs text-fg outline-none focus:border-accent"
       />
       <div className="flex flex-wrap gap-1">
         {TAGS.map((t) => {
@@ -143,8 +143,8 @@ function NoteCard({
               onClick={() =>
                 onChange({ tags: on ? value.tags.filter((x) => x !== t) : [...value.tags, t] })
               }
-              className="rounded-full px-2 py-0.5 text-[10px] font-semibold ring-1 ring-[color:var(--c-border)]"
-              style={on ? { background: TAG_COLOR[t], color: 'var(--c-bg)' } : undefined}
+              className="rounded-full px-2 py-0.5 text-[10px] font-semibold ring-1 ring-border"
+              style={on ? { background: TAG_COLOR[t], color: 'var(--color-bg)' } : undefined}
             >
               #{t}
             </button>
@@ -156,7 +156,7 @@ function NoteCard({
           {value.refs.map((r, i) => (
             <span
               key={i}
-              className="flex items-center gap-1 rounded-md bg-[color:var(--c-raised)] px-1.5 py-0.5 text-[10px] text-[color:var(--c-fg2)]"
+              className="flex items-center gap-1 rounded-md bg-raised px-1.5 py-0.5 text-[10px] text-fg2"
               title={r.kind}
             >
               <span className="font-semibold">{r.label}</span>
@@ -164,7 +164,7 @@ function NoteCard({
               <button
                 type="button"
                 aria-label={'Remove ' + r.label}
-                className="hover:text-[color:var(--c-down)]"
+                className="hover:text-down"
                 onClick={() => onChange({ refs: value.refs.filter((_, j) => j !== i) })}
               >
                 <Icon name="x" size={9} />
@@ -176,7 +176,7 @@ function NoteCard({
       <button
         type="button"
         onClick={onDone}
-        className="h-7 rounded-md bg-[color:var(--c-accent)] text-xs font-semibold text-[color:var(--c-on-accent)] hover:brightness-110"
+        className="h-7 rounded-md bg-accent text-xs font-semibold text-on-accent hover:brightness-110"
       >
         {doneLabel}
       </button>
@@ -298,7 +298,7 @@ export function ChartNotes({
               setDraft(null)
               setSel(sel === n.id ? null : n.id)
             }}
-            className="pointer-events-auto absolute flex -translate-x-1/2 -translate-y-1/2 items-center gap-1 rounded-full bg-[color:var(--c-bg)]/90 py-0.5 pe-2 ps-0.5 text-[10px] font-semibold text-[color:var(--c-fg)] ring-1 hover:brightness-125"
+            className="pointer-events-auto absolute flex -translate-x-1/2 -translate-y-1/2 items-center gap-1 rounded-full bg-bg/90 py-0.5 pe-2 ps-0.5 text-[10px] font-semibold text-fg ring-1 hover:brightness-125"
             style={{
               left: p.x + '%',
               top: p.y + '%',
@@ -308,7 +308,7 @@ export function ChartNotes({
           >
             <span
               className="flex h-4 w-4 items-center justify-center rounded-full"
-              style={{ background: c, color: 'var(--c-bg)' }}
+              style={{ background: c, color: 'var(--color-bg)' }}
             >
               <Icon name="notebook-pen" size={10} />
             </span>

@@ -161,14 +161,12 @@ export function GlobalTooltip() {
     <div
       ref={boxRef}
       role="tooltip"
-      className="menu-pop pointer-events-none fixed z-[var(--z-tooltip)] flex max-w-[280px] flex-col gap-1.5 rounded-lg border border-[color:var(--c-border2)] bg-[color:var(--c-raised)] px-2.5 py-1.5 text-[11px] leading-4 text-[color:var(--c-fg)] shadow-xl"
+      className="menu-pop pointer-events-none fixed z-[var(--z-tooltip)] flex max-w-[280px] flex-col gap-1.5 rounded-lg border border-border2 bg-raised px-2.5 py-1.5 text-[11px] leading-4 text-fg shadow-xl"
       style={{ left: pos?.x ?? 0, top: pos?.y ?? 0, visibility: pos ? 'visible' : 'hidden' }}
     >
       <div className="flex min-w-0 flex-col gap-1">
-        {tip.title && (
-          <span className="font-semibold text-[color:var(--c-strong)]">{tip.title}</span>
-        )}
-        {tip.text && <span className="text-[color:var(--c-muted)]">{tip.text}</span>}
+        {tip.title && <span className="font-semibold text-strong">{tip.title}</span>}
+        {tip.text && <span className="text-muted">{tip.text}</span>}
       </div>
       {tip.keys.length > 0 && (
         <div className="flex flex-col items-start gap-1">
@@ -177,7 +175,7 @@ export function GlobalTooltip() {
               {c.map((k, j) => (
                 <kbd
                   key={j}
-                  className="rounded-sm border border-[color:var(--c-border2)] bg-[color:var(--c-bg)] px-1 font-mono text-[10px] leading-4 text-[color:var(--c-fg2)]"
+                  className="rounded-sm border border-border2 bg-bg px-1 font-mono text-[10px] leading-4 text-fg2"
                 >
                   {k}
                 </kbd>

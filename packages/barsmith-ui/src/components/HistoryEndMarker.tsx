@@ -77,7 +77,7 @@ export function HistoryEndMarker({
           title={title}
           aria-label={title}
           onClick={() => onToggle(!open)}
-          className="pointer-events-auto absolute text-[color:var(--c-accent)]"
+          className="pointer-events-auto absolute text-accent"
           style={{
             right: 'calc(' + (1 - at) * 100 + '% + 8px)',
             bottom: 'calc(' + floor * 100 + '% + 2px)'
@@ -90,22 +90,22 @@ export function HistoryEndMarker({
         <div
           role="dialog"
           aria-label={title}
-          className="pointer-events-auto absolute top-1/2 max-h-[calc(100%-1rem)] w-[340px] -translate-y-1/2 overflow-y-auto rounded-2xl bg-[color:var(--c-raised)] p-5 text-center max-md:w-[240px] max-md:!p-3"
+          className="pointer-events-auto absolute top-1/2 max-h-[calc(100%-1rem)] w-[340px] -translate-y-1/2 overflow-y-auto rounded-2xl bg-raised p-5 text-center max-md:w-[240px] max-md:!p-3"
           style={{ right: 'calc(' + (1 - at) * 100 + '% + 45px)' }}
         >
-          <div className="flex flex-col items-center text-[color:var(--c-fg2)]">
+          <div className="flex flex-col items-center text-fg2">
             <Dino size={64} />
             <div className="mt-1 h-px w-16 bg-current" />
           </div>
-          <h2 className="mt-4 text-xl font-semibold text-[color:var(--c-strong)]">{title}</h2>
-          <p className="mx-auto mt-2 max-w-[260px] text-xs text-[color:var(--c-fg2)]">
+          <h2 className="mt-4 text-xl font-semibold text-strong">{title}</h2>
+          <p className="mx-auto mt-2 max-w-[260px] text-xs text-fg2">
             {message}
             {reason === 'start' ? ' Thanks for scrolling all the way here!' : ''}
           </p>
           {bars !== undefined && (
-            <div className="mt-4 rounded-lg bg-[color:var(--c-bg)] px-3 py-2 text-left">
-              <div className="text-[11px] text-[color:var(--c-fg2)]">Current</div>
-              <div className="flex items-center justify-between text-sm font-semibold text-[color:var(--c-strong)]">
+            <div className="mt-4 rounded-lg bg-bg px-3 py-2 text-left">
+              <div className="text-[11px] text-fg2">Current</div>
+              <div className="flex items-center justify-between text-sm font-semibold text-strong">
                 <span>{label}</span>
                 <span>{bars.toLocaleString('en-US')} bars</span>
               </div>
@@ -113,13 +113,13 @@ export function HistoryEndMarker({
           )}
           {onShowSaved && (
             <>
-              <p className="mt-3 text-xs text-[color:var(--c-fg2)]">
+              <p className="mt-3 text-xs text-fg2">
                 Older saved candles exist. Some candles between them and this chart are missing.
               </p>
               <button
                 type="button"
                 onClick={onShowSaved}
-                className="mr-2 mt-4 rounded-lg border border-current px-4 py-2 text-sm font-medium text-[color:var(--c-strong)]"
+                className="mr-2 mt-4 rounded-lg border border-current px-4 py-2 text-sm font-medium text-strong"
               >
                 Show older saved data
               </button>
@@ -128,7 +128,7 @@ export function HistoryEndMarker({
           <button
             type="button"
             onClick={() => onToggle(false)}
-            className="mt-4 rounded-lg bg-[color:var(--c-strong)] px-4 py-2 text-sm font-medium text-[color:var(--c-bg)]"
+            className="mt-4 rounded-lg bg-strong px-4 py-2 text-sm font-medium text-bg"
           >
             {action}
           </button>

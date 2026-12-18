@@ -29,7 +29,7 @@ const GRAYS = [
 ]
 const THICKNESS = [1, 2, 3, 4]
 const CHECKER =
-  'conic-gradient(var(--c-muted) 25%, var(--c-border) 0 50%, var(--c-muted) 0 75%, var(--c-border) 0)'
+  'conic-gradient(var(--color-muted) 25%, var(--color-border) 0 50%, var(--color-muted) 0 75%, var(--color-border) 0)'
 const POP_W = 244
 const POP_H = 430
 
@@ -180,11 +180,9 @@ export function ColorPopover({
         title={title}
         className={
           trigger
-            ? 'relative flex h-8 w-8 flex-col items-center justify-center rounded-md text-[color:var(--c-fg2)] hover:bg-[color:var(--c-border)]'
-            : 'flex h-9 items-center gap-2.5 rounded-md border bg-[color:var(--c-bg)] px-1.5 ' +
-              (pos
-                ? 'border-[color:var(--c-accent)]'
-                : 'border-[color:var(--c-border)] hover:border-[color:var(--c-border2)]') +
+            ? 'relative flex h-8 w-8 flex-col items-center justify-center rounded-md text-fg2 hover:bg-border'
+            : 'flex h-9 items-center gap-2.5 rounded-md border bg-bg px-1.5 ' +
+              (pos ? 'border-accent' : 'border-border hover:border-border2') +
               (dim ? ' opacity-50' : '')
         }
       >
@@ -206,7 +204,7 @@ export function ColorPopover({
         createPortal(
           <div
             ref={popRef}
-            className="fixed z-[var(--z-modal)] overflow-y-auto rounded-lg border border-[color:var(--c-border)] bg-[color:var(--c-bg)] p-3 op-shadow-pop"
+            className="fixed z-[var(--z-modal)] overflow-y-auto rounded-lg border border-border bg-bg p-3 op-shadow-pop"
             style={{
               left: pos.x,
               top: pos.y,
@@ -226,7 +224,7 @@ export function ColorPopover({
                       className={
                         'aspect-square w-full rounded-sm ' +
                         (base(color) === c
-                          ? 'outline outline-2 outline-offset-1 outline-[color:var(--c-fg)]'
+                          ? 'outline outline-2 outline-offset-1 outline-fg'
                           : 'hover:brightness-125')
                       }
                       style={{ background: c }}
@@ -235,7 +233,7 @@ export function ColorPopover({
                 </div>
               ))}
             </div>
-            <div className="my-3 border-t border-[color:var(--c-border)]" />
+            <div className="my-3 border-t border-border" />
             <div className="flex flex-wrap items-center gap-1">
               {custom.map((c) => (
                 <button
@@ -248,7 +246,7 @@ export function ColorPopover({
               ))}
               <label
                 title="Custom colour"
-                className="relative flex h-[18px] w-[18px] cursor-pointer items-center justify-center rounded-sm border border-[color:var(--c-border2)] text-[color:var(--c-fg)] hover:bg-[color:var(--c-border)]"
+                className="relative flex h-[18px] w-[18px] cursor-pointer items-center justify-center rounded-sm border border-border2 text-fg hover:bg-border"
               >
                 <svg width="10" height="10" viewBox="0 0 10 10" className="block">
                   <path d="M5 1v8M1 5h8" stroke="currentColor" strokeWidth="1.5" fill="none" />
@@ -275,40 +273,40 @@ export function ColorPopover({
                   backgroundSize: '100% 100%, 8px 8px'
                 }}
               />
-              <span className="flex h-8 w-14 items-center justify-center rounded-md border border-[color:var(--c-border2)] text-xs text-[color:var(--c-fg)]">
+              <span className="flex h-8 w-14 items-center justify-center rounded-md border border-border2 text-xs text-fg">
                 {Math.round(alpha * 100)}%
               </span>
             </div>
             {onWidth && width !== undefined && (
-              <div className="mt-2 grid grid-cols-4 overflow-hidden rounded-md border border-[color:var(--c-border2)]">
+              <div className="mt-2 grid grid-cols-4 overflow-hidden rounded-md border border-border2">
                 {THICKNESS.map((w) => (
                   <button
                     key={w}
                     type="button"
                     onClick={() => onWidth(w)}
                     className={
-                      'flex h-9 items-center justify-center border-s border-[color:var(--c-border2)] first:border-s-0 hover:bg-[color:var(--c-raised)] ' +
-                      (Math.round(width) === w ? 'bg-[color:var(--c-border)]' : '')
+                      'flex h-9 items-center justify-center border-s border-border2 first:border-s-0 hover:bg-raised ' +
+                      (Math.round(width) === w ? 'bg-border' : '')
                     }
                   >
-                    <span className="block w-[22px] bg-[color:var(--c-fg)]" style={{ height: w }} />
+                    <span className="block w-[22px] bg-fg" style={{ height: w }} />
                   </button>
                 ))}
               </div>
             )}
             {onLine && line !== undefined && (
-              <div className="mt-2 grid grid-cols-3 overflow-hidden rounded-md border border-[color:var(--c-border2)]">
+              <div className="mt-2 grid grid-cols-3 overflow-hidden rounded-md border border-border2">
                 {(['solid', 'dashed', 'dotted'] as LineStyle[]).map((d) => (
                   <button
                     key={d}
                     type="button"
                     onClick={() => onLine(d)}
                     className={
-                      'flex h-9 items-center justify-center border-s border-[color:var(--c-border2)] first:border-s-0 hover:bg-[color:var(--c-raised)] ' +
-                      (line === d ? 'bg-[color:var(--c-border)]' : '')
+                      'flex h-9 items-center justify-center border-s border-border2 first:border-s-0 hover:bg-raised ' +
+                      (line === d ? 'bg-border' : '')
                     }
                   >
-                    <LineSample line={d} color="var(--c-fg)" width={2} length={44} />
+                    <LineSample line={d} color="var(--color-fg)" width={2} length={44} />
                   </button>
                 ))}
               </div>

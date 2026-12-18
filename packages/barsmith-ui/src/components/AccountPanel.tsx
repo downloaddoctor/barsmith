@@ -19,9 +19,9 @@ import { useTrading } from '../trading/trading'
 import { DEFAULTS } from '../trading/tradeSettings'
 
 import { muted } from './uiTokens'
-const onCard = 'text-[color:var(--c-on-accent)]'
-const soft = 'color-mix(in srgb, var(--c-on-accent) 70%, transparent)'
-const glass = 'color-mix(in srgb, var(--c-on-accent) 18%, transparent)'
+const onCard = 'text-on-accent'
+const soft = 'color-mix(in srgb, var(--color-on-accent) 70%, transparent)'
+const glass = 'color-mix(in srgb, var(--color-on-accent) 18%, transparent)'
 const money = (n: number) => (n < 0 ? '-' : '') + amount(Math.abs(n))
 
 /** The trading hub: account card (switch account, Trade, Deposit / Withdraw) and the orders of the shown account. */
@@ -106,12 +106,12 @@ function AccountPanelBody({
           <span
             aria-hidden
             className="pointer-events-none absolute -right-10 -top-12 h-40 w-40 rounded-full"
-            style={{ background: 'color-mix(in srgb, var(--c-on-accent) 10%, transparent)' }}
+            style={{ background: 'color-mix(in srgb, var(--color-on-accent) 10%, transparent)' }}
           />
           <span
             aria-hidden
             className="pointer-events-none absolute -bottom-16 right-6 h-36 w-36 rounded-full"
-            style={{ background: 'color-mix(in srgb, var(--c-on-accent) 7%, transparent)' }}
+            style={{ background: 'color-mix(in srgb, var(--color-on-accent) 7%, transparent)' }}
           />
 
           <div className="relative flex h-full flex-col justify-between">
@@ -163,7 +163,7 @@ function AccountPanelBody({
                         <button
                           type="button"
                           onClick={pick(() => setNewKind(true))}
-                          className="flex items-center gap-1 rounded-md bg-[color:var(--c-accent)] px-2 py-1 text-[11px] text-[color:var(--c-on-accent)] hover:brightness-125"
+                          className="flex items-center gap-1 rounded-md bg-accent px-2 py-1 text-[11px] text-on-accent hover:brightness-125"
                         >
                           <Icon name="plus" size={12} />
                           New

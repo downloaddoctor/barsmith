@@ -5,25 +5,24 @@ import { placePopup, triggerAxis } from './placePopup'
 import { Icon } from './Icon'
 
 // THE shared popup-list look (drawing tools, intervals, indicators, scripts, history, templates).
-// Surface = --c-bg with a --c-border outline like every other panel; rows are inset rounded pills
-// (panel p-1 + rounded-md rows); hover = --c-border (same as the rest of the app), active = accent tint.
+// Surface = --color-bg with a --color-border outline like every other panel; rows are inset rounded pills
+// (panel p-1 + rounded-md rows); hover = --color-border (same as the rest of the app), active = accent tint.
 export const MENU_PANEL =
-  'menu-pop overflow-auto rounded-lg border border-[color:var(--c-border)] bg-[color:var(--c-bg)] p-1 op-shadow-pop'
+  'menu-pop overflow-auto rounded-lg border border-border bg-bg p-1 op-shadow-pop'
 const MENU_HEADER =
-  'flex items-center justify-between border-b border-[color:var(--c-line)] px-3 py-2 text-xs font-semibold text-[color:var(--c-strong)]'
-const MENU_SECTION =
-  'px-3 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-wide text-[color:var(--c-muted)]'
+  'flex items-center justify-between border-b border-line px-3 py-2 text-xs font-semibold text-strong'
+const MENU_SECTION = 'px-3 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-wide text-muted'
 const MENU_SECTION_BTN =
   'flex w-full cursor-pointer items-center justify-between rounded-md ' +
   MENU_SECTION +
-  ' hover:text-[color:var(--c-fg)]'
-const MENU_DIVIDER = 'my-1 border-t border-[color:var(--c-border)]'
+  ' hover:text-fg'
+const MENU_DIVIDER = 'my-1 border-t border-border'
 const MENU_ROW =
-  'flex w-full cursor-pointer items-center gap-2 rounded-md px-3 py-1.5 text-start text-xs outline-none transition-colors focus-visible:bg-[color:var(--c-border)]'
-const MENU_ROW_IDLE = 'text-[color:var(--c-fg)] hover:bg-[color:var(--c-border)]'
-const MENU_ROW_ACTIVE = 'bg-[color:var(--c-accent)]/20 font-medium text-[color:var(--c-strong)]'
-const MENU_HINT = 'ms-auto shrink-0 text-[10px] text-[color:var(--c-muted)]'
-const MENU_EMPTY = 'px-3 py-3 text-xs text-[color:var(--c-muted)]'
+  'flex w-full cursor-pointer items-center gap-2 rounded-md px-3 py-1.5 text-start text-xs outline-none transition-colors focus-visible:bg-border'
+const MENU_ROW_IDLE = 'text-fg hover:bg-border'
+const MENU_ROW_ACTIVE = 'bg-accent/20 font-medium text-strong'
+const MENU_HINT = 'ms-auto shrink-0 text-[10px] text-muted'
+const MENU_EMPTY = 'px-3 py-3 text-xs text-muted'
 const menuRow = (active: boolean) => MENU_ROW + ' ' + (active ? MENU_ROW_ACTIVE : MENU_ROW_IDLE)
 
 interface PopupProps {
@@ -173,11 +172,11 @@ export function PopupItem({
       className={
         menuRow(active) +
         // the action lies over the row, not inside it: keep the row lit while the pointer is on the action
-        (action ? ' pe-8 ' + (active ? '' : 'group-hover:bg-[color:var(--c-border)] ') : ' ') +
+        (action ? ' pe-8 ' + (active ? '' : 'group-hover:bg-border ') : ' ') +
         className
       }
     >
-      {icon && <span className="flex shrink-0 items-center text-[color:var(--c-fg2)]">{icon}</span>}
+      {icon && <span className="flex shrink-0 items-center text-fg2">{icon}</span>}
       {children}
       {hint && <span className={MENU_HINT}>{hint}</span>}
     </button>

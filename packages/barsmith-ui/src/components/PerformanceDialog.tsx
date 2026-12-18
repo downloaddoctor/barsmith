@@ -39,11 +39,7 @@ export function PerformanceDialog({ data, onClose }: { data: AccountData; onClos
       <div className="truncate font-mono text-2xl font-semibold" style={{ color: tone(total) }}>
         {waiting ? '...' : money(total)}
       </div>
-      <div
-        className={
-          'mt-3 grid grid-cols-2 gap-x-4 gap-y-3 border-t pt-3 ' + 'border-[color:var(--c-border)]'
-        }
-      >
+      <div className={'mt-3 grid grid-cols-2 gap-x-4 gap-y-3 border-t pt-3 ' + 'border-border'}>
         <Stat label="Invested" value={num(r2(invested))} />
         <Stat label="Current value" value={waiting ? '...' : num(r2(value))} />
         <Stat

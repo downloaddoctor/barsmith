@@ -19,16 +19,16 @@ export function GuideBar({
   return (
     <div
       data-replay-ui
-      className="pointer-events-auto absolute left-2 right-2 top-2 z-[var(--z-guide)] mx-auto flex max-w-md items-center gap-2 rounded-xl bg-[color:var(--c-bg)]/95 p-2 text-sm text-[color:var(--c-fg)] shadow-lg ring-1 ring-[color:var(--c-border)]"
+      className="pointer-events-auto absolute left-2 right-2 top-2 z-[var(--z-guide)] mx-auto flex max-w-md items-center gap-2 rounded-xl bg-bg/95 p-2 text-sm text-fg shadow-lg ring-1 ring-border"
     >
-      <span className="whitespace-nowrap rounded-lg bg-[color:var(--c-border)] px-2.5 py-1.5 font-semibold">
+      <span className="whitespace-nowrap rounded-lg bg-border px-2.5 py-1.5 font-semibold">
         {chip}
       </span>
       <span className="flex-1 text-center">{text}</span>
       {children}
       <button
         type="button"
-        className="rounded-lg p-1.5 hover:bg-[color:var(--c-border)]"
+        className="rounded-lg p-1.5 hover:bg-border"
         aria-label={cancelLabel}
         title={cancelLabel}
         onClick={onCancel}

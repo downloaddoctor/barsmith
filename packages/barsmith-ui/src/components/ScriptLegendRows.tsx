@@ -110,7 +110,7 @@ export function ConsoleScriptRow({ title, values }: { title: string; values: Leg
     <LegendRow
       title={title}
       hidden={hidden}
-      status={running ? { text: 'running…', color: 'var(--c-orange)' } : undefined}
+      status={running ? { text: 'running…', color: 'var(--color-orange)' } : undefined}
       values={values}
       onToggle={() => useStore.getState().setScriptHidden(!hidden)}
       onSettings={() => useStore.getState().setSettingsOpen(true)}

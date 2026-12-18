@@ -25,10 +25,7 @@ export function Address() {
         Join the same Wi-Fi on your other device and open this address. It appears here by itself.
       </p>
       <div
-        className={
-          'flex items-center gap-2 rounded-md border bg-[color:var(--c-raised)] py-1 pe-1 ps-2.5 ' +
-          line
-        }
+        className={'flex items-center gap-2 rounded-md border bg-raised py-1 pe-1 ps-2.5 ' + line}
       >
         <code className={'min-w-0 flex-1 select-all truncate font-mono text-[11px] ' + fg}>
           {url}
@@ -36,18 +33,18 @@ export function Address() {
         <button
           type="button"
           title="Copy"
-          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md hover:bg-[color:var(--c-border)]"
+          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md hover:bg-border"
           onClick={copy}
         >
           <Icon
             name={copied ? 'check' : 'copy'}
             size={13}
-            style={copied ? { color: 'var(--c-up)' } : undefined}
+            style={copied ? { color: 'var(--color-up)' } : undefined}
           />
         </button>
       </div>
       {local && (
-        <p className="text-[11px] text-[color:var(--c-warn)]">
+        <p className="text-[11px] text-warn">
           This address only works on this device. Use the Network line printed by pnpm dev:lan.
         </p>
       )}

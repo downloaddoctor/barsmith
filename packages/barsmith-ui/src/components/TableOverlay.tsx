@@ -55,7 +55,7 @@ export function TableOverlay({ draws }: TableOverlayProps) {
                 key={r + ',' + c}
                 className="whitespace-pre px-1.5 py-0.5"
                 style={{
-                  color: str(cell?.text_color) ?? 'var(--c-fg)',
+                  color: str(cell?.text_color) ?? 'var(--color-fg)',
                   fontSize: px + 'px',
                   background: str(cell?.bgcolor) ?? str(t.bgcolor) ?? 'transparent'
                 }}

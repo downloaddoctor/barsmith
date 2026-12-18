@@ -27,7 +27,7 @@ export function SessionGate() {
           okLabel="Log in"
           enterOk
         >
-          <p className="text-sm text-[color:var(--c-fg2)]">
+          <p className="text-sm text-fg2">
             {names.join(', ')} {names.length > 1 ? 'logins have' : 'login has'} expired. Log in
             again to keep trading and see your balance and positions.
           </p>

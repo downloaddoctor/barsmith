@@ -52,7 +52,7 @@ export function ConsoleSplit({
         aria-label="Resize editor and output"
         title="Drag to resize (double-click to reset)"
         className={
-          'h-1.5 shrink-0 cursor-row-resize touch-none border-y border-[color:var(--c-border)] bg-[color:var(--c-bg)] hover:bg-[color:var(--c-accent)]' +
+          'h-1.5 shrink-0 cursor-row-resize touch-none border-y border-border bg-bg hover:bg-accent' +
           (outputHidden ? ' hidden' : '')
         }
         onPointerDown={(e) => {
@@ -81,21 +81,17 @@ export function ConsoleSplit({
       <div
         ref={outputRef}
         style={{ flex: 1 - split + ' 1 0%', display: outputHidden ? 'none' : undefined }}
-        className="min-h-0 overflow-auto scroll-area p-2 font-mono text-xs leading-5 text-[color:var(--c-fg)]"
+        className="min-h-0 overflow-auto scroll-area p-2 font-mono text-xs leading-5 text-fg"
       >
         {consoleLines.length === 0 ? (
-          <span className="text-[color:var(--c-muted)]">
+          <span className="text-muted">
             Output will appear here. Press Run (Ctrl+Enter or Ctrl+S).
           </span>
         ) : (
           consoleLines.map((line, i) => (
             <div
               key={i}
-              className={
-                line.startsWith('Error') || line.startsWith('Worker')
-                  ? 'text-[color:var(--c-down)]'
-                  : ''
-              }
+              className={line.startsWith('Error') || line.startsWith('Worker') ? 'text-down' : ''}
             >
               {line}
             </div>

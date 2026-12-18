@@ -4,7 +4,7 @@ import { instrumentLabel } from '@barsmith/data-adapters'
 import { Icon } from './Icon'
 
 import { muted, fg } from './uiTokens'
-const strong = 'text-[color:var(--c-strong)]'
+const strong = 'text-strong'
 
 import { amount, ccyOf, nameOf } from '../trading/format'
 
@@ -13,7 +13,7 @@ export { amount, ccyOf, nameOf }
 
 function Coin({ name }: { name: string }) {
   return (
-    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[color:var(--c-border)] text-[11px] font-bold text-[color:var(--c-strong)]">
+    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-border text-[11px] font-bold text-strong">
       {name.toUpperCase().charAt(0)}
     </span>
   )
@@ -26,12 +26,12 @@ export function Timeline({
   events: { time: string; title: string; detail: string }[]
 }) {
   return (
-    <ol className="border-t border-[color:var(--c-border)] px-3 py-2 font-mono text-[11px]">
+    <ol className="border-t border-border px-3 py-2 font-mono text-[11px]">
       {[...events].reverse().map((e, i) => (
         <li key={i} className="relative pb-2 ps-4 last:pb-0">
-          <span className="absolute start-0 top-1 h-2 w-2 rounded-full bg-[color:var(--c-accent)]" />
+          <span className="absolute start-0 top-1 h-2 w-2 rounded-full bg-accent" />
           {i < events.length - 1 && (
-            <span className="absolute bottom-0 start-[3.5px] top-3 w-px bg-[color:var(--c-border)]" />
+            <span className="absolute bottom-0 start-[3.5px] top-3 w-px bg-border" />
           )}
           <span className="flex justify-between gap-2">
             <span className={'min-w-0 break-words ' + strong}>{e.title}</span>
@@ -68,8 +68,8 @@ export function Card(p: {
   return (
     <div
       className={
-        'shrink-0 overflow-hidden rounded-lg border bg-[color:var(--c-raised)] ' +
-        (p.highlight ? 'border-[color:var(--c-accent)]' : 'border-transparent')
+        'shrink-0 overflow-hidden rounded-lg border bg-raised ' +
+        (p.highlight ? 'border-accent' : 'border-transparent')
       }
     >
       <button
@@ -90,7 +90,7 @@ export function Card(p: {
         <span className="shrink-0 text-end">
           <span
             className="block font-mono text-sm font-semibold"
-            style={{ color: p.rightColor ?? 'var(--c-muted)' }}
+            style={{ color: p.rightColor ?? 'var(--color-muted)' }}
           >
             {p.right}
           </span>
@@ -111,7 +111,7 @@ export function Card(p: {
       </button>
       {p.stats && p.stats.length > 0 && (
         <div
-          className="grid gap-x-2 border-t border-[color:var(--c-border)] px-3 py-2"
+          className="grid gap-x-2 border-t border-border px-3 py-2"
           style={{ gridTemplateColumns: 'repeat(' + p.stats.length + ', minmax(0, 1fr))' }}
         >
           {p.stats.map(([label, value]) => (
@@ -125,7 +125,7 @@ export function Card(p: {
       {foot && (
         <div
           className={
-            'flex items-baseline justify-between gap-2 border-t border-[color:var(--c-border)] px-3 py-1.5 text-[11px] ' +
+            'flex items-baseline justify-between gap-2 border-t border-border px-3 py-1.5 text-[11px] ' +
             muted
           }
         >

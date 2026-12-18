@@ -12,9 +12,9 @@ interface TradeOverlayProps {
   offset: number
 }
 
-const LONG = 'var(--c-accent)'
-const SHORT = 'var(--c-down)'
-const CLOSE = 'var(--c-orange)'
+const LONG = 'var(--color-accent)'
+const SHORT = 'var(--color-down)'
+const CLOSE = 'var(--color-orange)'
 
 /** Strategy trades: arrow + label (title, qty, P&L) on both entry and exit, dashed link between them. */
 export function TradeOverlay({ bars, viewport, trades, offset }: TradeOverlayProps) {
@@ -51,7 +51,11 @@ export function TradeOverlay({ bars, viewport, trades, offset }: TradeOverlayPro
         ordered.forEach((line, k) => {
           ctx.fillStyle = cssColor(
             ctx,
-            line === pnl ? (t.pnl >= 0 ? 'var(--c-up)' : 'var(--c-down)') : 'var(--c-fg)'
+            line === pnl
+              ? t.pnl >= 0
+                ? 'var(--color-up)'
+                : 'var(--color-down)'
+              : 'var(--color-fg)'
           )
           ctx.fillText(line, x, top + k * 12)
         })
@@ -65,7 +69,7 @@ export function TradeOverlay({ bars, viewport, trades, offset }: TradeOverlayPro
         const eb = bars[offset + t.entryBar]
         const xb = bars[offset + t.exitBar]
         if (t.open || !(inView(eb) || inView(xb))) continue
-        ctx.strokeStyle = cssColor(ctx, t.pnl >= 0 ? 'var(--c-up)' : 'var(--c-down)')
+        ctx.strokeStyle = cssColor(ctx, t.pnl >= 0 ? 'var(--color-up)' : 'var(--color-down)')
         ctx.beginPath()
         ctx.moveTo(eb ? proj.x(eb.time) : 0, proj.y(t.entryPrice))
         ctx.lineTo(xb ? proj.x(xb.time) : 0, proj.y(t.exitPrice))

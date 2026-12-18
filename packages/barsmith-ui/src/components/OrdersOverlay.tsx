@@ -63,7 +63,7 @@ export function OrdersOverlay({ bars, viewport, symbol }: OrdersOverlayProps) {
         const x = p.x(b.time)
         const y = p.y(dir > 0 ? b.low : b.high) + dir * 8
         ctx.save()
-        ctx.strokeStyle = cssColor(ctx, dir > 0 ? 'var(--c-accent)' : 'var(--c-down)')
+        ctx.strokeStyle = cssColor(ctx, dir > 0 ? 'var(--color-accent)' : 'var(--color-down)')
         ctx.lineWidth = 2
         ctx.beginPath()
         ctx.moveTo(x - 5, y + 5 * dir)
@@ -97,7 +97,7 @@ export function OrdersOverlay({ bars, viewport, symbol }: OrdersOverlayProps) {
         const dir = buy ? 1 : -1
         const x = proj.x(b.time)
         const y = proj.y(buy ? b.low : b.high) + dir * (8 + level * 26)
-        const color = cssColor(ctx, buy ? 'var(--c-up)' : 'var(--c-down)')
+        const color = cssColor(ctx, buy ? 'var(--color-up)' : 'var(--color-down)')
         ctx.fillStyle = color
         ctx.beginPath()
         ctx.moveTo(x, y)

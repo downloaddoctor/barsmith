@@ -38,7 +38,7 @@ const KIND_META: Record<NavKind, { name: string; item: string }> = {
 }
 
 const btn =
-  'flex h-7 w-7 items-center justify-center rounded-md text-base leading-none text-[color:var(--c-fg)] hover:bg-[color:var(--c-border)] disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent'
+  'flex h-7 w-7 items-center justify-center rounded-md text-base leading-none text-fg hover:bg-border disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent'
 
 const total = (g: LabelSource[]) => new Set(g.flatMap((s) => s.times)).size
 
@@ -71,8 +71,8 @@ function Menu({
         title={title}
         onClick={() => setOpen((v) => !v)}
         className={
-          'flex max-w-[150px] items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold text-[color:var(--c-fg)] hover:bg-[color:var(--c-border)] max-md:w-full max-md:max-w-none max-md:justify-between max-md:bg-[color:var(--c-raised)] ' +
-          (open ? 'bg-[color:var(--c-border)]' : '')
+          'flex max-w-[150px] items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold text-fg hover:bg-border max-md:w-full max-md:max-w-none max-md:justify-between max-md:bg-raised ' +
+          (open ? 'bg-border' : '')
         }
       >
         <span className="truncate">{current?.label}</span>
@@ -231,7 +231,7 @@ export function LabelNav({
           setCollapsed(false)
           setPicking(true)
         }}
-        className="absolute bottom-2 z-[var(--z-hud)] flex h-9 w-9 items-center justify-center rounded-md bg-[color:var(--c-bg)]/90 text-[color:var(--c-fg)] ring-1 ring-[color:var(--c-border)] hover:bg-[color:var(--c-border)] hover:text-[color:var(--c-strong)]"
+        className="absolute bottom-2 z-[var(--z-hud)] flex h-9 w-9 items-center justify-center rounded-md bg-bg/90 text-fg ring-1 ring-border hover:bg-border hover:text-strong"
         style={{
           right: 'calc(var(--price-w) + 32px' + (latestVisible ? ' + 44px' : '') + ')'
         }}
@@ -244,7 +244,7 @@ export function LabelNav({
     <>
       {phone && picking && (
         <Modal title="Navigate" onClose={() => setPicking(false)} onOk={() => setPicking(false)}>
-          <div className="flex flex-col gap-3 text-xs font-semibold text-[color:var(--c-fg2)]">
+          <div className="flex flex-col gap-3 text-xs font-semibold text-fg2">
             <span className="-mb-2">Navigate by</span>
             <Dropdown
               variant="field"
@@ -272,18 +272,16 @@ export function LabelNav({
       )}
       <div
         className={
-          'max-md:h-9 max-md:!py-0 max-md:!left-1 max-md:!right-[calc(var(--price-w)+0.25rem)] max-md:!translate-none absolute z-[var(--z-hud)] flex -translate-x-1/2 items-center gap-0.5 rounded-md bg-[color:var(--c-bg)]/90 px-1.5 py-1 ring-1 ring-[color:var(--c-border)] ' +
+          'max-md:h-9 max-md:!py-0 max-md:!left-1 max-md:!right-[calc(var(--price-w)+0.25rem)] max-md:!translate-none absolute z-[var(--z-hud)] flex -translate-x-1/2 items-center gap-0.5 rounded-md bg-bg/90 px-1.5 py-1 ring-1 ring-border ' +
           'max-md:mx-auto max-md:w-max ' +
           'bottom-2'
         }
         style={{ left: 'calc(50% - var(--price-w) / 2)' }}
       >
         {caps && (
-          <div className="pointer-events-none absolute bottom-full left-1/2 mb-1 -translate-x-1/2 whitespace-nowrap rounded-md bg-[color:var(--c-bg)]/90 px-2 py-1 text-[11px] text-[color:var(--c-muted)] ring-1 ring-[color:var(--c-border)]">
-            Caps Lock on: use{' '}
-            <span className="font-semibold text-[color:var(--c-fg)]">{'\u2190'}</span> /{' '}
-            <span className="font-semibold text-[color:var(--c-fg)]">{'\u2192'}</span> for previous
-            / next {item}
+          <div className="pointer-events-none absolute bottom-full left-1/2 mb-1 -translate-x-1/2 whitespace-nowrap rounded-md bg-bg/90 px-2 py-1 text-[11px] text-muted ring-1 ring-border">
+            Caps Lock on: use <span className="font-semibold text-fg">{'\u2190'}</span> /{' '}
+            <span className="font-semibold text-fg">{'\u2192'}</span> for previous / next {item}
           </div>
         )}
         <Menu
@@ -302,13 +300,13 @@ export function LabelNav({
             onChange={onSelect}
           />
         )}
-        <div className="mx-1 h-5 w-px bg-[color:var(--c-border)] max-md:hidden" />
+        <div className="mx-1 h-5 w-px bg-border max-md:hidden" />
         <button
           type="button"
           title={'Previous ' + item + ' [Caps Lock + Left]'}
           disabled={prev === null}
           onClick={() => go(-1)}
-          className={btn + ' max-md:order-5 max-md:bg-[color:var(--c-raised)]'}
+          className={btn + ' max-md:order-5 max-md:bg-raised'}
         >
           <Icon name="chevron-left" size={16} />
         </button>
@@ -316,7 +314,7 @@ export function LabelNav({
           type="button"
           title="Choose what to navigate"
           onClick={() => setPicking(true)}
-          className="min-w-[44px] text-center text-[11px] font-semibold text-[color:var(--c-fg)] max-md:order-6 max-md:text-xs"
+          className="min-w-[44px] text-center text-[11px] font-semibold text-fg max-md:order-6 max-md:text-xs"
         >
           {cur}/{times.length}
         </button>
@@ -325,23 +323,23 @@ export function LabelNav({
           title={'Next ' + item + ' [Caps Lock + Right]'}
           disabled={next === null}
           onClick={() => go(1)}
-          className={btn + ' max-md:order-7 max-md:bg-[color:var(--c-raised)]'}
+          className={btn + ' max-md:order-7 max-md:bg-raised'}
         >
           <Icon name="chevron-right" size={16} />
         </button>
-        <div className="mx-1 h-5 w-px bg-[color:var(--c-border)] max-md:hidden" />
+        <div className="mx-1 h-5 w-px bg-border max-md:hidden" />
         <button
           type="button"
           title={'Start replay from this ' + item}
           onClick={() =>
             onReplay(curTime !== null && Math.abs(curTime - center) <= eps ? curTime : center)
           }
-          className="flex h-7 items-center gap-1 rounded-md px-2 text-[11px] font-semibold text-[color:var(--c-fg)] hover:bg-[color:var(--c-accent)] max-md:order-8 max-md:justify-center max-md:bg-[color:var(--c-accent)]/20"
+          className="flex h-7 items-center gap-1 rounded-md px-2 text-[11px] font-semibold text-fg hover:bg-accent max-md:order-8 max-md:justify-center max-md:bg-accent/20"
         >
           <Icon name="step-back" size={16} />
           <span className="max-md:hidden">Replay</span>
         </button>
-        <div className="mx-1 h-5 w-px bg-[color:var(--c-border)] max-md:hidden" />
+        <div className="mx-1 h-5 w-px bg-border max-md:hidden" />
         <button
           type="button"
           title="Collapse navigator"

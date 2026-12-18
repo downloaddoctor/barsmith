@@ -151,7 +151,7 @@ export function CrosshairMenu({ viewport, symbol }: { viewport: Viewport; symbol
                 e.stopPropagation()
                 setMenu({ x: e.clientX, y: e.clientY, price: menuPrice(symbol, crosshair.price) })
               }}
-              className="pointer-events-auto flex h-5 w-5 cursor-pointer items-center justify-center rounded-l bg-[color:var(--c-raised)] text-[color:var(--c-fg)] hover:bg-[color:var(--c-border)] hover:text-[color:var(--c-strong)]"
+              className="pointer-events-auto flex h-5 w-5 cursor-pointer items-center justify-center rounded-l bg-raised text-fg hover:bg-border hover:text-strong"
             >
               {icon('M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20M8 12h8M12 8v8')}
             </button>

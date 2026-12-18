@@ -107,7 +107,7 @@ function Dialog({ src }: { src: Drawing }) {
                       setName('')
                       setNaming(false)
                     }}
-                    className="rounded-md bg-[color:var(--c-accent)] px-2 py-1 text-xs text-[color:var(--c-on-accent)]"
+                    className="rounded-md bg-accent px-2 py-1 text-xs text-on-accent"
                   >
                     Save
                   </button>
@@ -137,7 +137,7 @@ function Dialog({ src }: { src: Drawing }) {
                   }}
                   hint={
                     i < 9 ? (
-                      <span className="rounded-md border border-[color:var(--c-border)] bg-[color:var(--c-hover2)] px-1.5 py-px text-[10px] font-medium text-[color:var(--c-fg)]">
+                      <span className="rounded-md border border-border bg-hover2 px-1.5 py-px text-[10px] font-medium text-fg">
                         {'Ctrl+' + (i + 1)}
                       </span>
                     ) : undefined
@@ -147,7 +147,7 @@ function Dialog({ src }: { src: Drawing }) {
                       type="button"
                       title="Delete template"
                       onClick={() => deleteTemplate(t.id)}
-                      className="cursor-pointer text-xs text-[color:var(--c-muted)] hover:text-[color:var(--c-down)]"
+                      className="cursor-pointer text-xs text-muted hover:text-down"
                     >
                       ✕
                     </button>
@@ -179,8 +179,8 @@ function Dialog({ src }: { src: Drawing }) {
               className={
                 'border-b-2 pb-2 text-sm ' +
                 (tab === t.id
-                  ? 'border-[color:var(--c-strong)] text-[color:var(--c-strong)]'
-                  : 'border-transparent text-[color:var(--c-muted)] hover:text-[color:var(--c-fg)]')
+                  ? 'border-strong text-strong'
+                  : 'border-transparent text-muted hover:text-fg')
               }
             >
               {t.label}

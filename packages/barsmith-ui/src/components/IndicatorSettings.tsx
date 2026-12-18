@@ -21,7 +21,7 @@ export function IndicatorSettings() {
   const keys = Object.keys(ind.params) as Array<keyof IndicatorParams>
   return (
     <Modal title={INDICATOR_LABELS[ind.type]} onClose={close} onOk={close} width="w-96">
-      <div className="flex flex-col gap-3 text-sm text-[color:var(--c-fg)]">
+      <div className="flex flex-col gap-3 text-sm text-fg">
         {keys.map((k) => (
           <label key={k} className="flex items-center justify-between gap-3">
             <span>{PARAM_LABELS[k]}</span>

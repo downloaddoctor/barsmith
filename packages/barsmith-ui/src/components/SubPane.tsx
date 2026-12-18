@@ -361,15 +361,15 @@ export function SubPane({
       ctx.fillRect(r.x * sx, 0, r.w * sx, height)
     }
     ctx.globalAlpha = 1
-    for (const t of model.ticks) level(t.y, 'var(--c-hover2)')
-    if (model.zero !== null) level(model.zero, 'var(--c-border2)')
+    for (const t of model.ticks) level(t.y, 'var(--color-hover2)')
+    if (model.zero !== null) level(model.zero, 'var(--color-border2)')
     for (const p of model.fillPaths) {
       ctx.globalAlpha = p.opacity
       ctx.fillStyle = p.color
       ctx.fill(scaled(p.d))
     }
     ctx.globalAlpha = 1
-    for (const h of model.hl) level(h.y, 'var(--c-warn)', [4, 3])
+    for (const h of model.hl) level(h.y, 'var(--color-warn)', [4, 3])
     for (const m of model.items) {
       ctx.strokeStyle = cssColor(ctx, m.color)
       ctx.lineWidth = m.width
@@ -390,14 +390,14 @@ export function SubPane({
 
   const paintAxis = (ctx: CanvasRenderingContext2D, _width: number, height: number) => {
     ctx.font = '11px ' + getComputedStyle(ctx.canvas).fontFamily
-    ctx.fillStyle = cssColor(ctx, 'var(--c-fg)')
+    ctx.fillStyle = cssColor(ctx, 'var(--color-fg)')
     ctx.textBaseline = 'middle'
     for (const t of model.ticks) ctx.fillText(t.label, 4, (t.y / H) * height)
   }
 
   return (
     <div
-      className="relative shrink-0 border-t border-[color:var(--c-border)] bg-[color:var(--c-bg)]"
+      className="relative shrink-0 border-t border-border bg-bg"
       style={{ height: paneH }}
       role="img"
       aria-label="Script pane"
@@ -406,7 +406,7 @@ export function SubPane({
       <div
         onPointerDown={startResize}
         title="Drag to resize pane"
-        className="absolute inset-x-0 -top-1 z-[var(--z-hud)] h-2 cursor-ns-resize hover:bg-[color:var(--c-accent)]/40"
+        className="absolute inset-x-0 -top-1 z-[var(--z-hud)] h-2 cursor-ns-resize hover:bg-accent/40"
       />
       <SceneRegionEl
         name={plotName}
@@ -414,7 +414,7 @@ export function SubPane({
       />
       <SceneRegionEl
         name={priceName}
-        className="pointer-events-none absolute inset-y-0 right-0 w-[var(--price-w)] border-l border-[color:var(--c-border)] bg-[color:var(--c-bg)]"
+        className="pointer-events-none absolute inset-y-0 right-0 w-[var(--price-w)] border-l border-border bg-bg"
       />
       <div className="pointer-events-none absolute inset-y-0 left-0 right-[var(--price-w)] z-[var(--z-chart-line)]">
         <div
@@ -481,7 +481,7 @@ export function SubPane({
         ref={tagRef}
         aria-hidden="true"
         style={{ display: 'none' }}
-        className="pointer-events-none absolute right-0 z-[var(--z-hud)] h-[18px] w-[var(--price-w)] -translate-y-1/2 items-center bg-[color:var(--c-raised)] pl-[9px] text-[11px] font-semibold text-[color:var(--c-strong)]"
+        className="pointer-events-none absolute right-0 z-[var(--z-hud)] h-[18px] w-[var(--price-w)] -translate-y-1/2 items-center bg-raised pl-[9px] text-[11px] font-semibold text-strong"
       />
       <ScenePaint z={0} paint={paintPlot} region={plotName} />
       <ScenePaint z={1000} paint={paintCut} region={plotName} />

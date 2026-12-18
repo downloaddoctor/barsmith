@@ -65,23 +65,23 @@ export function Watchlist({ grow = true, active, onSelect }: WatchlistProps) {
   return (
     <aside
       className={
-        'flex min-h-0 w-full flex-col bg-[color:var(--c-bg)] ' +
-        (grow ? 'flex-1' : 'max-h-64 shrink-0 border-t border-[color:var(--c-border)]')
+        'flex min-h-0 w-full flex-col bg-bg ' +
+        (grow ? 'flex-1' : 'max-h-64 shrink-0 border-t border-border')
       }
     >
-      <div className="flex items-center justify-between border-b border-[color:var(--c-border)] px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-[color:var(--c-muted)]">
+      <div className="flex items-center justify-between border-b border-border px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-muted">
         <span>Watchlist</span>
         <button
           type="button"
           title="Add symbol"
           aria-label="Add symbol"
           onClick={() => setAdding(true)}
-          className="flex h-6 w-6 items-center justify-center rounded-md text-base leading-none hover:bg-[color:var(--c-border)] hover:text-[color:var(--c-fg)]"
+          className="flex h-6 w-6 items-center justify-center rounded-md text-base leading-none hover:bg-border hover:text-fg"
         >
           +
         </button>
       </div>
-      <div className="grid grid-cols-[1fr_auto_auto] gap-x-3 px-3 py-1 text-[10px] text-[color:var(--c-muted)]">
+      <div className="grid grid-cols-[1fr_auto_auto] gap-x-3 px-3 py-1 text-[10px] text-muted">
         <span>Symbol</span>
         <span className="text-end">Last</span>
         <span className="text-end">Chg%</span>
@@ -108,8 +108,8 @@ export function Watchlist({ grow = true, active, onSelect }: WatchlistProps) {
                 dropOn(key)
               }}
               className={
-                'group relative hover:bg-[color:var(--c-border)] ' +
-                (key === active ? 'bg-[color:var(--c-raised)] ' : '') +
+                'group relative hover:bg-border ' +
+                (key === active ? 'bg-raised ' : '') +
                 (key === dragKey ? 'opacity-40' : '')
               }
             >
@@ -119,18 +119,16 @@ export function Watchlist({ grow = true, active, onSelect }: WatchlistProps) {
                 onClick={() => onSelect(item.providerId, item.symbol)}
                 className="grid w-full grid-cols-[1fr_auto_auto] gap-x-3 px-3 py-1.5 text-start text-xs max-md:min-h-10 max-md:items-center max-md:pe-9"
               >
-                <span className="truncate font-semibold text-[color:var(--c-fg)]">{label}</span>
-                <span className="text-end font-mono text-[color:var(--c-fg)]">
-                  {q ? fmtPrice(q.price) : '...'}
-                </span>
+                <span className="truncate font-semibold text-fg">{label}</span>
+                <span className="text-end font-mono text-fg">{q ? fmtPrice(q.price) : '...'}</span>
                 <span
                   className="text-end font-mono group-hover:invisible"
                   style={{
                     color: !q
-                      ? 'var(--c-muted)'
+                      ? 'var(--color-muted)'
                       : q.changePct >= 0
-                        ? 'var(--c-up)'
-                        : 'var(--c-down)'
+                        ? 'var(--color-up)'
+                        : 'var(--color-down)'
                   }}
                 >
                   {q ? (q.changePct >= 0 ? '+' : '') + q.changePct.toFixed(2) + '%' : ''}
@@ -141,7 +139,7 @@ export function Watchlist({ grow = true, active, onSelect }: WatchlistProps) {
                 title={'Remove ' + label}
                 aria-label={'Remove ' + label}
                 onClick={() => update(items.filter((i) => watchKey(i) !== key))}
-                className="absolute end-2 top-1/2 hidden h-5 w-5 -translate-y-1/2 items-center justify-center rounded-md text-[color:var(--c-muted)] hover:text-[color:var(--c-down)] group-hover:flex max-md:end-0 max-md:flex max-md:h-10 max-md:w-10"
+                className="absolute end-2 top-1/2 hidden h-5 w-5 -translate-y-1/2 items-center justify-center rounded-md text-muted hover:text-down group-hover:flex max-md:end-0 max-md:flex max-md:h-10 max-md:w-10"
               >
                 <Icon name="x" size={12} />
               </button>
@@ -149,12 +147,10 @@ export function Watchlist({ grow = true, active, onSelect }: WatchlistProps) {
           )
         })}
         {items.length === 0 && (
-          <p className="px-3 py-3 text-xs text-[color:var(--c-muted)]">
-            No symbols. Use + to add one.
-          </p>
+          <p className="px-3 py-3 text-xs text-muted">No symbols. Use + to add one.</p>
         )}
       </div>
-      <p className="border-t border-[color:var(--c-border)] px-3 py-2 text-[10px] text-[color:var(--c-muted)]">
+      <p className="border-t border-border px-3 py-2 text-[10px] text-muted">
         Click a symbol to load it. Drag to reorder. Hover to remove.
       </p>
       {adding && <SymbolSearch action="add" onPick={add} onClose={() => setAdding(false)} />}

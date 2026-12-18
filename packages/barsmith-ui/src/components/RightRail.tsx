@@ -15,7 +15,7 @@ import { firePriceToast } from './AlertToasts'
 
 // theme and shortcuts buttons: full foreground colour (the other rail buttons are muted until active)
 const FG_BTN =
-  'flex h-9 w-9 items-center justify-center rounded-md text-[color:var(--c-fg)] transition-colors hover:bg-[color:var(--c-border)] max-md:shrink-0'
+  'flex h-9 w-9 items-center justify-center rounded-md text-fg transition-colors hover:bg-border max-md:shrink-0'
 
 interface RightRailProps {
   watchlistOpen: boolean
@@ -86,11 +86,11 @@ export function RightRail({
     [{ title: 'Accounts', icon: 'wallet', on: accountsOpen, click: onToggleAccounts }]
   ]
   return (
-    <aside className="flex w-11 shrink-0 flex-col items-center gap-0.5 border-s border-[color:var(--c-border)] bg-[color:var(--c-bg)] py-1 max-md:order-3 max-md:h-[calc(2.75rem+env(safe-area-inset-bottom))] max-md:w-full max-md:flex-row max-md:overflow-x-auto max-md:border-s-0 max-md:border-t max-md:px-1 max-md:py-0 max-md:pb-[env(safe-area-inset-bottom)]">
+    <aside className="flex w-11 shrink-0 flex-col items-center gap-0.5 border-s border-border bg-bg py-1 max-md:order-3 max-md:h-[calc(2.75rem+env(safe-area-inset-bottom))] max-md:w-full max-md:flex-row max-md:overflow-x-auto max-md:border-s-0 max-md:border-t max-md:px-1 max-md:py-0 max-md:pb-[env(safe-area-inset-bottom)]">
       {groups.map((g, gi) => (
         <Fragment key={gi}>
           {gi > 0 && (
-            <div className="my-1 h-px w-6 bg-[color:var(--c-border)] max-md:mx-1 max-md:my-0 max-md:h-6 max-md:w-px" />
+            <div className="my-1 h-px w-6 bg-border max-md:mx-1 max-md:my-0 max-md:h-6 max-md:w-px" />
           )}
           {g.map((it) => (
             <button
@@ -177,7 +177,7 @@ export function RightRail({
             title="Sync devices on this network"
             aria-label="Sync devices"
             onClick={() => window.dispatchEvent(new Event(SYNC_EVENT))}
-            className={FG_BTN + ' relative' + (syncLive ? ' !text-[color:var(--c-up)]' : '')}
+            className={FG_BTN + ' relative' + (syncLive ? ' !text-up' : '')}
           >
             <Icon name="monitor-smartphone" rail />
             <SyncBadge />

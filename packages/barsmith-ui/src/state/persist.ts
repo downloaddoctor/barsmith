@@ -154,7 +154,8 @@ export function rememberStyle(
 
 /** Current accent as a fixed hex: new drawings store it, so later accent changes never recolour them. */
 export const accentHex = (): string =>
-  getComputedStyle(document.documentElement).getPropertyValue('--c-accent').trim() || COLOR.accent
+  getComputedStyle(document.documentElement).getPropertyValue('--color-accent').trim() ||
+  COLOR.accent
 
 /** Colour and style a new drawing of this tool starts with: its last used look, else the starred template, else defaults. */
 export function newDrawingLook(

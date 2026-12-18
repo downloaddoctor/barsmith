@@ -8,11 +8,11 @@ export function SyncBadge() {
   const live = useSync((s) => s.sharing && s.peers.some((p) => p.sharing && s.links.includes(p.id)))
   const count = pending || found
   if (!hub || count === 0) return null
-  const tone = pending ? 'var(--c-down)' : live ? 'var(--c-up)' : 'var(--c-muted)'
+  const tone = pending ? 'var(--color-down)' : live ? 'var(--color-up)' : 'var(--color-muted)'
   return (
     <span
       aria-label={count + (pending ? ' connection requests' : ' devices found')}
-      className="pointer-events-none absolute end-0 top-0 flex h-3.5 min-w-3.5 items-center justify-center rounded-full px-1 text-[9px] font-bold leading-none text-[color:var(--c-bg)] ring-2 ring-[color:var(--c-bg)]"
+      className="pointer-events-none absolute end-0 top-0 flex h-3.5 min-w-3.5 items-center justify-center rounded-full px-1 text-[9px] font-bold leading-none text-bg ring-2 ring-bg"
       style={{ background: tone }}
     >
       {count > 9 ? '9+' : count}

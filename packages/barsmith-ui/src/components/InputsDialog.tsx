@@ -68,7 +68,7 @@ export function InputsDialog({ title, onClose, indId }: InputsDialogProps) {
     const cur = values[d.name] ?? d.def
     if (d.kind === 'bool') {
       return (
-        <label key={d.name} className="flex items-center gap-2 text-xs text-[color:var(--c-fg)]">
+        <label key={d.name} className="flex items-center gap-2 text-xs text-fg">
           <input
             type="checkbox"
             checked={cur !== 0}
@@ -82,7 +82,7 @@ export function InputsDialog({ title, onClose, indId }: InputsDialogProps) {
     if (d.kind === 'enum') {
       const opts = d.options ?? []
       return (
-        <label key={d.name} className="flex items-center gap-2 text-xs text-[color:var(--c-fg)]">
+        <label key={d.name} className="flex items-center gap-2 text-xs text-fg">
           {label.trim() !== '' && <span>{label}</span>}
           <Dropdown
             value={Number(cur)}
@@ -99,7 +99,7 @@ export function InputsDialog({ title, onClose, indId }: InputsDialogProps) {
       const sec = Number(cur) / 1000
       const txt = Number.isFinite(sec) ? new Date(sec * 1000).toISOString().slice(0, 16) : ''
       return (
-        <label key={d.name} className="flex items-center gap-2 text-xs text-[color:var(--c-fg)]">
+        <label key={d.name} className="flex items-center gap-2 text-xs text-fg">
           {label.trim() !== '' && <span>{label}</span>}
           <DateField
             value={txt}
@@ -115,14 +115,14 @@ export function InputsDialog({ title, onClose, indId }: InputsDialogProps) {
     if (d.kind === 'color') {
       const hex = String(cur)
       return (
-        <label key={d.name} className="flex items-center gap-2 text-xs text-[color:var(--c-fg)]">
+        <label key={d.name} className="flex items-center gap-2 text-xs text-fg">
           {label.trim() !== '' && <span>{label}</span>}
           <ColorPopover color={hex} onColor={(v) => setValue(d.name, v)} />
         </label>
       )
     }
     return (
-      <label key={d.name} className="flex items-center gap-2 text-xs text-[color:var(--c-fg)]">
+      <label key={d.name} className="flex items-center gap-2 text-xs text-fg">
         {label.trim() !== '' && <span>{label}</span>}
         <input
           type="number"
@@ -156,7 +156,7 @@ export function InputsDialog({ title, onClose, indId }: InputsDialogProps) {
         {d.tooltip && (
           <span
             title={d.tooltip}
-            className="flex h-4 w-4 cursor-help items-center justify-center rounded-full bg-[color:var(--c-muted)] text-[10px] font-bold text-[color:var(--c-bg)]"
+            className="flex h-4 w-4 cursor-help items-center justify-center rounded-full bg-muted text-[10px] font-bold text-bg"
           >
             i
           </span>
@@ -175,14 +175,12 @@ export function InputsDialog({ title, onClose, indId }: InputsDialogProps) {
     >
       <div>
         {defs.length === 0 && (
-          <p className="py-6 text-center text-xs text-[color:var(--c-muted)]">
-            Run the script to see its inputs.
-          </p>
+          <p className="py-6 text-center text-xs text-muted">Run the script to see its inputs.</p>
         )}
         {groups.map((g) => (
           <section key={g.group} className="mb-4">
             {g.group && (
-              <h3 className="mb-2 mt-2 text-[11px] font-semibold uppercase tracking-wider text-[color:var(--c-muted)]">
+              <h3 className="mb-2 mt-2 text-[11px] font-semibold uppercase tracking-wider text-muted">
                 {g.group}
               </h3>
             )}

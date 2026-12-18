@@ -15,7 +15,7 @@ export function outlinedText(
   ctx.setLineDash([])
   ctx.lineJoin = 'round'
   ctx.lineWidth = 3
-  ctx.strokeStyle = cssColor(ctx, 'var(--c-bg)')
+  ctx.strokeStyle = cssColor(ctx, 'var(--color-bg)')
   ctx.strokeText(text, x, y)
   ctx.fillStyle = cssColor(ctx, color)
   ctx.fillText(text, x, y)
@@ -31,7 +31,7 @@ export function paintTips(ctx: CanvasRenderingContext2D, tips: Tip[]): void {
     const y = t.mid ? t.y - h / 2 : t.above ? t.y - h : t.y
     if (t.fill !== 'none') {
       ctx.globalAlpha = 0.96
-      ctx.fillStyle = cssColor(ctx, t.fill ?? 'var(--c-raised)')
+      ctx.fillStyle = cssColor(ctx, t.fill ?? 'var(--color-raised)')
       ctx.beginPath()
       ctx.roundRect(t.x - w / 2, y, w, h, c ? 3 : 4)
       ctx.fill()
@@ -41,7 +41,7 @@ export function paintTips(ctx: CanvasRenderingContext2D, tips: Tip[]): void {
     ctx.textAlign = 'center'
     t.lines.forEach((line, j) => {
       const ty = y + (c ? 1 : 5) + fs + j * lh
-      const color = t.color ?? 'var(--c-strong)'
+      const color = t.color ?? 'var(--color-strong)'
       if (t.fill === 'none') outlinedText(ctx, line, t.x, ty, color)
       else {
         ctx.fillStyle = cssColor(ctx, color)

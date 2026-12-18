@@ -14,10 +14,10 @@ export function WatchAlerts() {
   if (list.length === 0) {
     return (
       <div className="flex flex-col items-center gap-2 px-4 py-8 text-center">
-        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[color:var(--c-raised)] text-[color:var(--c-muted)]">
+        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-raised text-muted">
           <Icon name="bell" size={18} />
         </span>
-        <p className="text-xs leading-relaxed text-[color:var(--c-muted)]">
+        <p className="text-xs leading-relaxed text-muted">
           No indicator raises alerts yet. Use alertcondition(...) or alert(...) in a SmithScript
           indicator.
         </p>
@@ -30,15 +30,12 @@ export function WatchAlerts() {
       {list.map((ind) => {
         const watch = ind.watch ?? []
         return (
-          <div
-            key={ind.id}
-            className="rounded-lg border border-[color:var(--c-border)] bg-[color:var(--c-raised)]/40 p-2.5"
-          >
+          <div key={ind.id} className="rounded-lg border border-border bg-raised/40 p-2.5">
             <div className="flex items-center gap-2">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[color:var(--c-accent)]/20 text-[color:var(--c-accent)]">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent/20 text-accent">
                 <Icon name="bell" size={13} />
               </span>
-              <span className="min-w-0 flex-1 truncate text-xs font-semibold text-[color:var(--c-strong)]">
+              <span className="min-w-0 flex-1 truncate text-xs font-semibold text-strong">
                 {ind.title || 'Script'}
               </span>
               <button
@@ -46,14 +43,14 @@ export function WatchAlerts() {
                 title="Enable on another symbol"
                 aria-label="Enable on another symbol"
                 onClick={() => setAdding(ind.id)}
-                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[color:var(--c-muted)] hover:bg-[color:var(--c-border)] hover:text-[color:var(--c-strong)]"
+                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-muted hover:bg-border hover:text-strong"
               >
                 <Icon name="plus" size={14} />
               </button>
             </div>
             <div className="mt-2 flex flex-wrap gap-1">
               {watch.length === 0 && (
-                <span className="text-[10px] leading-relaxed text-[color:var(--c-muted)]">
+                <span className="text-[10px] leading-relaxed text-muted">
                   Off on every symbol. Click the bell in this indicator's chart legend to enable it
                   on the open symbol.
                 </span>
@@ -61,7 +58,7 @@ export function WatchAlerts() {
               {watch.map((sym) => (
                 <span
                   key={sym}
-                  className="flex items-center gap-1 rounded-full bg-[color:var(--c-raised)] py-0.5 pe-1 ps-2 text-[10px] text-[color:var(--c-fg)]"
+                  className="flex items-center gap-1 rounded-full bg-raised py-0.5 pe-1 ps-2 text-[10px] text-fg"
                 >
                   {instrumentLabel(sym)}
                   <button
@@ -69,7 +66,7 @@ export function WatchAlerts() {
                     title={'Disable on ' + sym}
                     aria-label={'Disable on ' + sym}
                     onClick={() => update(ind.id, { watch: watch.filter((x) => x !== sym) })}
-                    className="flex h-4 w-4 items-center justify-center rounded-full text-[color:var(--c-muted)] hover:text-[color:var(--c-down)]"
+                    className="flex h-4 w-4 items-center justify-center rounded-full text-muted hover:text-down"
                   >
                     <Icon name="x" size={10} />
                   </button>
@@ -79,7 +76,7 @@ export function WatchAlerts() {
           </div>
         )
       })}
-      <p className="px-1 text-[10px] leading-relaxed text-[color:var(--c-muted)]">
+      <p className="px-1 text-[10px] leading-relaxed text-muted">
         Runs at the chart timeframe on any symbol with a live feed, while the page is open.
       </p>
       {target && (

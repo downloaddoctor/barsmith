@@ -53,7 +53,7 @@ export function DragHandle({
         onEnd?.(e)
       }}
       className={
-        'relative flex h-8 w-4 shrink-0 cursor-move before:absolute before:-inset-x-2 before:-inset-y-1 before:content-[""] max-md:before:-inset-x-3 max-md:before:-inset-y-0  touch-none select-none items-center justify-center text-[color:var(--c-muted)] hover:text-[color:var(--c-fg)] ' +
+        'relative flex h-8 w-4 shrink-0 cursor-move before:absolute before:-inset-x-2 before:-inset-y-1 before:content-[""] max-md:before:-inset-x-3 max-md:before:-inset-y-0  touch-none select-none items-center justify-center text-muted hover:text-fg ' +
         className
       }
     >

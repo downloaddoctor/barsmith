@@ -5,13 +5,12 @@ import { placePopup, triggerAxis } from './placePopup'
 
 // Single source of truth for every text-like control in the app (inputs, textarea, date, dropdown trigger).
 const BASE =
-  'rounded-md border bg-[color:var(--c-bg)] text-[color:var(--c-fg)] outline-none placeholder:text-[color:var(--c-muted)] disabled:opacity-40 '
-const IDLE =
-  'border-[color:var(--c-border)] hover:border-[color:var(--c-border2)] focus:border-[color:var(--c-accent)] '
-const OPEN = 'border-[color:var(--c-accent)] '
+  'rounded-md border bg-bg text-fg outline-none placeholder:text-muted disabled:opacity-40 '
+const IDLE = 'border-border hover:border-border2 focus:border-accent '
+const OPEN = 'border-accent '
 
 export const GHOST_BTN =
-  'h-9 rounded-md border border-[color:var(--c-border)] px-3 text-xs text-[color:var(--c-fg)] hover:border-[color:var(--c-border2)] hover:bg-[color:var(--c-border)] disabled:opacity-40'
+  'h-9 rounded-md border border-border px-3 text-xs text-fg hover:border-border2 hover:bg-border disabled:opacity-40'
 
 /** THE on/off switch of the app (accent when on). */
 export function Toggle({
@@ -31,11 +30,11 @@ export function Toggle({
       aria-label={label}
       onClick={() => onChange(!on)}
       className="relative h-[22px] w-10 shrink-0 rounded-full transition-colors duration-200"
-      style={{ background: on ? 'var(--c-accent)' : 'var(--c-border2)' }}
+      style={{ background: on ? 'var(--color-accent)' : 'var(--color-border2)' }}
     >
       <span
         className="absolute top-[3px] h-4 w-4 rounded-full transition-all duration-200"
-        style={{ left: on ? 21 : 3, background: on ? 'var(--c-on-accent)' : 'var(--c-bg)' }}
+        style={{ left: on ? 21 : 3, background: on ? 'var(--color-on-accent)' : 'var(--color-bg)' }}
       />
     </button>
   )
@@ -248,7 +247,7 @@ export function DateField({
   const isSel = (d: number) => !!value && cur.y === view.y && cur.m === view.m && cur.d === d
 
   const timeBox =
-    'h-8 w-14 rounded-md border border-[color:var(--c-border)] bg-[color:var(--c-bg)] text-center text-xs text-[color:var(--c-fg)] outline-none hover:border-[color:var(--c-border2)] focus:border-[color:var(--c-accent)]'
+    'h-8 w-14 rounded-md border border-border bg-bg text-center text-xs text-fg outline-none hover:border-border2 focus:border-accent'
   const setNum = (raw: string, max: number, key: 'hh' | 'mm') => {
     const n = Number(raw)
     if (Number.isFinite(n)) emit({ [key]: Math.min(max, Math.max(0, Math.floor(n))) })
@@ -268,7 +267,7 @@ export function DateField({
           className
         }
       >
-        <span className={'truncate ' + (value ? '' : 'text-[color:var(--c-muted)]')}>
+        <span className={'truncate ' + (value ? '' : 'text-muted')}>
           {shown(kind, value) || placeholder || ''}
         </span>
         <svg
@@ -278,7 +277,7 @@ export function DateField({
           fill="none"
           stroke="currentColor"
           strokeWidth="2"
-          className="shrink-0 text-[color:var(--c-muted)]"
+          className="shrink-0 text-muted"
           aria-hidden="true"
         >
           <rect x="3" y="4" width="18" height="18" rx="2" />
@@ -289,7 +288,7 @@ export function DateField({
         createPortal(
           <div
             ref={popRef}
-            className="fixed z-[var(--z-field-pop)] rounded-lg border border-[color:var(--c-border)] bg-[color:var(--c-bg)] p-3 op-shadow-pop"
+            className="fixed z-[var(--z-field-pop)] rounded-lg border border-border bg-bg p-3 op-shadow-pop"
             style={{ left: pos.x, top: pos.y, width: POP_W }}
           >
             {hasDate && (
@@ -298,22 +297,22 @@ export function DateField({
                   <button
                     type="button"
                     onClick={() => shift(-1)}
-                    className="flex h-7 w-7 items-center justify-center rounded-md text-[color:var(--c-fg)] hover:bg-[color:var(--c-border)]"
+                    className="flex h-7 w-7 items-center justify-center rounded-md text-fg hover:bg-border"
                   >
                     ‹
                   </button>
-                  <span className="text-xs font-semibold text-[color:var(--c-strong)]">
+                  <span className="text-xs font-semibold text-strong">
                     {MONTHS[view.m]} {view.y}
                   </span>
                   <button
                     type="button"
                     onClick={() => shift(1)}
-                    className="flex h-7 w-7 items-center justify-center rounded-md text-[color:var(--c-fg)] hover:bg-[color:var(--c-border)]"
+                    className="flex h-7 w-7 items-center justify-center rounded-md text-fg hover:bg-border"
                   >
                     ›
                   </button>
                 </div>
-                <div className="grid grid-cols-7 gap-0.5 text-center text-[11px] text-[color:var(--c-muted)]">
+                <div className="grid grid-cols-7 gap-0.5 text-center text-[11px] text-muted">
                   {DAYS.map((d) => (
                     <span key={d} className="py-1">
                       {d}
@@ -330,9 +329,9 @@ export function DateField({
                         className={
                           'h-8 rounded-md text-xs ' +
                           (isSel(d)
-                            ? 'bg-[color:var(--c-fg)] font-semibold text-[color:var(--c-bg)]'
-                            : 'text-[color:var(--c-fg)] hover:bg-[color:var(--c-border)] ' +
-                              (isToday(d) ? 'border border-[color:var(--c-border2)]' : ''))
+                            ? 'bg-fg font-semibold text-bg'
+                            : 'text-fg hover:bg-border ' +
+                              (isToday(d) ? 'border border-border2' : ''))
                         }
                       >
                         {d}
@@ -345,8 +344,7 @@ export function DateField({
             {hasTime && (
               <div
                 className={
-                  'flex items-center gap-2 ' +
-                  (hasDate ? 'mt-3 border-t border-[color:var(--c-border)] pt-3' : '')
+                  'flex items-center gap-2 ' + (hasDate ? 'mt-3 border-t border-border pt-3' : '')
                 }
               >
                 <input
@@ -357,7 +355,7 @@ export function DateField({
                   onChange={(e) => setNum(e.target.value, 23, 'hh')}
                   className={timeBox}
                 />
-                <span className="text-[color:var(--c-muted)]">:</span>
+                <span className="text-muted">:</span>
                 <input
                   type="number"
                   min={0}
@@ -380,7 +378,7 @@ export function DateField({
                       })
                     )
                   }}
-                  className="ms-auto h-8 rounded-md border border-[color:var(--c-border)] px-3 text-xs text-[color:var(--c-fg)] hover:border-[color:var(--c-border2)] hover:bg-[color:var(--c-border)]"
+                  className="ms-auto h-8 rounded-md border border-border px-3 text-xs text-fg hover:border-border2 hover:bg-border"
                 >
                   Now
                 </button>

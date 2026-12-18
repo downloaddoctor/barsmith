@@ -81,39 +81,37 @@ export function Modal({
         aria-modal="true"
         aria-label={title}
         className={
-          'flex max-h-[85vh] max-w-[95vw] flex-col rounded-2xl border border-[color:var(--c-border)] bg-[color:var(--c-bg)] op-shadow-panel max-md:max-h-[85dvh] max-md:w-full max-md:max-w-full max-md:rounded-b-none max-md:rounded-t-2xl max-md:border-x-0 max-md:border-b-0 max-md:pb-[env(safe-area-inset-bottom)] ' +
+          'flex max-h-[85vh] max-w-[95vw] flex-col rounded-2xl border border-border bg-bg op-shadow-panel max-md:max-h-[85dvh] max-md:w-full max-md:max-w-full max-md:rounded-b-none max-md:rounded-t-2xl max-md:border-x-0 max-md:border-b-0 max-md:pb-[env(safe-area-inset-bottom)] ' +
           width
         }
       >
-        <div className="mx-auto mt-2 h-1 w-9 shrink-0 rounded-full bg-[color:var(--c-border2)] md:hidden" />
+        <div className="mx-auto mt-2 h-1 w-9 shrink-0 rounded-full bg-border2 md:hidden" />
         <div
           className={'flex shrink-0 items-center justify-between px-6 pb-3 pt-5 ' + SHEET_HEADER}
         >
-          <h2 className="text-xl font-bold text-[color:var(--c-strong)] max-md:text-base max-md:font-semibold">
+          <h2 className="text-xl font-bold text-strong max-md:text-base max-md:font-semibold">
             {title}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="flex h-8 w-8 items-center justify-center rounded-md text-[color:var(--c-fg2)] hover:bg-[color:var(--c-border)] hover:text-[color:var(--c-strong)]"
+            className="flex h-8 w-8 items-center justify-center rounded-md text-fg2 hover:bg-border hover:text-strong"
           >
             ✕
           </button>
         </div>
         {subtitle && (
-          <div className={'shrink-0 border-b border-[color:var(--c-line)] px-6 ' + SHEET_GUTTER}>
-            {subtitle}
-          </div>
+          <div className={'shrink-0 border-b border-line px-6 ' + SHEET_GUTTER}>{subtitle}</div>
         )}
-        {!subtitle && <div className="shrink-0 border-b border-[color:var(--c-line)]" />}
+        {!subtitle && <div className="shrink-0 border-b border-line" />}
         <div className={'min-h-0 flex-1 overflow-auto scroll-area ' + bodyClassName}>
           {children}
         </div>
         {hasFooter && (
           <div
             className={
-              'relative flex shrink-0 items-center justify-between gap-2 border-t border-[color:var(--c-line)] px-6 pb-4 pt-3 ' +
+              'relative flex shrink-0 items-center justify-between gap-2 border-t border-line px-6 pb-4 pt-3 ' +
               SHEET_FOOTER
             }
           >
@@ -130,7 +128,7 @@ export function Modal({
                 <button
                   type="button"
                   onClick={onCancel}
-                  className="rounded-md border border-[color:var(--c-strong)] px-5 py-2 text-sm font-semibold text-[color:var(--c-strong)] hover:bg-[color:var(--c-border)]"
+                  className="rounded-md border border-strong px-5 py-2 text-sm font-semibold text-strong hover:bg-border"
                 >
                   {cancelLabel}
                 </button>
@@ -143,8 +141,8 @@ export function Modal({
                   className={
                     'rounded-md px-6 py-2 text-sm font-semibold disabled:opacity-40 ' +
                     (danger
-                      ? 'bg-[color:var(--c-down)] text-[color:var(--c-on-accent)] hover:opacity-90'
-                      : 'bg-[color:var(--c-strong)] text-[color:var(--c-bg)] hover:bg-[color:var(--c-fg)]')
+                      ? 'bg-down text-on-accent hover:opacity-90'
+                      : 'bg-strong text-bg hover:bg-fg')
                   }
                 >
                   {okLabel}

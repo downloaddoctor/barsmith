@@ -29,10 +29,10 @@ interface Toast {
 }
 
 const ORDER_ICON: Record<OrderKind, [string, string]> = {
-  placed: ['var(--c-accent)', 'm6 15 6-6 6 6'],
-  modified: ['var(--c-up)', 'm5 12 5 5 9-10'],
-  executed: ['var(--c-up)', 'm5 12 5 5 9-10'],
-  cancelled: ['var(--c-muted)', 'M6 6l12 12M18 6 6 18']
+  placed: ['var(--color-accent)', 'm6 15 6-6 6 6'],
+  modified: ['var(--color-up)', 'm5 12 5 5 9-10'],
+  executed: ['var(--color-up)', 'm5 12 5 5 9-10'],
+  cancelled: ['var(--color-muted)', 'M6 6l12 12M18 6 6 18']
 }
 
 interface AlertToastsProps {
@@ -114,14 +114,14 @@ function ToastCard({
   onClose: () => void
 }) {
   return (
-    <div className="pointer-events-auto flex items-stretch overflow-hidden rounded-md bg-[color:var(--c-bg)] shadow-lg ring-1 ring-[color:var(--c-border)]">
-      <span className="w-0.5 shrink-0 bg-[color:var(--c-accent)]" />
+    <div className="pointer-events-auto flex items-stretch overflow-hidden rounded-md bg-bg shadow-lg ring-1 ring-border">
+      <span className="w-0.5 shrink-0 bg-accent" />
       <div className="min-w-0 flex-1 px-2.5 py-1.5">
-        <div className="flex items-center gap-1.5 text-[12px] font-semibold text-[color:var(--c-fg)]">
+        <div className="flex items-center gap-1.5 text-[12px] font-semibold text-fg">
           <svg
             viewBox="0 0 24 24"
             className="h-3.5 w-3.5 shrink-0"
-            style={{ color: toast.kind ? ORDER_ICON[toast.kind][0] : 'var(--c-accent)' }}
+            style={{ color: toast.kind ? ORDER_ICON[toast.kind][0] : 'var(--color-accent)' }}
             strokeWidth="2"
             {...svgProps}
           >
@@ -135,27 +135,27 @@ function ToastCard({
             )}
           </svg>
           <span className="truncate">{instrumentLabel(toast.symbol ?? symbol)}</span>
-          <span className="ms-auto shrink-0 font-mono text-[10px] font-normal text-[color:var(--c-muted)]">
+          <span className="ms-auto shrink-0 font-mono text-[10px] font-normal text-muted">
             {toast.at}
           </span>
           <button
             type="button"
             title="Close"
             aria-label="Close"
-            className="flex h-4 w-4 shrink-0 items-center justify-center rounded-md text-[color:var(--c-fg2)] hover:bg-[color:var(--c-border)] hover:text-[color:var(--c-strong)]"
+            className="flex h-4 w-4 shrink-0 items-center justify-center rounded-md text-fg2 hover:bg-border hover:text-strong"
             onClick={onClose}
           >
             <Icon name="x" size={12} />
           </button>
         </div>
         <div className="mt-0.5 flex items-center gap-2 text-[12px]">
-          <span className="min-w-0 flex-1 truncate text-[color:var(--c-fg2)]" title={toast.title}>
+          <span className="min-w-0 flex-1 truncate text-fg2" title={toast.title}>
             {toast.title}
           </span>
           {!toast.kind && (
             <button
               type="button"
-              className="shrink-0 text-[11px] text-[color:var(--c-accent)] hover:underline"
+              className="shrink-0 text-[11px] text-accent hover:underline"
               onClick={onEdit}
             >
               Edit
@@ -310,11 +310,11 @@ export function AlertToasts({ bars, sources, symbol, active, resetKey, onEdit }:
         <div className="pointer-events-auto relative z-[var(--z-chart-base)] -mb-[14px] flex shrink-0 items-center justify-end gap-2 pe-2">
           <button
             type="button"
-            className="flex h-7 items-center gap-1.5 rounded-full bg-[color:var(--c-bg)] px-3 text-[13px] font-medium text-[color:var(--c-fg)] shadow-lg ring-1 ring-[color:var(--c-border)] hover:bg-[color:var(--c-border)]"
+            className="flex h-7 items-center gap-1.5 rounded-full bg-bg px-3 text-[13px] font-medium text-fg shadow-lg ring-1 ring-border hover:bg-border"
             onClick={() => setExpanded((v) => !v)}
           >
             {expanded ? 'Show less' : 'Show more'}
-            <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-[color:var(--c-fg)] px-1 text-[11px] font-bold text-[color:var(--c-bg)]">
+            <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-fg px-1 text-[11px] font-bold text-bg">
               {toasts.length}
             </span>
           </button>
@@ -322,7 +322,7 @@ export function AlertToasts({ bars, sources, symbol, active, resetKey, onEdit }:
             type="button"
             title="Close all"
             aria-label="Close all"
-            className="flex h-7 w-7 items-center justify-center rounded-full bg-[color:var(--c-bg)] text-[color:var(--c-fg2)] shadow-lg ring-1 ring-[color:var(--c-border)] hover:bg-[color:var(--c-border)] hover:text-[color:var(--c-strong)]"
+            className="flex h-7 w-7 items-center justify-center rounded-full bg-bg text-fg2 shadow-lg ring-1 ring-border hover:bg-border hover:text-strong"
             onClick={() => dismiss(null)}
           >
             <Icon name="x" size={16} />
@@ -338,12 +338,12 @@ export function AlertToasts({ bars, sources, symbol, active, resetKey, onEdit }:
         }
       >
         {many && !expanded && toasts.length > 2 && (
-          <div className="pointer-events-none absolute inset-x-5 bottom-0 h-8 rounded-lg bg-[color:var(--c-bg)] ring-1 ring-[color:var(--c-border)]" />
+          <div className="pointer-events-none absolute inset-x-5 bottom-0 h-8 rounded-lg bg-bg ring-1 ring-border" />
         )}
         {many && !expanded && (
           <div
             className={
-              'pointer-events-none absolute inset-x-2.5 h-8 rounded-lg bg-[color:var(--c-bg)] ring-1 ring-[color:var(--c-border)] ' +
+              'pointer-events-none absolute inset-x-2.5 h-8 rounded-lg bg-bg ring-1 ring-border ' +
               (toasts.length > 2 ? 'bottom-1.5' : 'bottom-0')
             }
           />

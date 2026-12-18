@@ -1,5 +1,5 @@
 // Semantic colour constants for data that must be stored as a literal (drawings, indicator defaults, canvas defaults).
-// Values mirror the :root palette in styles.css; UI chrome must use var(--c-*) instead.
+// Values mirror the :root palette in styles.css; UI chrome must use the Tailwind theme utilities (text-muted, bg-bg...) or var(--color-*) instead.
 export const COLOR = {
   accent: '#2962ff',
   up: '#089981',

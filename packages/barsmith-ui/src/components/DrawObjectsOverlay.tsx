@@ -83,7 +83,7 @@ export function DrawObjectsOverlay({ bars, viewport, draws, offset }: DrawObject
         // xloc.bar_time: x values are chart times (seconds), not bar indices.
         const byTime = d.xloc === 'xloc.bar_time'
         const xa = (v: number): number => (byTime ? proj.x(v / 1000) : xAt(v))
-        const color = typeof d.color === 'string' ? d.color : 'var(--c-accent)'
+        const color = typeof d.color === 'string' ? d.color : 'var(--color-accent)'
         if (d.kind === 'box') {
           const x1 = xa(num(d.left))
           const x2 = xa(num(d.right))
@@ -98,7 +98,7 @@ export function DrawObjectsOverlay({ bars, viewport, draws, offset }: DrawObject
           ctx.rect(left, top, Math.max(0.01, right - left), Math.max(0.01, bottom - top))
           fill(str(d.bgcolor) || 'none')
           stroke(
-            str(d.border_color) || 'var(--c-accent)',
+            str(d.border_color) || 'var(--color-accent)',
             num(d.border_width) || 1,
             dashOf(d.border_style)
           )
@@ -118,7 +118,7 @@ export function DrawObjectsOverlay({ bars, viewport, draws, offset }: DrawObject
             : va.includes('bottom')
               ? bottom - 3
               : (top + bottom) / 2 + size * 0.35
-          text(label, tx, ty, size, str(d.text_color) || 'var(--c-fg)')
+          text(label, tx, ty, size, str(d.text_color) || 'var(--color-fg)')
         } else if (d.kind === 'label') {
           const x = xa(num(d.x))
           let idx = Math.min(bars.length - 1, Math.max(0, offset + num(d.x)))
@@ -146,8 +146,8 @@ export function DrawObjectsOverlay({ bars, viewport, draws, offset }: DrawObject
           const shift = yl.includes('abovebar') ? -14 * k : yl.includes('belowbar') ? 14 * k : 0
           const y = proj.y(price) + shift
           if (Number.isNaN(y)) continue
-          const bg = str(d.color).startsWith('#') ? str(d.color) : 'var(--c-accent)'
-          const fg = str(d.textcolor).startsWith('#') ? str(d.textcolor) : 'var(--c-on-accent)'
+          const bg = str(d.color).startsWith('#') ? str(d.color) : 'var(--color-accent)'
+          const fg = str(d.textcolor).startsWith('#') ? str(d.textcolor) : 'var(--color-on-accent)'
           const lines = str(d.text).split('\n')
           const maxLen = Math.max(1, ...lines.map((l) => l.length))
           const lh = size * 1.2
@@ -260,7 +260,7 @@ export function DrawObjectsOverlay({ bars, viewport, draws, offset }: DrawObject
               ? py + size + 2
               : py + size * 0.35
           ctx.textAlign = alignOf(ha)
-          text(label, x1 + (x2 - x1) * t, ty, size, str(d.text_color) || 'var(--c-fg)')
+          text(label, x1 + (x2 - x1) * t, ty, size, str(d.text_color) || 'var(--color-fg)')
         }
       }
     },

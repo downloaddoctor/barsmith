@@ -84,9 +84,7 @@ export function ModalGallery() {
         <Modal
           title="Modal (all parts)"
           onClose={() => close('full')}
-          subtitle={
-            <div className="py-2 text-xs text-[color:var(--c-muted)]">Optional sub header</div>
-          }
+          subtitle={<div className="py-2 text-xs text-muted">Optional sub header</div>}
           footerLeft={
             <button type="button" className={GHOST_BTN}>
               Template ▾
@@ -96,7 +94,7 @@ export function ModalGallery() {
           onCancel={() => close('full')}
           onOk={() => close('full')}
         >
-          <p className="text-sm text-[color:var(--c-fg)]">Body content scrolls here.</p>
+          <p className="text-sm text-fg">Body content scrolls here.</p>
         </Modal>
       )}
     </>
@@ -120,7 +118,7 @@ export function PopupGallery() {
         <Popup onClose={() => setOpen(false)} anchorRef={btnRef} className="w-56 !p-0">
           <PopupHeader>
             <span>Header</span>
-            <span className="text-[10px] font-normal text-[color:var(--c-muted)]">slot</span>
+            <span className="text-[10px] font-normal text-muted">slot</span>
           </PopupHeader>
           <div className="p-1">
             <PopupSection>Section</PopupSection>
@@ -149,8 +147,8 @@ export function PopupGallery() {
                     className={
                       'cursor-pointer ' +
                       (star
-                        ? 'text-[color:var(--c-warn)]'
-                        : 'invisible text-[color:var(--c-muted)] hover:text-[color:var(--c-strong)] group-hover:visible')
+                        ? 'text-warn'
+                        : 'invisible text-muted hover:text-strong group-hover:visible')
                     }
                   >
                     <Icon name="star" size={14} fill={star ? 'currentColor' : 'none'} />

@@ -750,7 +750,7 @@ export function DrawingOverlay({ viewport, bars }: { bars: Bar[]; viewport: View
             }
             if (e.key === 'Escape') setEditingId(null)
           }}
-          className="absolute z-[var(--z-chart-base)] w-40 rounded-md border border-[color:var(--c-accent)] bg-[color:var(--c-bg)] px-2 py-1 text-xs text-[color:var(--c-fg)] outline-none"
+          className="absolute z-[var(--z-chart-base)] w-40 rounded-md border border-accent bg-bg px-2 py-1 text-xs text-fg outline-none"
           style={{
             left: editPos.x,
             top: editPos.y,
@@ -762,7 +762,7 @@ export function DrawingOverlay({ viewport, bars }: { bars: Bar[]; viewport: View
 
       {aimDot && (
         <div
-          className="pointer-events-none absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[color:var(--c-accent)]"
+          className="pointer-events-none absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent"
           style={{ left: aimDot.x, top: aimDot.y }}
         />
       )}
@@ -777,7 +777,7 @@ export function DrawingOverlay({ viewport, bars }: { bars: Bar[]; viewport: View
           {tool === 'path' && draft.length >= 2 && (
             <button
               type="button"
-              className="rounded-lg border border-[color:var(--c-accent)] px-2.5 py-1.5"
+              className="rounded-lg border border-accent px-2.5 py-1.5"
               onClick={finishPath}
             >
               Done

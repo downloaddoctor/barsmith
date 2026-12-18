@@ -30,7 +30,7 @@ export function Toolbar() {
   const drawing = tool !== 'cursor' && tool !== 'crosshair'
 
   return (
-    <div className="relative z-[var(--z-toolbar)] flex w-11 shrink-0 flex-col items-center gap-0.5 border-e border-[color:var(--c-border)] bg-[color:var(--c-bg)] py-1 max-md:order-2 max-md:h-11 max-md:w-full max-md:flex-row max-md:overflow-x-auto max-md:border-e-0 max-md:border-t max-md:px-1 max-md:py-0">
+    <div className="relative z-[var(--z-toolbar)] flex w-11 shrink-0 flex-col items-center gap-0.5 border-e border-border bg-bg py-1 max-md:order-2 max-md:h-11 max-md:w-full max-md:flex-row max-md:overflow-x-auto max-md:border-e-0 max-md:border-t max-md:px-1 max-md:py-0">
       <button
         type="button"
         title={favBarHidden ? 'Show favorites bar' : 'Hide favorites bar'}
@@ -39,7 +39,7 @@ export function Toolbar() {
       >
         <Icon name="star" rail />
       </button>
-      <div className="my-1 h-px w-6 bg-[color:var(--c-border)] max-md:mx-1 max-md:my-0 max-md:h-6 max-md:w-px" />
+      <div className="my-1 h-px w-6 bg-border max-md:mx-1 max-md:my-0 max-md:h-6 max-md:w-px" />
       <div
         ref={toolsRef}
         className="relative"
@@ -101,8 +101,8 @@ export function Toolbar() {
                             className={
                               'cursor-pointer ' +
                               (favTools.includes(id)
-                                ? 'text-[color:var(--c-fg)]'
-                                : 'invisible text-[color:var(--c-muted)] hover:text-[color:var(--c-strong)] group-hover:visible max-md:visible')
+                                ? 'text-fg'
+                                : 'invisible text-muted hover:text-strong group-hover:visible max-md:visible')
                             }
                           >
                             <Icon
@@ -122,7 +122,7 @@ export function Toolbar() {
           </>
         )}
       </div>
-      <div className="my-1 h-px w-6 bg-[color:var(--c-border)] max-md:mx-1 max-md:my-0 max-md:h-6 max-md:w-px" />
+      <div className="my-1 h-px w-6 bg-border max-md:mx-1 max-md:my-0 max-md:h-6 max-md:w-px" />
       <button
         type="button"
         title={
@@ -137,7 +137,7 @@ export function Toolbar() {
       >
         <Icon name="magnet" rail />
         {magnet !== 'off' && (
-          <span className="absolute bottom-0.5 end-0.5 text-[8px] font-bold leading-none text-[color:var(--c-accent)]">
+          <span className="absolute bottom-0.5 end-0.5 text-[8px] font-bold leading-none text-accent">
             {magnet === 'weak' ? 'W' : 'S'}
           </span>
         )}

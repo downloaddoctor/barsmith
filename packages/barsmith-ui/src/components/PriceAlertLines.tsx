@@ -19,10 +19,10 @@ export function AlertPriceLabels({ viewport }: { viewport: Viewport }) {
         return (
           <div
             key={a.id}
-            className="alert-flash pointer-events-none absolute left-0 right-0 z-[var(--z-overlay)] flex h-5 translate-y-[-50%] items-center bg-[color:var(--c-fg)] px-1.5 text-[11px] font-semibold leading-none text-[color:var(--c-bg)]"
+            className="alert-flash pointer-events-none absolute left-0 right-0 z-[var(--z-overlay)] flex h-5 translate-y-[-50%] items-center bg-fg px-1.5 text-[11px] font-semibold leading-none text-bg"
             style={{ top: (1 - frac) * 100 + '%' }}
           >
-            <span className="absolute right-full top-0 flex h-5 w-5 items-center justify-center rounded-l bg-[color:var(--c-fg)] text-[color:var(--c-bg)]">
+            <span className="absolute right-full top-0 flex h-5 w-5 items-center justify-center rounded-l bg-fg text-bg">
               <svg
                 width="13"
                 height="13"
@@ -68,7 +68,7 @@ export function AlertClockButtons({ viewport }: { viewport: Viewport }) {
             className="alert-flash absolute right-0 -translate-y-1/2"
             style={{ top: (1 - frac) * 100 + '%' }}
           >
-            <div className="flex h-5 w-5 items-center justify-center rounded-l bg-[color:var(--c-fg)] text-[color:var(--c-bg)]">
+            <div className="flex h-5 w-5 items-center justify-center rounded-l bg-fg text-bg">
               <svg
                 width="13"
                 height="13"

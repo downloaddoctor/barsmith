@@ -64,7 +64,7 @@ export function FloatingToolbar() {
     <div
       ref={ref}
       className={
-        'fav-bar max-md:w-max max-md:[&_button]:h-10 max-md:[&_button]:w-10 max-md:[&_button]:shrink-0 absolute z-[var(--z-toolbar)] flex items-center gap-0.5 rounded-md border border-[color:var(--c-border)] bg-[color:var(--c-bg)]/95 px-1 py-1 shadow-lg ' +
+        'fav-bar max-md:w-max max-md:[&_button]:h-10 max-md:[&_button]:w-10 max-md:[&_button]:shrink-0 absolute z-[var(--z-toolbar)] flex items-center gap-0.5 rounded-md border border-border bg-bg/95 px-1 py-1 shadow-lg ' +
         (pos
           ? 'moved '
           : 'top-2 -translate-x-1/2 max-md:top-16 max-md:!left-1 max-md:!translate-x-0 max-md:max-w-[calc(100%-var(--price-w)-0.5rem)] max-md:overflow-x-auto no-scrollbar')
@@ -75,14 +75,14 @@ export function FloatingToolbar() {
         onStart={onGripDown}
         onMove={onGripMove}
         onEnd={onGripUp}
-        className="max-md:sticky max-md:left-0 max-md:z-[var(--z-chart-base)] max-md:bg-[color:var(--c-bg)]"
+        className="max-md:sticky max-md:left-0 max-md:z-[var(--z-chart-base)] max-md:bg-bg"
       />
       {favTools.map((id, i) => {
         const mark =
           dnd && dnd.over === i && dnd.from !== i
             ? dnd.after
-              ? ' shadow-[inset_-2px_0_0_var(--c-accent)]'
-              : ' shadow-[inset_2px_0_0_var(--c-accent)]'
+              ? ' shadow-[inset_-2px_0_0_var(--color-accent)]'
+              : ' shadow-[inset_2px_0_0_var(--color-accent)]'
             : ''
         return (
           <button
@@ -117,10 +117,8 @@ export function FloatingToolbar() {
             }}
             onDragEnd={() => setDnd(null)}
             className={
-              'flex h-8 w-8 items-center justify-center rounded-md text-[color:var(--c-fg2)] hover:bg-[color:var(--c-border)] ' +
-              (tool === id
-                ? '!text-[color:var(--c-accent)] bg-[color:var(--c-accent)]/15 hover:bg-[color:var(--c-accent)]/25'
-                : '') +
+              'flex h-8 w-8 items-center justify-center rounded-md text-fg2 hover:bg-border ' +
+              (tool === id ? '!text-accent bg-accent/15 hover:bg-accent/25' : '') +
               (dnd && dnd.from === i ? ' opacity-40' : '') +
               mark
             }
@@ -133,7 +131,7 @@ export function FloatingToolbar() {
         type="button"
         title="Clear all drawings [Ctrl + Backspace]"
         onClick={clearAll}
-        className="flex h-8 w-8 items-center justify-center rounded-md text-[color:var(--c-fg)] hover:bg-[color:var(--c-border)]"
+        className="flex h-8 w-8 items-center justify-center rounded-md text-fg hover:bg-border"
       >
         <Icon name="trash-2" rail />
       </button>

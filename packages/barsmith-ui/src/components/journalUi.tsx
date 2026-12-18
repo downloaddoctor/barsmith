@@ -8,24 +8,25 @@ export { muted }
 export const field = fieldCls(true) + ' w-full'
 export const area = areaCls(true) + ' w-full'
 export const iconBtn =
-  'flex h-6 w-6 shrink-0 items-center justify-center rounded-md hover:bg-[color:var(--c-border)] hover:text-[color:var(--c-strong)] ' +
+  'flex h-6 w-6 shrink-0 items-center justify-center rounded-md hover:bg-border hover:text-strong ' +
   muted
 export const tool =
-  'flex h-6 min-w-6 items-center justify-center rounded px-1.5 text-xs font-semibold hover:bg-[color:var(--c-border)] hover:text-[color:var(--c-strong)] ' +
+  'flex h-6 min-w-6 items-center justify-center rounded px-1.5 text-xs font-semibold hover:bg-border hover:text-strong ' +
   muted
 export const chip =
-  'flex items-center gap-1 rounded-full bg-[color:var(--c-raised)] px-2 py-0.5 text-[10px] font-medium text-[color:var(--c-fg2)]'
+  'flex items-center gap-1 rounded-full bg-raised px-2 py-0.5 text-[10px] font-medium text-fg2'
 
 export const KINDS: [JournalKind, string][] = [
   ['trade', 'Trades'],
   ['strategy', 'Strategies']
 ]
 export const OUTCOMES: [Outcome, string, string][] = [
-  ['win', 'Win', 'var(--c-up)'],
-  ['loss', 'Loss', 'var(--c-down)'],
-  ['be', 'BE', 'var(--c-muted)']
+  ['win', 'Win', 'var(--color-up)'],
+  ['loss', 'Loss', 'var(--color-down)'],
+  ['be', 'BE', 'var(--color-muted)']
 ]
-export const outColor = (o: Outcome) => OUTCOMES.find((x) => x[0] === o)?.[2] ?? 'var(--c-border)'
+export const outColor = (o: Outcome) =>
+  OUTCOMES.find((x) => x[0] === o)?.[2] ?? 'var(--color-border)'
 
 export const when = (ms: number) =>
   new Date(ms).toLocaleString([], {
@@ -59,7 +60,7 @@ function inline(s: string): ReactNode[] {
 /** Small markdown view: headings, bullets, checklists (clickable) and bold. */
 export function Md({ text, onToggle }: { text: string; onToggle: (line: number) => void }) {
   return (
-    <div className="flex flex-col gap-1 text-xs leading-relaxed text-[color:var(--c-fg)]">
+    <div className="flex flex-col gap-1 text-xs leading-relaxed text-fg">
       {text.split('\n').map((l, i) => {
         const h = /^(#{1,3}) (.*)/.exec(l)
         if (h)
@@ -67,7 +68,7 @@ export function Md({ text, onToggle }: { text: string; onToggle: (line: number) 
             <div
               key={i}
               className={
-                'font-semibold text-[color:var(--c-strong)] ' +
+                'font-semibold text-strong ' +
                 (h[1].length === 1 ? 'text-sm' : 'mt-1 text-xs uppercase tracking-wide')
               }
             >
@@ -83,7 +84,7 @@ export function Md({ text, onToggle }: { text: string; onToggle: (line: number) 
                 type="checkbox"
                 checked={done}
                 onChange={() => onToggle(i)}
-                className="mt-0.5 accent-[color:var(--c-accent)]"
+                className="mt-0.5 accent-accent"
               />
               <span className={done ? 'line-through ' + muted : ''}>{inline(c[2])}</span>
             </label>

@@ -16,12 +16,12 @@
         var mode = localStorage.getItem('barsmith.theme') === 'light' ? 'light' : 'dark'
         if (mode === 'light') {
           root.dataset.theme = 'light'
-          root.style.setProperty('--c-bg', '#ffffff')
+          root.style.setProperty('--color-bg', '#ffffff')
         }
         var tpl = JSON.parse(localStorage.getItem('barsmith.themeAccent') || 'null')
         if (tpl && typeof tpl.accent === 'string') {
-          root.style.setProperty('--c-accent', tpl.accent)
-          if (tpl[mode]) root.style.setProperty('--c-bg', tpl[mode].bg)
+          root.style.setProperty('--color-accent', tpl.accent)
+          if (tpl[mode]) root.style.setProperty('--color-bg', tpl[mode].bg)
         }
       } catch (e) {}
     </script>
@@ -35,7 +35,7 @@
       <div
         role="status"
         aria-label="Loading"
-        style="position: fixed; inset: 0; background: var(--c-bg, #000)"
+        style="position: fixed; inset: 0; background: var(--color-bg, #000)"
       ></div>
     </div>
     <script type="module" src="/src/main.tsx"></script>

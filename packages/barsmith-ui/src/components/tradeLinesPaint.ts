@@ -25,9 +25,9 @@ export function paintPlot(
   const fam = getComputedStyle(ctx.canvas).fontFamily
   // cssColor can't resolve a var() with a fallback or an unknown name (empty string): never hand canvas an empty colour
   const col = (c: string) => cssColor(ctx, c) || '#ff9800'
-  const bg = col('var(--c-bg)')
-  const on = col('var(--c-on-accent)')
-  const muted = col('var(--c-muted)')
+  const bg = col('var(--color-bg)')
+  const on = col('var(--color-on-accent)')
+  const muted = col('var(--color-muted)')
   const x0 = W - chipX
   const yOf = (p: number) => (1 - fracOf(p)) * H
   ctx.textBaseline = 'middle'
@@ -238,8 +238,8 @@ export function paintPrice(
   const { lays, fracOf, visible } = s
   if (lays.length === 0) return
   const fam = getComputedStyle(ctx.canvas).fontFamily
-  const bg = cssColor(ctx, 'var(--c-bg)')
-  const on = cssColor(ctx, 'var(--c-on-accent)')
+  const bg = cssColor(ctx, 'var(--color-bg)')
+  const on = cssColor(ctx, 'var(--color-on-accent)')
   ctx.textBaseline = 'middle'
   ctx.textAlign = 'left'
   ctx.font = '600 11px ' + fam

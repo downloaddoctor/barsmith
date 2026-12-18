@@ -17,7 +17,7 @@ export function ProxyDot() {
         window.dispatchEvent(new Event(PROXY_SETUP_EVENT))
         probeProxy()
       }}
-      className="flex h-9 w-9 items-center justify-center rounded-md transition-colors hover:bg-[color:var(--c-border)]"
+      className="flex h-9 w-9 items-center justify-center rounded-md transition-colors hover:bg-border"
     >
       <ProxyIcon state={state} size={20} />
     </button>

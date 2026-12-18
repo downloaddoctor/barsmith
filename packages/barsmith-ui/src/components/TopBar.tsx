@@ -136,17 +136,16 @@ function TopBarImpl({
     }
   }
 
-  const iconBtn =
-    'rounded-md p-1.5 hover:bg-[color:var(--c-border)] hover:text-[color:var(--c-fg)] disabled:opacity-30'
+  const iconBtn = 'rounded-md p-1.5 hover:bg-border hover:text-fg disabled:opacity-30'
 
   return (
-    <header className="flex h-10 shrink-0 items-center gap-1 border-b border-[color:var(--c-border)] bg-[color:var(--c-bg)] max-md:overflow-x-auto max-md:[&>*]:shrink-0 max-md:[&_button]:min-h-10 max-md:[&_button]:min-w-10">
-      <div className="flex h-full w-11 shrink-0 items-center justify-center border-e border-[color:var(--c-border)]">
+    <header className="flex h-10 shrink-0 items-center gap-1 border-b border-border bg-bg max-md:overflow-x-auto max-md:[&>*]:shrink-0 max-md:[&_button]:min-h-10 max-md:[&_button]:min-w-10">
+      <div className="flex h-full w-11 shrink-0 items-center justify-center border-e border-border">
         <svg viewBox="0 0 512 512" role="img" aria-label="Barsmith" className="h-7 w-7">
-          <rect width="512" height="512" rx="112" fill="var(--c-bg)" />
+          <rect width="512" height="512" rx="112" fill="var(--color-bg)" />
           <g
             fill="none"
-            stroke="var(--c-accent)"
+            stroke="var(--color-accent)"
             strokeWidth="48"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -165,7 +164,7 @@ function TopBarImpl({
               setSearchSeed('')
               setSearchOpen((v) => !v)
             }}
-            className="flex items-center gap-1.5 rounded-full bg-[color:var(--c-raised)] px-3 py-1 text-xs font-semibold text-[color:var(--c-fg)] hover:bg-[color:var(--c-border)]"
+            className="flex items-center gap-1.5 rounded-full bg-raised px-3 py-1 text-xs font-semibold text-fg hover:bg-border"
           >
             <Icon name="search" size={14} />
             {symbolLabel}
@@ -201,7 +200,7 @@ function TopBarImpl({
         <LayoutMenu />
       </div>
 
-      <div className="mx-1 h-5 w-px bg-[color:var(--c-border)]" />
+      <div className="mx-1 h-5 w-px bg-border" />
 
       {/* Timeframe tabs */}
       <div className="flex items-center gap-0.5">
@@ -212,9 +211,7 @@ function TopBarImpl({
             onClick={() => onTimeframe(tf.sec)}
             className={
               'rounded-md px-2 py-1 text-xs font-medium transition-colors ' +
-              (timeframe === tf.sec
-                ? 'bg-[color:var(--c-raised)] text-[color:var(--c-strong)]'
-                : 'text-[color:var(--c-fg)] hover:bg-[color:var(--c-border)]')
+              (timeframe === tf.sec ? 'bg-raised text-strong' : 'text-fg hover:bg-border')
             }
           >
             {tf.label}
@@ -229,11 +226,7 @@ function TopBarImpl({
               setMenuOpen(false)
               setIndicatorsOpen(false)
             }}
-            className={
-              iconBtn +
-              ' cursor-pointer' +
-              (intervalsOpen ? ' bg-[color:var(--c-border)] text-[color:var(--c-fg)]' : '')
-            }
+            className={iconBtn + ' cursor-pointer' + (intervalsOpen ? ' bg-border text-fg' : '')}
           >
             <Icon name="plus" rail />
           </button>
@@ -272,8 +265,8 @@ function TopBarImpl({
                               className={
                                 'cursor-pointer ' +
                                 (favIntervals.includes(i.sec)
-                                  ? 'text-[color:var(--c-fg)]'
-                                  : 'invisible text-[color:var(--c-muted)] hover:text-[color:var(--c-strong)] group-hover:visible max-md:visible')
+                                  ? 'text-fg'
+                                  : 'invisible text-muted hover:text-strong group-hover:visible max-md:visible')
                               }
                             >
                               <Icon
@@ -295,7 +288,7 @@ function TopBarImpl({
         </div>
       </div>
 
-      <div className="mx-1 h-5 w-px bg-[color:var(--c-border)]" />
+      <div className="mx-1 h-5 w-px bg-border" />
 
       {/* Chart type menu */}
       <div className="relative">
@@ -308,8 +301,8 @@ function TopBarImpl({
             setIndicatorsOpen(false)
           }}
           className={
-            'flex items-center gap-1 rounded-md px-2 py-1 text-xs text-[color:var(--c-fg)] hover:bg-[color:var(--c-border)] ' +
-            (menuOpen ? 'bg-[color:var(--c-border)]' : '')
+            'flex items-center gap-1 rounded-md px-2 py-1 text-xs text-fg hover:bg-border ' +
+            (menuOpen ? 'bg-border' : '')
           }
         >
           <Icon name={CHART_TYPE_ICONS[chartType]} rail />
@@ -332,7 +325,7 @@ function TopBarImpl({
         )}
       </div>
 
-      <div className="mx-1 h-5 w-px bg-[color:var(--c-border)]" />
+      <div className="mx-1 h-5 w-px bg-border" />
 
       {/* Indicators dropdown: click to add (the same indicator or script can be added many times) */}
       <div className="relative">
@@ -343,9 +336,7 @@ function TopBarImpl({
             setIndicatorsOpen((v) => !v)
             setMenuOpen(false)
           }}
-          className={
-            iconBtn + (indicatorsOpen ? ' bg-[color:var(--c-border)] text-[color:var(--c-fg)]' : '')
-          }
+          className={iconBtn + (indicatorsOpen ? ' bg-border text-fg' : '')}
         >
           <Icon name="trending-up" rail />
         </button>
@@ -393,7 +384,7 @@ function TopBarImpl({
         )}
       </div>
 
-      <div className="mx-1 h-5 w-px bg-[color:var(--c-border)]" />
+      <div className="mx-1 h-5 w-px bg-border" />
 
       {/* Undo / redo / auto-fit */}
       <div className="flex items-center gap-0.5">
@@ -417,7 +408,7 @@ function TopBarImpl({
         </button>
       </div>
 
-      <div className="mx-1 h-5 w-px bg-[color:var(--c-border)]" />
+      <div className="mx-1 h-5 w-px bg-border" />
 
       {/* Replay (M2.5) */}
       <button
@@ -426,9 +417,7 @@ function TopBarImpl({
         onClick={onReplayToggle}
         className={
           'flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium ' +
-          (replay.active || replay.picking
-            ? 'bg-[color:var(--c-raised)] text-[color:var(--c-strong)]'
-            : 'text-[color:var(--c-fg)] hover:bg-[color:var(--c-border)]')
+          (replay.active || replay.picking ? 'bg-raised text-strong' : 'text-fg hover:bg-border')
         }
       >
         <Icon name="step-back" rail />
@@ -437,7 +426,7 @@ function TopBarImpl({
 
       <div className="ms-auto flex h-full items-center gap-0.5">
         <TradeMenu />
-        <div className="ms-1 flex h-full w-11 shrink-0 items-center justify-center border-s border-[color:var(--c-border)]">
+        <div className="ms-1 flex h-full w-11 shrink-0 items-center justify-center border-s border-border">
           <button
             type="button"
             onClick={toggleFullscreen}
