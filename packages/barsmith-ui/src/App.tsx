@@ -241,7 +241,7 @@ function ChartApp({ boot }: { boot: Boot }) {
   timeframeRef.current = timeframe
   useEffect(() => saveTimeframe(timeframe), [timeframe])
   // interval change by the user: remember the view, so a panned back one can keep its left edge
-  const changeTimeframe = (next: number) => {
+  const changeTimeframe = useCallback((next: number) => {
     if (next === timeframeRef.current) return
     const vp = viewportRef.current
     const d = displayBarsRef.current
@@ -253,7 +253,7 @@ function ChartApp({ boot }: { boot: Boot }) {
       switchRef.current = { vp, from: timeframeRef.current, panned: vp.right < last, wall }
     }
     setTimeframe(next)
-  }
+  }, [])
   const [chartType, setChartType] = useState<ChartType>('candles')
   const [viewport, setViewport] = useState<Viewport | null>(null)
   // Console column width (drag its left edge); persisted.
