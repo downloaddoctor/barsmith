@@ -46,7 +46,7 @@ export function useNavSources(d: Deps) {
       { alerts: scriptHidden ? [] : alerts, offset: scriptOffset }
     ]
     for (const si of scriptIndicators) {
-      if (!si.watch?.includes(symbolName) || (si.chartId ?? CHART_ID) !== CHART_ID) continue
+      if (si.hidden || (si.chartId ?? CHART_ID) !== CHART_ID) continue
       const r = scriptIndResults[si.id]
       if (!r || (r.dataKey !== undefined && r.dataKey !== dataKey)) {
         out.push({ alerts: [], offset: 0 })

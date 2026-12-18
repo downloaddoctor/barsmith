@@ -189,7 +189,7 @@ export interface ScriptIndicator {
   // legacy mute flag, no longer used
   alertsOff?: boolean
   // instrument ids this indicator's alerts are enabled for (the bell in the chart legend toggles the open symbol).
-  // The open symbol alerts through ScriptIndicatorRunners, the others through watchAlerts.ts.
+  // The open symbol always alerts (through ScriptIndicatorRunners) whether or not it is listed; the listed others alert through watchAlerts.ts.
   watch?: string[]
   scriptId?: string
   versionId?: string
