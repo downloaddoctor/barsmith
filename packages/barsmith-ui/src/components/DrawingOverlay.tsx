@@ -295,7 +295,7 @@ export function DrawingOverlay({ viewport, bars }: { bars: Bar[]; viewport: View
         }
       }
       for (const f of hg.fills) {
-        if (d.tool !== 'rect' && pointInPoly(x, y, f.pts)) {
+        if (d.tool !== 'rect' && d.tool !== 'channel' && pointInPoly(x, y, f.pts)) {
           return { id: d.id, kind: 'move' as const, index: -1 }
         }
       }
