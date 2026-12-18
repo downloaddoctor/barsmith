@@ -176,6 +176,7 @@ const AlertOverlay = withProf('AlertOverlay', AlertOverlayRaw)
 const ShapeOverlay = withProf('ShapeOverlay', ShapeOverlayRaw)
 const TradeOverlay = withProf('TradeOverlay', TradeOverlayRaw)
 const DrawObjectsOverlay = withProf('DrawObjectsOverlay', DrawObjectsOverlayRaw)
+const ChartApp = withProf('ChartApp', ChartAppRaw)
 
 const DEFAULT_PAN_STEP = 15
 const PAN_STEP_OPTIONS = [5, 10, 15, 20, 30]
@@ -231,7 +232,7 @@ export default function App() {
   )
 }
 
-function ChartApp({ boot }: { boot: Boot }) {
+function ChartAppRaw({ boot }: { boot: Boot }) {
   // one closer per chart: a live tick reuses the closed history instead of cloning all of it
   const [closeGaps] = useState(createGapCloser)
   const [baseBars, setBaseBars] = useState(() => closeGaps(boot.bars))
