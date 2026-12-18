@@ -27,14 +27,24 @@
     </script>
     <style>
       /* THE startup loader: #boot below is the only ring (never re-created, so it keeps spinning until the app is ready); components/Splash.tsx only shrinks and removes it */
+      :root {
+        --color-bg: #000000;
+        --color-border: #262626;
+        --color-muted: #787b86;
+        --color-accent: #2962ff;
+      }
+      :root[data-theme='light'] {
+        --color-bg: #ffffff;
+        --color-border: #e0e3eb;
+      }
       .splash {
         position: fixed;
         inset: 0;
         z-index: 75;
-        background: var(--color-bg, #000);
+        background: var(--color-bg);
       }
       html {
-        background: var(--color-bg, #000);
+        background: var(--color-bg);
       }
       .splash-load {
         position: fixed;
@@ -46,17 +56,19 @@
         align-items: center;
         justify-content: center;
         gap: 12px;
-        color: var(--color-muted, #787b86);
+        color: var(--color-muted);
         font-size: 12px;
         transform: scale(1);
         transition: transform 0.25s cubic-bezier(0.65, 0, 0.35, 1);
       }
       .splash-ring {
+        box-sizing: border-box;
+        flex: none;
         width: 28px;
         height: 28px;
         border-radius: 9999px;
-        border: 3px solid var(--color-border, #262626);
-        border-top-color: var(--color-accent, #2962ff);
+        border: 3px solid var(--color-border);
+        border-top-color: var(--color-accent);
         animation: splash-spin 0.8s linear infinite;
       }
       @keyframes splash-spin {
