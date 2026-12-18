@@ -131,7 +131,8 @@ export function useChartPointer({
     if (!interactive) return
     clearHold()
     const pin = e.pointerType === 'touch' && isPhone() ? pinRef.current : null
-    if (e.pointerType === 'touch' && e.isPrimary && !pin)
+    // bar replay picking has its own press-and-hold
+    if (e.pointerType === 'touch' && e.isPrimary && !pin && !useStore.getState().replay.picking)
       startHold(e.currentTarget, e.clientX, e.clientY)
     if (e.pointerType === 'touch') {
       touchRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY })

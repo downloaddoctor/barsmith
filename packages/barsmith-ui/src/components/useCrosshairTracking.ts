@@ -108,12 +108,15 @@ export function useCrosshairTracking({
     // One crosshair update per frame: pointermove can fire at 100+ Hz and each run() sets
     // React state here and in App, so coalescing avoids re-rendering the tree per event.
     let moveRaf = 0
+    const toolActive = () => {
+      const { tool } = useStore.getState()
+      return tool !== 'cursor' && tool !== 'crosshair'
+    }
     const onMove = (e: PointerEvent) => {
-      // on a phone a finger only drives the crosshair while drawing; otherwise the canvas pins it
-      if (e.pointerType === 'touch' && isPhone()) {
-        const st = useStore.getState()
-        const drawing = st.tool !== 'cursor' && st.tool !== 'crosshair'
-        if (!drawing && !st.drawingDrag) return
+      // while drawing, a finger aims through 'barsmith:aim'; on a phone the canvas pins the crosshair otherwise
+      if (e.pointerType === 'touch') {
+        if (toolActive()) return
+        if (isPhone() && !useStore.getState().drawingDrag) return
       }
       lastPtrRef.current = { x: e.clientX, y: e.clientY }
       if (moveRaf) return
@@ -136,11 +139,21 @@ export function useCrosshairTracking({
     hideRef.current = hide
     const onLeave = (e: Event) => {
       // lifting a finger also fires pointerleave; a phone keeps its pinned crosshair
-      if ((e as PointerEvent).pointerType === 'touch' && isPhone()) return
+      if ((e as PointerEvent).pointerType === 'touch' && (isPhone() || toolActive())) return
       hide()
     }
+    const onAim = (e: Event) => {
+      const p = (e as CustomEvent<{ x: number; y: number } | null>).detail
+      if (!p) {
+        hide()
+        return
+      }
+      lastPtrRef.current = p
+      run(p.x, p.y)
+    }
+    window.addEventListener('barsmith:aim', onAim)
     const onTouchEnd = (e: PointerEvent) => {
-      if (e.pointerType === 'touch' && isPhone() && !pinRef.current) hide()
+      if (e.pointerType === 'touch' && isPhone() && !pinRef.current && !toolActive()) hide()
     }
     window.addEventListener('pointerup', onTouchEnd)
     window.addEventListener('pointercancel', onTouchEnd)
@@ -149,6 +162,7 @@ export function useCrosshairTracking({
     window.addEventListener('blur', onLeave)
     return () => {
       if (moveRaf) cancelAnimationFrame(moveRaf)
+      window.removeEventListener('barsmith:aim', onAim)
       window.removeEventListener('pointerup', onTouchEnd)
       window.removeEventListener('pointercancel', onTouchEnd)
       window.removeEventListener('pointermove', onMove)

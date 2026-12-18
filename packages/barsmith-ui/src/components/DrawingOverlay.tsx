@@ -50,6 +50,11 @@ export function DrawingOverlay({ viewport, bars }: { bars: Bar[]; viewport: View
   const [draft, setDraft] = useState<DrawingPoint[]>([])
   const [preview, setPreview] = useState<DrawingPoint | null>(null)
   const [drag, setDrag] = useState<DragState | null>(null)
+  // touch drawing: the crosshair being aimed (ref for handlers, state for the dot)
+  const [aimPx, setAimPx] = useState<Px | null>(null)
+  const aimRef = useRef<Px | null>(null)
+  const aimDragRef = useRef<{ x: number; y: number; from: Px; moved: boolean } | null>(null)
+  const coarse = window.matchMedia('(pointer: coarse)').matches
   const [editingId, setEditingId] = useState<string | null>(null)
   const [editText, setEditText] = useState('')
   const [hoverHit, setHoverHit] = useState<{
@@ -107,6 +112,11 @@ export function DrawingOverlay({ viewport, bars }: { bars: Bar[]; viewport: View
   useEffect(() => {
     setDraft([])
     setPreview(null)
+    aimDragRef.current = null
+    const wrap = wrapRef.current
+    if (coarse && wrap && tool !== 'cursor' && tool !== 'crosshair') {
+      showAim({ x: wrap.clientWidth / 2, y: wrap.clientHeight / 2 })
+    } else if (aimRef.current) showAim(null)
     if (editingId) {
       updateDrawing(editingId, (d) => ({ ...d, text: editText }))
       setEditingId(null)
@@ -234,7 +244,7 @@ export function DrawingOverlay({ viewport, bars }: { bars: Bar[]; viewport: View
     return () => window.removeEventListener('pointermove', onMove)
   }, [])
   useEffect(() => {
-    const p = lastPtrRef.current
+    const p = aimRef.current ?? lastPtrRef.current
     if (p && draft.length > 0) setPreview(snapData(p.x, p.y))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [magnet])
@@ -357,6 +367,38 @@ export function DrawingOverlay({ viewport, bars }: { bars: Bar[]; viewport: View
     setTool('cursor')
   }
 
+  const placePoint = (point: DrawingPoint) => {
+    if (tool === 'hline' || tool === 'vline') {
+      const color = COLORS[drawings.length % COLORS.length]
+      addDrawing({ id: drawingId(), tool, points: [point], color })
+      setTool('cursor')
+      return
+    }
+    const need = THREE_POINT_TOOLS.has(tool) ? 3 : 2
+    if (tool !== 'path' && draft.length + 1 >= need) {
+      commitDraft(point)
+      return
+    }
+    setDraft([...draft, point])
+    setPreview(point)
+  }
+
+  // Moves the touch aim point and the chart crosshair with it (null hides both).
+  const showAim = (p: Px | null) => {
+    aimRef.current = p
+    setAimPx(p)
+    const r = wrapRef.current?.getBoundingClientRect()
+    const detail = p && r ? { x: r.left + p.x, y: r.top + p.y } : null
+    window.dispatchEvent(new CustomEvent('barsmith:aim', { detail }))
+  }
+
+  const cancelDrawing = () => {
+    setDraft([])
+    setPreview(null)
+    setEditingId(null)
+    setTool('cursor')
+  }
+
   const handlePointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     const { x, y } = getXY(e)
     const raw = toData(x, y)
@@ -373,39 +415,17 @@ export function DrawingOverlay({ viewport, bars }: { bars: Bar[]; viewport: View
 
     if (tool !== 'cursor' && tool !== 'crosshair') {
       e.preventDefault()
+      if (e.pointerType === 'touch') {
+        // a drag moves the crosshair from where it is, a tap places the point under it
+        if (!e.isPrimary) return
+        e.currentTarget.setPointerCapture(e.pointerId)
+        const from = aimRef.current ?? { x, y }
+        if (!aimRef.current) showAim(from)
+        aimDragRef.current = { x, y, from, moved: false }
+        return
+      }
       e.currentTarget.setPointerCapture(e.pointerId)
-      const data = snapData(x, y) ?? raw
-      const color = COLORS[drawings.length % COLORS.length]
-
-      if (tool === 'path') {
-        setDraft([...draft, data])
-        setPreview(data)
-        return
-      }
-
-      if (tool === 'hline' || tool === 'vline') {
-        addDrawing({ id: drawingId(), tool, points: [data], color })
-        setTool('cursor')
-        return
-      }
-
-      if (THREE_POINT_TOOLS.has(tool)) {
-        if (draft.length < 2) {
-          const next = [...draft, data]
-          setDraft(next)
-          setPreview(data)
-        } else {
-          commitDraft(data)
-        }
-        return
-      }
-
-      if (draft.length === 0) {
-        setDraft([data])
-        setPreview(data)
-      } else {
-        commitDraft(data)
-      }
+      placePoint(snapData(x, y) ?? raw)
       return
     }
 
@@ -462,7 +482,8 @@ export function DrawingOverlay({ viewport, bars }: { bars: Bar[]; viewport: View
 
   const handleDoubleClick = (e: ReactMouseEvent<HTMLDivElement>) => {
     if (tool === 'path') {
-      finishPath()
+      // touch finishes with the Done button: two quick taps must not end the path
+      if (!aimRef.current) finishPath()
       return
     }
     if (tool !== 'cursor' && tool !== 'crosshair') return
@@ -478,7 +499,22 @@ export function DrawingOverlay({ viewport, bars }: { bars: Bar[]; viewport: View
     const { x, y } = getXY(e)
 
     if (tool !== 'cursor' && tool !== 'crosshair') {
-      if (draft.length > 0) setPreview(snapData(x, y))
+      if (e.pointerType !== 'touch') {
+        if (draft.length > 0) setPreview(snapData(x, y))
+        return
+      }
+      const press = aimDragRef.current
+      if (!press || !e.isPrimary) return
+      const dx = x - press.x
+      const dy = y - press.y
+      if (!press.moved && Math.hypot(dx, dy) < 8) return
+      press.moved = true
+      const next = {
+        x: Math.min(width, Math.max(0, press.from.x + dx)),
+        y: Math.min(height, Math.max(0, press.from.y + dy))
+      }
+      showAim(next)
+      if (draft.length > 0) setPreview(snapData(next.x, next.y))
       return
     }
 
@@ -529,6 +565,15 @@ export function DrawingOverlay({ viewport, bars }: { bars: Bar[]; viewport: View
   const handlePointerUp = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (e.currentTarget.hasPointerCapture(e.pointerId)) {
       e.currentTarget.releasePointerCapture(e.pointerId)
+    }
+    if (e.pointerType === 'touch' && e.isPrimary) {
+      const press = aimDragRef.current
+      const aim = aimRef.current
+      aimDragRef.current = null
+      if (press && !press.moved && aim) {
+        const p = snapData(aim.x, aim.y)
+        if (p) placePoint(p)
+      }
     }
     dragPushedRef.current = false
     setDrag(null)
@@ -638,6 +683,14 @@ export function DrawingOverlay({ viewport, bars }: { bars: Bar[]; viewport: View
       : hoverHit
         ? cursorFor(hoverHit.id, hoverHit.kind, hoverHit.index)
         : 'default'
+  const aimPoint = drawingMode && aimPx ? snapData(aimPx.x, aimPx.y) : null
+  const aimDot = aimPoint ? toPx(aimPoint) : null
+  const stepName = ['first', 'second', 'third'][draft.length]
+  const stepText =
+    tool === 'path' && draft.length > 0
+      ? 'Tap to set next point'
+      : 'Tap to set ' + stepName + ' point'
+  const stepTotal = tool === 'hline' || tool === 'vline' ? 1 : THREE_POINT_TOOLS.has(tool) ? 3 : 2
   const editingDrawing = editingId ? drawings.find((d) => d.id === editingId) : null
   const editPos = editingDrawing ? toPx(editingDrawing.points[0]) : { x: 0, y: 0 }
   const selectedDrawing = selectedId ? drawings.find((d) => d.id === selectedId) : null
@@ -659,15 +712,15 @@ export function DrawingOverlay({ viewport, bars }: { bars: Bar[]; viewport: View
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
+        onPointerCancel={() => {
+          aimDragRef.current = null
+        }}
         onDoubleClick={handleDoubleClick}
         onContextMenu={(e) => {
           if (tool === 'cursor' || tool === 'crosshair') return
-          // Right click while drawing = Esc.
+          // Right click while drawing = Esc. A long press on touch also lands here: ignore it.
           e.preventDefault()
-          setDraft([])
-          setPreview(null)
-          setEditingId(null)
-          setTool('cursor')
+          if (!aimRef.current) cancelDrawing()
         }}
       />
 
@@ -706,7 +759,49 @@ export function DrawingOverlay({ viewport, bars }: { bars: Bar[]; viewport: View
         />
       )}
 
-      {drawingMode && (
+      {aimDot && (
+        <div
+          className="pointer-events-none absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[color:var(--c-accent)]"
+          style={{ left: aimDot.x, top: aimDot.y }}
+        />
+      )}
+
+      {drawingMode && (coarse || aimPx) && (
+        <div className="pointer-events-auto absolute left-2 right-2 top-2 z-30 flex items-center gap-2 rounded-xl bg-[color:var(--c-bg)]/95 p-2 text-sm text-[color:var(--c-fg)] ring-1 ring-[color:var(--c-border)]">
+          <span className="whitespace-nowrap rounded-lg bg-[color:var(--c-border)] px-2.5 py-1.5 font-semibold">
+            {tool === 'path' ? draft.length + 1 : draft.length + 1 + ' of ' + stepTotal}
+          </span>
+          <span className="flex-1 text-center">{stepText}</span>
+          {tool === 'path' && draft.length >= 2 && (
+            <button
+              type="button"
+              className="rounded-lg border border-[color:var(--c-accent)] px-2.5 py-1.5"
+              onClick={finishPath}
+            >
+              Done
+            </button>
+          )}
+          <button
+            type="button"
+            className="p-1.5"
+            aria-label="Cancel drawing"
+            onClick={cancelDrawing}
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+            >
+              <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" />
+            </svg>
+          </button>
+        </div>
+      )}
+
+      {drawingMode && !coarse && !aimPx && (
         <div className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 rounded-md bg-[color:var(--c-bg)]/90 px-2.5 py-1 text-[11px] text-[color:var(--c-muted)] ring-1 ring-[color:var(--c-border)]">
           {TOOL_LABELS[tool]} —{' '}
           {tool === 'path'

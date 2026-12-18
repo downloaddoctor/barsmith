@@ -47,42 +47,76 @@ export function ReplayPicker({
         return null
       }
       if (!(e.target instanceof Node) || !host.contains(e.target)) return null
+      if (e.target instanceof Element && e.target.closest('[data-replay-ui]')) return null
       const vp = vpRef.current
       const x = e.clientX - r.left
       const raw = vp.left + (x / (r.width || 1)) * (vp.right - vp.left)
       const time = Math.min(lastTime, Math.max(firstTime, Math.floor(raw / 60) * 60))
       return { x, time }
     }
-    const onMove = (e: PointerEvent) => setHover(locate(e))
+    // touch has no hover: the cut line shows at once, a drag anywhere moves it (relative), a tap starts the replay
+    const coarse = window.matchMedia('(pointer: coarse)').matches
+    let press: { x: number; y: number; from: number; moved: boolean } | null = null
+    let lineX = 0
+    const place = (x: number) => {
+      const r = el.getBoundingClientRect()
+      const vp = vpRef.current
+      lineX = Math.min(r.width, Math.max(0, x))
+      const raw = vp.left + (lineX / (r.width || 1)) * (vp.right - vp.left)
+      const time = Math.min(lastTime, Math.max(firstTime, Math.floor(raw / 60) * 60))
+      setHover({ x: lineX, time })
+      return time
+    }
+    if (coarse) place(el.getBoundingClientRect().width / 2)
+    const start = (time: number) => {
+      const st = useStore.getState()
+      st.setLiveMode(false)
+      st.setReplay({ active: true, playing: false, picking: false, time, start: time })
+    }
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') {
+        if (!press) return
+        const dx = e.clientX - press.x
+        if (!press.moved && Math.hypot(dx, e.clientY - press.y) < 8) return
+        press.moved = true
+        e.stopPropagation()
+        e.preventDefault()
+        place(press.from + dx)
+        return
+      }
+      setHover(locate(e))
+    }
     const onDown = (e: PointerEvent) => {
       down = locate(e) ? { x: e.clientX, y: e.clientY } : null
+      if (e.pointerType === 'touch') {
+        press =
+          down && e.isPrimary ? { x: e.clientX, y: e.clientY, from: lineX, moved: false } : null
+      }
     }
     const onUp = (e: PointerEvent) => {
       const d = down
       down = null
+      if (e.pointerType === 'touch') {
+        const pr = press
+        press = null
+        if (pr && !pr.moved) start(place(lineX))
+        return
+      }
       if (!d || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 4) return
       const hit = locate(e)
       if (!hit) return
-      const st = useStore.getState()
-      st.setLiveMode(false)
-      st.setReplay({
-        active: true,
-        playing: false,
-        picking: false,
-        time: hit.time,
-        start: hit.time
-      })
+      start(hit.time)
     }
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') useStore.getState().setReplay({ picking: false })
     }
-    window.addEventListener('pointermove', onMove)
+    window.addEventListener('pointermove', onMove, true)
     window.addEventListener('pointerdown', onDown)
     window.addEventListener('pointerup', onUp)
     window.addEventListener('keydown', onKey)
     return () => {
       host.removeAttribute('data-replay-pick')
-      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointermove', onMove, true)
       window.removeEventListener('pointerdown', onDown)
       window.removeEventListener('pointerup', onUp)
       window.removeEventListener('keydown', onKey)
@@ -90,6 +124,7 @@ export function ReplayPicker({
   }, [firstTime, lastTime])
 
   const width = ref.current?.clientWidth ?? 0
+  const coarse = window.matchMedia('(pointer: coarse)').matches
 
   return (
     <div ref={ref} className="pointer-events-none absolute inset-0 z-30">
@@ -119,7 +154,19 @@ export function ReplayPicker({
         className="absolute bottom-4 z-50 w-max max-w-[90%] -translate-x-1/2 rounded-md bg-[color:var(--c-bg)]/90 px-3 py-1.5 text-center text-xs text-[color:var(--c-fg)] ring-1 ring-[color:var(--c-accent)]"
         style={{ left: '50%' }}
       >
-        Replay: pan the chart to where you want to start, then click that spot. Esc cancels.
+        {coarse
+          ? 'Drag to move the line, tap to start the replay.'
+          : 'Replay: pan the chart to where you want to start, then click that spot. Esc cancels.'}
+        {coarse && (
+          <button
+            type="button"
+            data-replay-ui
+            className="pointer-events-auto ml-2 rounded-md border border-[color:var(--c-accent)] px-2 py-0.5"
+            onClick={() => useStore.getState().setReplay({ picking: false })}
+          >
+            Cancel
+          </button>
+        )}
       </div>
     </div>
   )
