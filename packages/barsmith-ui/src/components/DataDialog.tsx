@@ -16,6 +16,7 @@ import { Icon } from './Icon'
 import { ProviderIcon } from './ProviderIcon'
 import { GHOST_BTN } from './Field'
 import { BrokerLoginModal } from './BrokerLoginModal'
+import { Modal } from './Modal'
 import { ProxyModal } from './ProxySetup'
 import { ProxyIcon, useProxyState } from './ProxyStatus'
 import { datasetSizes, listDatasets, loadDataset } from '../data/datasetStore'
@@ -265,209 +266,190 @@ export function DataDialog({
   }
 
   return (
-    <div
-      className="fixed inset-0 z-[var(--z-menu)] flex items-start justify-center bg-[color:var(--c-scrim)]/70 pt-[8vh] backdrop-blur-[2px] max-md:items-end max-md:pt-0"
-      onMouseDown={onClose}
+    <Modal
+      title="Data sources"
+      onClose={onClose}
+      width="w-[680px]"
+      bodyClassName="flex flex-col p-0 max-md:p-0"
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Data sources"
-        className="flex max-h-[80vh] w-[680px] max-w-[94vw] flex-col overflow-hidden rounded-2xl border border-[color:var(--c-border)] max-md:w-full max-md:max-w-full max-md:rounded-b-none max-md:rounded-t-2xl max-md:border-b-0 max-md:pb-[env(safe-area-inset-bottom)] bg-[color:var(--c-bg)] shadow-[0_24px_80px_color-mix(in_srgb,var(--c-scrim)_80%,transparent)]"
-        onMouseDown={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-center justify-between px-5 pb-3 pt-4 max-md:px-3 max-md:pb-2 max-md:pt-3">
-          <div className="text-base font-semibold text-[color:var(--c-fg)]">Data sources</div>
-          <button
-            type="button"
-            onClick={onClose}
-            title="Close [Esc]"
-            className="flex h-7 w-7 items-center justify-center rounded-md text-[color:var(--c-muted)] hover:bg-[color:var(--c-hover2)] hover:text-[color:var(--c-fg)]"
-          >
-            <Icon name="x" size={16} />
-          </button>
+      <ProxyBanner onOpen={() => setProxyOpen(true)} />
+      {proxyOpen && <ProxyModal onClose={() => setProxyOpen(false)} />}
+      <div className="flex items-center gap-2 px-5 pb-3 max-md:px-3">
+        <div className="flex min-w-0 flex-1 items-center gap-3 rounded-md border border-[color:var(--c-border)] px-3.5 py-2 focus-within:border-[color:var(--c-accent)] max-md:gap-2 max-md:px-3">
+          <Icon name="search" size={18} className="shrink-0 text-[color:var(--c-muted)]" />
+          <input
+            ref={inputRef}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={onKey}
+            placeholder="Search stored datasets"
+            aria-label="Search stored datasets"
+            spellCheck={false}
+            autoComplete="off"
+            style={{ outline: 'none', boxShadow: 'none' }}
+            className="w-full min-w-0 border-0 bg-transparent text-sm text-[color:var(--c-fg)] placeholder:text-[color:var(--c-muted)] max-md:text-ellipsis"
+          />
         </div>
-        <ProxyBanner onOpen={() => setProxyOpen(true)} />
-        {proxyOpen && <ProxyModal onClose={() => setProxyOpen(false)} />}
-        <div className="flex items-center gap-2 px-5 pb-3 max-md:px-3">
-          <div className="flex min-w-0 flex-1 items-center gap-3 rounded-md border border-[color:var(--c-border)] px-3.5 py-2 focus-within:border-[color:var(--c-accent)] max-md:gap-2 max-md:px-3">
-            <Icon name="search" size={18} className="shrink-0 text-[color:var(--c-muted)]" />
-            <input
-              ref={inputRef}
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              onKeyDown={onKey}
-              placeholder="Search stored datasets"
-              aria-label="Search stored datasets"
-              spellCheck={false}
-              autoComplete="off"
-              style={{ outline: 'none', boxShadow: 'none' }}
-              className="w-full min-w-0 border-0 bg-transparent text-sm text-[color:var(--c-fg)] placeholder:text-[color:var(--c-muted)] max-md:text-ellipsis"
-            />
+        <button
+          type="button"
+          title="Import data (CSV/JSON)"
+          onClick={() => {
+            onClose()
+            onImport()
+          }}
+          className="flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-[color:var(--c-strong)] px-3.5 text-sm font-semibold text-[color:var(--c-bg)] hover:bg-[color:var(--c-fg)] max-md:px-3"
+        >
+          <Icon name="upload" size={14} />
+          Import
+        </button>
+      </div>
+      <div className="mx-5 h-px bg-[color:var(--c-border)] max-md:mx-3" />
+      <div className="scroll-area min-h-[160px] flex-1 overflow-auto px-5 py-3 max-md:p-3">
+        {groups.length === 0 && (
+          <div className="py-10 text-center text-sm text-[color:var(--c-muted)]">
+            No matching datasets
           </div>
-          <button
-            type="button"
-            title="Import data (CSV/JSON)"
-            onClick={() => {
-              onClose()
-              onImport()
-            }}
-            className="flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-[color:var(--c-strong)] px-3.5 text-sm font-semibold text-[color:var(--c-bg)] hover:bg-[color:var(--c-fg)] max-md:px-3"
-          >
-            <Icon name="upload" size={14} />
-            Import
-          </button>
-        </div>
-        <div className="mx-5 h-px bg-[color:var(--c-border)] max-md:mx-3" />
-        <div className="scroll-area min-h-[160px] flex-1 overflow-auto px-5 py-3 max-md:p-3">
-          {groups.length === 0 && (
-            <div className="py-10 text-center text-sm text-[color:var(--c-muted)]">
-              No matching datasets
-            </div>
-          )}
-          <div className="flex flex-col gap-3">
-            {groups.map((g) => {
-              const shown = !!q || !!open[g.id]
-              return (
-                <div
-                  key={g.id || 'imported'}
-                  className="rounded-lg border border-[color:var(--c-border)]"
-                >
-                  <div className="flex flex-wrap items-center gap-x-3 max-md:gap-0">
-                    <button
-                      type="button"
-                      aria-expanded={shown}
-                      onClick={() => setOpen((c) => ({ ...c, [g.id]: !c[g.id] }))}
-                      className="flex min-w-0 flex-1 items-center gap-3 py-3 ps-4 text-start max-md:basis-full max-md:pb-3 max-md:pe-3 max-md:ps-3"
-                    >
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[color:var(--c-border)] text-xs font-bold text-[color:var(--c-strong)]">
-                        {g.api ? (
-                          <ProviderIcon id={g.api.id} name={g.api.name ?? g.name} size={36} />
-                        ) : (
-                          <Icon name="folder-open" size={16} />
+        )}
+        <div className="flex flex-col gap-3">
+          {groups.map((g) => {
+            const shown = !!q || !!open[g.id]
+            return (
+              <div
+                key={g.id || 'imported'}
+                className="rounded-lg border border-[color:var(--c-border)]"
+              >
+                <div className="flex flex-wrap items-center gap-x-3 max-md:gap-0">
+                  <button
+                    type="button"
+                    aria-expanded={shown}
+                    onClick={() => setOpen((c) => ({ ...c, [g.id]: !c[g.id] }))}
+                    className="flex min-w-0 flex-1 items-center gap-3 py-3 ps-4 text-start max-md:basis-full max-md:pb-3 max-md:pe-3 max-md:ps-3"
+                  >
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[color:var(--c-border)] text-xs font-bold text-[color:var(--c-strong)]">
+                      {g.api ? (
+                        <ProviderIcon id={g.api.id} name={g.api.name ?? g.name} size={36} />
+                      ) : (
+                        <Icon name="folder-open" size={16} />
+                      )}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-center gap-2 max-md:flex-wrap max-md:gap-1">
+                        <span className="truncate text-sm max-md:w-full font-semibold text-[color:var(--c-fg)]">
+                          {g.name}
+                        </span>
+                        {g.api && <Badge api={g.api} />}
+                        {g.api && (
+                          <span className="shrink-0 rounded-full border border-[color:var(--c-border)] px-2 py-0.5 text-[10px] font-semibold text-[color:var(--c-muted)]">
+                            Proxy needed
+                          </span>
                         )}
                       </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="flex items-center gap-2 max-md:flex-wrap max-md:gap-1">
-                          <span className="truncate text-sm max-md:w-full font-semibold text-[color:var(--c-fg)]">
-                            {g.name}
-                          </span>
-                          {g.api && <Badge api={g.api} />}
-                          {g.api && (
-                            <span className="shrink-0 rounded-full border border-[color:var(--c-border)] px-2 py-0.5 text-[10px] font-semibold text-[color:var(--c-muted)]">
-                              Proxy needed
-                            </span>
-                          )}
-                        </span>
-                        <span className="block truncate text-[11px] text-[color:var(--c-muted)]">
-                          {g.api ? offers(g.api) : 'CSV and JSON you imported'}
-                        </span>
+                      <span className="block truncate text-[11px] text-[color:var(--c-muted)]">
+                        {g.api ? offers(g.api) : 'CSV and JSON you imported'}
                       </span>
-                    </button>
-                    {g.api && (
-                      <ConnectButton
-                        api={g.api}
-                        open={connecting === g.id}
-                        onToggle={() => setConnecting(connecting === g.id ? null : g.id)}
-                      />
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => setOpen((c) => ({ ...c, [g.id]: !c[g.id] }))}
-                      title={shown ? 'Hide datasets' : 'Show datasets'}
-                      className="flex h-10 basis-full shrink-0 items-center justify-between rounded-b-lg border-t border-[color:var(--c-border)] px-4 text-xs font-semibold text-[color:var(--c-muted)] hover:bg-[color:var(--c-hover2)] hover:text-[color:var(--c-fg)] max-md:px-3"
-                    >
-                      {g.items.length} saved ·{' '}
-                      {fmtBytes(g.items.reduce((s, d) => s + (sizes[d.name] ?? 0), 0))}
-                      <Icon
-                        name="chevron-up"
-                        size={12}
-                        style={{ transform: shown ? undefined : 'rotate(180deg)' }}
-                      />
-                    </button>
-                  </div>
-                  {g.api && connecting === g.id && (
-                    <BrokerLoginModal id={g.api.id} onClose={() => setConnecting(null)} />
+                    </span>
+                  </button>
+                  {g.api && (
+                    <ConnectButton
+                      api={g.api}
+                      open={connecting === g.id}
+                      onToggle={() => setConnecting(connecting === g.id ? null : g.id)}
+                    />
                   )}
-                  {shown && (
-                    <div className="border-t border-[color:var(--c-border)] p-1">
-                      {g.items.length === 0 && (
-                        <div className="px-4 py-2 text-xs text-[color:var(--c-muted)]">
-                          {g.api
-                            ? 'Nothing saved yet. Open a symbol to cache it.'
-                            : 'Nothing imported yet. Use the Import button.'}
-                        </div>
-                      )}
-                      {g.items.map((d) => (
-                        <div
-                          key={d.name}
-                          className="group flex items-center rounded-md pe-2 hover:bg-[color:var(--c-border)] max-md:flex-wrap max-md:rounded-none max-md:border-b max-md:border-[color:var(--c-border)] max-md:px-2 max-md:pb-2 max-md:last:border-b-0"
+                  <button
+                    type="button"
+                    onClick={() => setOpen((c) => ({ ...c, [g.id]: !c[g.id] }))}
+                    title={shown ? 'Hide datasets' : 'Show datasets'}
+                    className="flex h-10 basis-full shrink-0 items-center justify-between rounded-b-lg border-t border-[color:var(--c-border)] px-4 text-xs font-semibold text-[color:var(--c-muted)] hover:bg-[color:var(--c-hover2)] hover:text-[color:var(--c-fg)] max-md:px-3"
+                  >
+                    {g.items.length} saved ·{' '}
+                    {fmtBytes(g.items.reduce((s, d) => s + (sizes[d.name] ?? 0), 0))}
+                    <Icon
+                      name="chevron-up"
+                      size={12}
+                      style={{ transform: shown ? undefined : 'rotate(180deg)' }}
+                    />
+                  </button>
+                </div>
+                {g.api && connecting === g.id && (
+                  <BrokerLoginModal id={g.api.id} onClose={() => setConnecting(null)} />
+                )}
+                {shown && (
+                  <div className="border-t border-[color:var(--c-border)] p-1">
+                    {g.items.length === 0 && (
+                      <div className="px-4 py-2 text-xs text-[color:var(--c-muted)]">
+                        {g.api
+                          ? 'Nothing saved yet. Open a symbol to cache it.'
+                          : 'Nothing imported yet. Use the Import button.'}
+                      </div>
+                    )}
+                    {g.items.map((d) => (
+                      <div
+                        key={d.name}
+                        className="group flex items-center rounded-md pe-2 hover:bg-[color:var(--c-border)] max-md:flex-wrap max-md:rounded-none max-md:border-b max-md:border-[color:var(--c-border)] max-md:px-2 max-md:pb-2 max-md:last:border-b-0"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => pick(d.name)}
+                          className="flex min-w-0 flex-1 items-center gap-3 px-3 py-2 text-start max-md:basis-full max-md:flex-col max-md:items-start max-md:gap-1 max-md:px-1 max-md:pb-2 max-md:pt-3"
                         >
-                          <button
-                            type="button"
-                            onClick={() => pick(d.name)}
-                            className="flex min-w-0 flex-1 items-center gap-3 px-3 py-2 text-start max-md:basis-full max-md:flex-col max-md:items-start max-md:gap-1 max-md:px-1 max-md:pb-2 max-md:pt-3"
+                          <span
+                            className={
+                              'min-w-0 flex-1 truncate text-sm font-semibold max-md:w-full max-md:flex-none ' +
+                              (d.name === active
+                                ? 'text-[color:var(--c-accent)]'
+                                : 'text-[color:var(--c-fg)]')
+                            }
                           >
-                            <span
-                              className={
-                                'min-w-0 flex-1 truncate text-sm font-semibold max-md:w-full max-md:flex-none ' +
-                                (d.name === active
-                                  ? 'text-[color:var(--c-accent)]'
-                                  : 'text-[color:var(--c-fg)]')
-                              }
-                            >
-                              {d.label}
-                            </span>
-                            <span className="shrink-0 text-end text-xs text-[color:var(--c-muted)] max-md:hidden">
-                              {summary(infos.find((x) => x.name === d.name))}
+                            {d.label}
+                          </span>
+                          <span className="shrink-0 text-end text-xs text-[color:var(--c-muted)] max-md:hidden">
+                            {summary(infos.find((x) => x.name === d.name))}
+                            {sizes[d.name] !== undefined ? ' · ' + fmtBytes(sizes[d.name]) : ''}
+                          </span>
+                          <span className="flex w-full flex-col gap-0.5 text-xs text-[color:var(--c-muted)] md:hidden">
+                            <span>
+                              {summaryParts(infos.find((x) => x.name === d.name)).count}
                               {sizes[d.name] !== undefined ? ' · ' + fmtBytes(sizes[d.name]) : ''}
                             </span>
-                            <span className="flex w-full flex-col gap-0.5 text-xs text-[color:var(--c-muted)] md:hidden">
-                              <span>
-                                {summaryParts(infos.find((x) => x.name === d.name)).count}
-                                {sizes[d.name] !== undefined ? ' · ' + fmtBytes(sizes[d.name]) : ''}
-                              </span>
-                              <span>
-                                {summaryParts(infos.find((x) => x.name === d.name)).range}
-                              </span>
-                            </span>
-                          </button>
-                          <div className="flex shrink-0 items-center max-md:w-full max-md:gap-2 max-md:px-1">
-                            {(['csv', 'json'] as const).map((kind) => (
-                              <button
-                                key={kind}
-                                type="button"
-                                title={'Export ' + d.label + ' as ' + kind.toUpperCase()}
-                                onClick={() => void download(d.name, d.label, kind)}
-                                className="flex h-7 shrink-0 items-center gap-1 rounded-md px-1.5 text-[10px] font-semibold uppercase text-[color:var(--c-muted)] hover:bg-[color:var(--c-bg)] hover:text-[color:var(--c-fg)] max-md:h-9 max-md:gap-1.5 max-md:border max-md:border-[color:var(--c-border)] max-md:px-3 max-md:text-xs"
-                              >
-                                <Icon name="download" size={12} />
-                                {kind}
-                              </button>
-                            ))}
+                            <span>{summaryParts(infos.find((x) => x.name === d.name)).range}</span>
+                          </span>
+                        </button>
+                        <div className="flex shrink-0 items-center max-md:w-full max-md:gap-2 max-md:px-1">
+                          {(['csv', 'json'] as const).map((kind) => (
                             <button
+                              key={kind}
                               type="button"
-                              title={'Delete ' + d.label}
-                              aria-label={'Delete ' + d.label}
-                              onClick={() => {
-                                onDelete(d.name)
-                                inputRef.current?.focus()
-                              }}
-                              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[color:var(--c-muted)] hover:bg-[color:var(--c-bg)] hover:text-[color:var(--c-down)] max-md:ms-auto max-md:h-9 max-md:w-9 max-md:border max-md:border-[color:var(--c-border)]"
+                              title={'Export ' + d.label + ' as ' + kind.toUpperCase()}
+                              onClick={() => void download(d.name, d.label, kind)}
+                              className="flex h-7 shrink-0 items-center gap-1 rounded-md px-1.5 text-[10px] font-semibold uppercase text-[color:var(--c-muted)] hover:bg-[color:var(--c-bg)] hover:text-[color:var(--c-fg)] max-md:h-9 max-md:gap-1.5 max-md:border max-md:border-[color:var(--c-border)] max-md:px-3 max-md:text-xs"
                             >
-                              <Icon name="trash-2" size={14} />
+                              <Icon name="download" size={12} />
+                              {kind}
                             </button>
-                          </div>
+                          ))}
+                          <button
+                            type="button"
+                            title={'Delete ' + d.label}
+                            aria-label={'Delete ' + d.label}
+                            onClick={() => {
+                              onDelete(d.name)
+                              inputRef.current?.focus()
+                            }}
+                            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[color:var(--c-muted)] hover:bg-[color:var(--c-bg)] hover:text-[color:var(--c-down)] max-md:ms-auto max-md:h-9 max-md:w-9 max-md:border max-md:border-[color:var(--c-border)]"
+                          >
+                            <Icon name="trash-2" size={14} />
+                          </button>
                         </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )
-            })}
-          </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )
+          })}
         </div>
       </div>
-    </div>
+    </Modal>
   )
 }
