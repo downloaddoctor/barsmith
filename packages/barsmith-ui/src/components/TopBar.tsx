@@ -20,6 +20,13 @@ const CHART_TYPE_LABELS: Record<ChartType, string> = {
   line: 'Line'
 }
 
+const CHART_TYPE_ICONS: Record<ChartType, string> = {
+  candles: 'candlestick-chart',
+  hollow: 'chart-candlestick',
+  bar: 'bar-chart-3',
+  line: 'line-chart'
+}
+
 interface TopBarProps {
   timeframe: number
   onTimeframe: (sec: number) => void
@@ -294,6 +301,8 @@ function TopBarImpl({
       <div className="relative">
         <button
           type="button"
+          title={'Bar type: ' + CHART_TYPE_LABELS[chartType]}
+          aria-label={'Bar type: ' + CHART_TYPE_LABELS[chartType]}
           onClick={() => {
             setMenuOpen((v) => !v)
             setIndicatorsOpen(false)
@@ -303,9 +312,7 @@ function TopBarImpl({
             (menuOpen ? 'bg-[color:var(--c-border)]' : '')
           }
         >
-          <Icon name="bar-chart-3" rail />
-          {CHART_TYPE_LABELS[chartType]}
-          <Icon name="chevron-down" rail="xs" />
+          <Icon name={CHART_TYPE_ICONS[chartType]} rail />
         </button>
         {menuOpen && (
           <Popup onClose={closeMenus} className="start-0 top-full z-[var(--z-menu)] mt-1 w-40">

@@ -15,6 +15,8 @@ const NAMES = [
   'pen-line',
   'paint-bucket',
   'candlestick-chart',
+  'line-chart',
+  'chart-candlestick',
   'align-left',
   'ruler-dimension-line',
   'alarm-clock',
