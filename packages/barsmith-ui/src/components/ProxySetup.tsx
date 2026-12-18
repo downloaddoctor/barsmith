@@ -9,7 +9,7 @@ import { Modal } from './Modal'
 import { ProxyIcon, probeProxy, useProxyState } from './ProxyStatus'
 
 // The proxy window. ProxyGate opens it by itself whenever the proxy link is not connected (never connected, or lost);
-// the Integrations dialog and the status icon open it on demand. Layout: status card, then 1 pick your system,
+// the Data sources dialog and the status icon open it on demand. Layout: status card, then 1 pick your system,
 // 2 the steps for it (download the launcher, run it), 3 where to work. The launcher installs Node if missing,
 // downloads the proxy from this site, and the proxy opens the website itself.
 type Os = 'win' | 'mac' | 'linux' | 'android'

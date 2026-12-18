@@ -78,7 +78,7 @@ const live: AccountAdapter = {
     !tradeKey(sym)
       ? 'Open an Upstox stock or contract (or an NSE stock for Navia) to trade live'
       : !liveBrokerNow()
-        ? 'Connect a broker in Integrations'
+        ? 'Add a broker account first (New account)'
         : null,
   exits: exitsAllowed,
   reject: () => null,

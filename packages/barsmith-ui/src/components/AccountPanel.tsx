@@ -18,8 +18,6 @@ import { useOrders } from '../trading/ordersStore'
 import { useTrading } from '../trading/trading'
 import { DEFAULTS } from '../trading/tradeSettings'
 
-export const INTEGRATIONS_EVENT = 'barsmith:integrations'
-
 const muted = 'text-[color:var(--c-muted)]'
 const onCard = 'text-[color:var(--c-on-accent)]'
 const soft = 'color-mix(in srgb, var(--c-on-accent) 70%, transparent)'

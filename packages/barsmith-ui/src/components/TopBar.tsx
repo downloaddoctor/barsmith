@@ -5,7 +5,6 @@ import { DataDialog, SymbolSearch } from './lazyDialogs'
 import { Popup, PopupDivider, PopupItem, PopupSection } from './Popup'
 import { LayoutMenu } from './LayoutMenu'
 import { TradeMenu } from './TradeMenu'
-import { INTEGRATIONS_EVENT } from './AccountPanel'
 import { IntervalDialog } from './IntervalDialog'
 import { INTERVAL_LIST } from '../bars/intervals'
 import { DEFAULT_SCRIPTS } from '../chart/indicatorScripts'
@@ -58,12 +57,6 @@ function TopBarImpl({
   const [searchOpen, setSearchOpen] = useState(false)
   const [searchSeed, setSearchSeed] = useState('')
   const [intervalSeed, setIntervalSeed] = useState<string | null>(null)
-  // 'Add broker' in the accounts panel and the expired-session popup open Integrations
-  useEffect(() => {
-    const open = () => setDsOpen(true)
-    window.addEventListener(INTEGRATIONS_EVENT, open)
-    return () => window.removeEventListener(INTEGRATIONS_EVENT, open)
-  }, [])
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (
@@ -183,7 +176,7 @@ function TopBarImpl({
         <div className="relative">
           <button
             type="button"
-            title="Data (datasets, providers, import)"
+            title="Data sources (providers, datasets, import)"
             onClick={() => setDsOpen((v) => !v)}
             className={iconBtn}
           >

@@ -21,7 +21,7 @@ import { ProxyIcon, useProxyState } from './ProxyStatus'
 import { datasetSizes, listDatasets, loadDataset } from '../data/datasetStore'
 import type { DatasetInfo } from '../data/datasetStore'
 
-// ONE dialog for integrations: a card per provider API (status, connect or disconnect, what it offers) with its cached
+// ONE dialog for data sources: a card per provider API (status, connect or disconnect, what it offers) with its cached
 // datasets folded underneath, the local proxy status on top, imported files at the bottom. Nothing here is provider
 // specific: a new provider only declares registerApi (+ connect steps) and shows up as a card.
 
@@ -220,7 +220,7 @@ interface DataDialogProps {
   onClose: () => void
 }
 
-/** Centred modal: integrations (provider cards with connection and their stored datasets), proxy status, import. */
+/** Centred modal: data sources (provider cards with connection and their stored datasets), proxy status, import. */
 export function DataDialog({
   datasets,
   active,
@@ -272,12 +272,12 @@ export function DataDialog({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Integrations"
+        aria-label="Data sources"
         className="flex max-h-[80vh] w-[680px] max-w-[94vw] flex-col overflow-hidden rounded-2xl border border-[color:var(--c-border)] max-md:w-full max-md:max-w-full max-md:rounded-b-none max-md:rounded-t-2xl max-md:border-b-0 max-md:pb-[env(safe-area-inset-bottom)] bg-[color:var(--c-bg)] shadow-[0_24px_80px_color-mix(in_srgb,var(--c-scrim)_80%,transparent)]"
         onMouseDown={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-5 pb-3 pt-4 max-md:px-3 max-md:pb-2 max-md:pt-3">
-          <div className="text-base font-semibold text-[color:var(--c-fg)]">Integrations</div>
+          <div className="text-base font-semibold text-[color:var(--c-fg)]">Data sources</div>
           <button
             type="button"
             onClick={onClose}

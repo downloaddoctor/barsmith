@@ -1,9 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import type { ReactNode } from 'react'
 import type { ChartType } from '@barsmith/chart-engine'
 import { Icon } from './Icon'
 import { DataDialog, SymbolSearch } from './lazyDialogs'
-import { INTEGRATIONS_EVENT } from './AccountPanel'
 import { LayoutMenu } from './LayoutMenu'
 import { Wheel } from './Wheel'
 import { revealTheme } from '../theme/themeReveal'
@@ -72,11 +71,6 @@ export function MobileNav(p: MobileNavProps) {
   const [sheet, setSheet] = useState<Sheet>(null)
   const [search, setSearch] = useState(false)
   const [data, setData] = useState(false)
-  useEffect(() => {
-    const open = () => setData(true)
-    window.addEventListener(INTEGRATIONS_EVENT, open)
-    return () => window.removeEventListener(INTEGRATIONS_EVENT, open)
-  }, [])
   // picked fields only: this is also mounted (hidden) on laptop, so unrelated store changes must not re-render it
   const s = useStore(
     useShallow((st) => ({

@@ -3,7 +3,7 @@ import { Flow } from './ConnectFlow'
 import { Modal } from './Modal'
 import { ProviderIcon } from './ProviderIcon'
 
-/** The login popup of one broker (its own connect steps), opened from the account list and from Integrations. */
+/** The login popup of one broker (its own connect steps), opened from New account and from Data sources. */
 export function BrokerLoginModal({ id, onClose }: { id: string; onClose: () => void }) {
   const api = listApis().find((a) => a.id === id)
   if (!api?.connect) return null
