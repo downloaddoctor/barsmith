@@ -6,7 +6,7 @@ export function SeamMarker({ at, zero }: { at: number; zero: number }) {
   const floor = Math.max(zero, 0)
   const title = 'Missing candles: older saved data was added here'
   return (
-    <div className="pointer-events-none absolute bottom-0 left-0 right-[var(--price-w)] top-0 z-30 overflow-hidden">
+    <div className="pointer-events-none absolute bottom-0 left-0 right-[var(--price-w)] top-0 z-[var(--z-hud)] overflow-hidden">
       <div
         className="absolute top-0 border-l border-dashed border-[color:var(--c-accent)]"
         // ends above the icon, so it never cuts through it

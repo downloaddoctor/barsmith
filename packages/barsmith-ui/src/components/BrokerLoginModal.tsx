@@ -9,7 +9,13 @@ export function BrokerLoginModal({ id, onClose }: { id: string; onClose: () => v
   if (!api?.connect) return null
   const name = api.name ?? api.id
   return (
-    <Modal title={'Log in to ' + name} onClose={onClose} width="w-96" align="center" z="z-[120]">
+    <Modal
+      title={'Log in to ' + name}
+      onClose={onClose}
+      width="w-96"
+      align="center"
+      z="z-[var(--z-login)]"
+    >
       <div className="mb-3 flex items-center gap-3">
         <ProviderIcon id={api.id} name={name} size={36} />
         <p className="text-xs text-[color:var(--c-muted)]">

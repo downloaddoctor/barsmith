@@ -231,7 +231,7 @@ export function LabelNav({
           setCollapsed(false)
           setPicking(true)
         }}
-        className="absolute bottom-2 z-30 flex h-9 w-9 items-center justify-center rounded-md bg-[color:var(--c-bg)]/90 text-[color:var(--c-fg)] ring-1 ring-[color:var(--c-border)] hover:bg-[color:var(--c-border)] hover:text-[color:var(--c-strong)]"
+        className="absolute bottom-2 z-[var(--z-hud)] flex h-9 w-9 items-center justify-center rounded-md bg-[color:var(--c-bg)]/90 text-[color:var(--c-fg)] ring-1 ring-[color:var(--c-border)] hover:bg-[color:var(--c-border)] hover:text-[color:var(--c-strong)]"
         style={{
           right: 'calc(var(--price-w) + 32px' + (latestVisible ? ' + 44px' : '') + ')'
         }}
@@ -272,7 +272,7 @@ export function LabelNav({
       )}
       <div
         className={
-          'max-md:h-9 max-md:!py-0 max-md:!left-1 max-md:!right-[calc(var(--price-w)+0.25rem)] max-md:!translate-none absolute z-30 flex -translate-x-1/2 items-center gap-0.5 rounded-md bg-[color:var(--c-bg)]/90 px-1.5 py-1 ring-1 ring-[color:var(--c-border)] ' +
+          'max-md:h-9 max-md:!py-0 max-md:!left-1 max-md:!right-[calc(var(--price-w)+0.25rem)] max-md:!translate-none absolute z-[var(--z-hud)] flex -translate-x-1/2 items-center gap-0.5 rounded-md bg-[color:var(--c-bg)]/90 px-1.5 py-1 ring-1 ring-[color:var(--c-border)] ' +
           'max-md:mx-auto max-md:w-max ' +
           'bottom-2'
         }

@@ -110,7 +110,7 @@ export function DrawingToolbar({ d, x, y }: { d: Drawing; x: number; y: number }
   return (
     <div
       ref={barRef}
-      className="moved max-md:w-max max-md:max-w-[calc(100vw-0.5rem)] max-md:[&>span.w-px]:hidden max-md:[translate:var(--dx)_var(--dy)] max-md:[&_button]:min-h-10 max-md:[&_button]:min-w-10 max-md:!left-1 max-md:!right-auto max-md:!top-16 max-md:!bottom-auto max-md:!transform-none absolute z-[41] flex items-center gap-0.5 rounded-lg border border-[color:var(--c-border)] bg-[color:var(--c-bg)]/95 px-2 py-1 shadow-lg max-md:px-1"
+      className="moved max-md:w-max max-md:max-w-[calc(100vw-0.5rem)] max-md:[&>span.w-px]:hidden max-md:[translate:var(--dx)_var(--dy)] max-md:[&_button]:min-h-10 max-md:[&_button]:min-w-10 max-md:!left-1 max-md:!right-auto max-md:!top-16 max-md:!bottom-auto max-md:!transform-none absolute z-[var(--z-toolbar-top)] flex items-center gap-0.5 rounded-lg border border-[color:var(--c-border)] bg-[color:var(--c-bg)]/95 px-2 py-1 shadow-lg max-md:px-1"
       style={{
         left: x + off.x,
         top: y + off.y,
@@ -356,7 +356,7 @@ export function DrawingToolbar({ d, x, y }: { d: Drawing; x: number; y: number }
           phone &&
           createPortal(
             <div
-              className="fixed inset-0 z-[60] flex items-end bg-[color:var(--c-scrim)]/50"
+              className="fixed inset-0 z-[var(--z-sheet)] flex items-end bg-[color:var(--c-scrim)]/50"
               onClick={(e) => {
                 if (e.target === e.currentTarget) setMenu(null)
               }}

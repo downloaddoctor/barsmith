@@ -15,7 +15,7 @@ export function SessionGate() {
       title="Session expired"
       onClose={close}
       width="w-96"
-      z="z-[110]"
+      z="z-[var(--z-confirm)]"
       align="center"
       onCancel={close}
       onOk={() => {

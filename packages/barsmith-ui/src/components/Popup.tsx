@@ -116,7 +116,7 @@ export function Popup({ onClose, className = '', role, children, anchorRef, axis
             right: 'auto',
             bottom: 'auto',
             margin: 0,
-            zIndex: 100,
+            zIndex: 'var(--z-popup)',
             visibility: pos ? undefined : 'hidden',
             maxHeight: pos?.cap ?? (anchorRef ? '60vh' : undefined)
           }}

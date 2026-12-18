@@ -19,7 +19,7 @@ export function AlertPriceLabels({ viewport }: { viewport: Viewport }) {
         return (
           <div
             key={a.id}
-            className="alert-flash pointer-events-none absolute left-0 right-0 z-20 flex h-5 translate-y-[-50%] items-center bg-[color:var(--c-fg)] px-1.5 text-[11px] font-semibold leading-none text-[color:var(--c-bg)]"
+            className="alert-flash pointer-events-none absolute left-0 right-0 z-[var(--z-overlay)] flex h-5 translate-y-[-50%] items-center bg-[color:var(--c-fg)] px-1.5 text-[11px] font-semibold leading-none text-[color:var(--c-bg)]"
             style={{ top: (1 - frac) * 100 + '%' }}
           >
             <span className="absolute right-full top-0 flex h-5 w-5 items-center justify-center rounded-l bg-[color:var(--c-fg)] text-[color:var(--c-bg)]">
@@ -57,7 +57,7 @@ export function AlertClockButtons({ viewport }: { viewport: Viewport }) {
   const firing = useStore((s) => s.firingAlerts)
   const span = viewport.top - viewport.bottom || 1
   return (
-    <div className="pointer-events-none absolute bottom-0 right-[var(--price-w)] top-0 z-30 w-0">
+    <div className="pointer-events-none absolute bottom-0 right-[var(--price-w)] top-0 z-[var(--z-hud)] w-0">
       {alerts.map((a) => {
         if (a.symbol !== symbol || !firing.includes(a.id)) return null
         const frac = (a.price - viewport.bottom) / span
@@ -164,7 +164,7 @@ export function PriceAlertLines({ viewport }: { viewport: Viewport }) {
 
   if (!show) return null
   return (
-    <div ref={rootRef} className="pointer-events-none absolute inset-0 z-20">
+    <div ref={rootRef} className="pointer-events-none absolute inset-0 z-[var(--z-overlay)]">
       {alerts.map((a) => {
         if (a.symbol !== symbol) return null
         const frac = (a.price - viewport.bottom) / span

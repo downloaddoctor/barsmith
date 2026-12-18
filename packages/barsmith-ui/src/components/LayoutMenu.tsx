@@ -16,7 +16,9 @@ export function LayoutMenu({ block = false }: { block?: boolean }) {
   // block = full-width phone trigger: the list is portaled so the sheet cannot clip it, and dialogs sit above the sheet
   const btnRef = useRef<HTMLButtonElement>(null)
   const overlay = (node: ReactNode) =>
-    block ? createPortal(<div className="relative z-[70]">{node}</div>, document.body) : node
+    block
+      ? createPortal(<div className="relative z-[var(--z-modal)]">{node}</div>, document.body)
+      : node
   const ready = useLayouts((s) => s.ready)
   const active = useLayouts((s) => s.active)
   const list = useLayouts((s) => s.list)
@@ -67,7 +69,9 @@ export function LayoutMenu({ block = false }: { block?: boolean }) {
           onClose={() => setOpen(false)}
           anchorRef={block ? btnRef : undefined}
           width={block ? window.innerWidth - 24 : undefined}
-          className={block ? 'w-[calc(100vw-1.5rem)]' : 'end-0 top-full z-[90] mt-1 w-60'}
+          className={
+            block ? 'w-[calc(100vw-1.5rem)]' : 'end-0 top-full z-[var(--z-menu)] mt-1 w-60'
+          }
         >
           <PopupSection>Layouts</PopupSection>
           {list.map((l) =>

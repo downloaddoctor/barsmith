@@ -66,7 +66,10 @@ export function TableOverlay({ draws }: TableOverlayProps) {
           }
         }
         return (
-          <div key={ti} className={'pointer-events-none absolute inset-0 z-20 flex p-2 ' + pos}>
+          <div
+            key={ti}
+            className={'pointer-events-none absolute inset-0 z-[var(--z-overlay)] flex p-2 ' + pos}
+          >
             <div
               className="grid"
               style={{

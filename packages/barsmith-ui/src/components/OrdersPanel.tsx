@@ -164,7 +164,7 @@ function OrdersPanel({ active, onGo }: Props) {
 
   return (
     <div className="flex w-full min-w-0 flex-1 flex-col">
-      <div className="sticky top-0 z-10 bg-[color:var(--c-bg)] pb-2">
+      <div className="sticky top-0 z-[var(--z-chart-base)] bg-[color:var(--c-bg)] pb-2">
         <div className={'flex shrink-0 border-b ' + line}>
           {tabs.map(([k, label]) => (
             <button
@@ -226,7 +226,7 @@ function OrdersPanel({ active, onGo }: Props) {
               {sortMenu && (
                 <Popup
                   onClose={() => setSortMenu(false)}
-                  className="end-0 top-full z-[90] mt-1 w-40"
+                  className="end-0 top-full z-[var(--z-menu)] mt-1 w-40"
                 >
                   {SORTS.map(([k, label, icon]) => (
                     <PopupItem

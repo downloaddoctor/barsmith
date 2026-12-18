@@ -823,12 +823,12 @@ function ChartApp({ boot }: { boot: Boot }) {
       {!fullscreen && panelTitle && (
         <div
           aria-hidden="true"
-          className="fixed inset-x-0 inset-y-0 z-[44] md:hidden"
+          className="fixed inset-x-0 inset-y-0 z-[var(--z-phone-scrim)] md:hidden"
           onClick={closePanels}
         />
       )}
       {!fullscreen && panelTitle && (
-        <div className="fixed inset-x-0 bottom-[calc(55dvh+env(safe-area-inset-bottom))] z-[49] flex h-10 items-center justify-between rounded-t-2xl border-t border-[color:var(--c-border)] bg-[color:var(--c-bg)] px-3 shadow-[0_-8px_24px_rgba(0,0,0,0.35)] md:hidden">
+        <div className="fixed inset-x-0 bottom-[calc(55dvh+env(safe-area-inset-bottom))] z-[var(--z-phone-title)] flex h-10 items-center justify-between rounded-t-2xl border-t border-[color:var(--c-border)] bg-[color:var(--c-bg)] px-3 shadow-[0_-8px_24px_rgba(0,0,0,0.35)] md:hidden">
           <span className="text-sm font-semibold text-[color:var(--c-strong)]">{panelTitle}</span>
           <button
             type="button"
@@ -1037,10 +1037,10 @@ function ChartApp({ boot }: { boot: Boot }) {
                         })}
                     </>
                     <AlertEditDialog />
-                    {/* dims at once on a symbol or interval change; below the legend (z-30) */}
+                    {/* dims at once on a symbol or interval change; below the legend (--z-hud) */}
                     <div
                       aria-hidden
-                      className="pointer-events-none absolute inset-0 z-20 bg-[color:var(--c-bg)]"
+                      className="pointer-events-none absolute inset-0 z-[var(--z-overlay)] bg-[color:var(--c-bg)]"
                       style={{ opacity: pendingId ? 0.6 : 0 }}
                     />
                     <ChartLegend
@@ -1075,7 +1075,7 @@ function ChartApp({ boot }: { boot: Boot }) {
                 <>
                   {displayBars.length > 0 &&
                     viewport.right < displayBars[displayBars.length - 1].time && (
-                      <div className="absolute bottom-2 right-[calc(var(--price-w)+32px)] z-20">
+                      <div className="absolute bottom-2 right-[calc(var(--price-w)+32px)] z-[var(--z-overlay)]">
                         <button
                           type="button"
                           onClick={() => scrollLatestRef.current()}
@@ -1217,7 +1217,7 @@ function ChartApp({ boot }: { boot: Boot }) {
                   </div>
                   <CrosshairTimeLabel viewport={viewport} barSeconds={barSec} />
                 </AxisBar>
-                <div className="absolute bottom-0 right-0 z-30 flex h-6 w-[var(--price-w)] items-center justify-center gap-0.5 border-l border-t border-[color:var(--c-border)] bg-[color:var(--c-bg)]">
+                <div className="absolute bottom-0 right-0 z-[var(--z-hud)] flex h-6 w-[var(--price-w)] items-center justify-center gap-0.5 border-l border-t border-[color:var(--c-border)] bg-[color:var(--c-bg)]">
                   <button
                     type="button"
                     title={
@@ -1315,7 +1315,7 @@ function ChartApp({ boot }: { boot: Boot }) {
             It only runs the script on explicit Run; chart indicators run in ScriptIndicatorRunners. */}
         <div
           className={
-            'relative flex shrink-0 flex-col border-s border-[color:var(--c-border)] bg-[color:var(--c-bg)] max-md:fixed max-md:inset-x-0 max-md:top-auto max-md:bottom-0 max-md:z-[48] max-md:h-[calc(55dvh+env(safe-area-inset-bottom))] max-md:pb-[env(safe-area-inset-bottom)] max-md:w-full max-md:border-s-0 max-md:border-t ' +
+            'relative flex shrink-0 flex-col border-s border-[color:var(--c-border)] bg-[color:var(--c-bg)] max-md:fixed max-md:inset-x-0 max-md:top-auto max-md:bottom-0 max-md:z-[var(--z-phone-panel)] max-md:h-[calc(55dvh+env(safe-area-inset-bottom))] max-md:pb-[env(safe-area-inset-bottom)] max-md:w-full max-md:border-s-0 max-md:border-t ' +
             (fullscreen ||
             !(
               consoleOpen ||
@@ -1337,7 +1337,7 @@ function ChartApp({ boot }: { boot: Boot }) {
               aria-orientation="vertical"
               aria-label="Resize chart and editor"
               title="Drag to resize (double-click to reset)"
-              className="absolute left-0 top-0 z-20 h-full w-1.5 -translate-x-1/2 cursor-col-resize touch-none hover:bg-[color:var(--c-accent)]"
+              className="absolute left-0 top-0 z-[var(--z-overlay)] h-full w-1.5 -translate-x-1/2 cursor-col-resize touch-none hover:bg-[color:var(--c-accent)]"
               onPointerDown={(e) => {
                 consoleDragRef.current = true
                 e.currentTarget.setPointerCapture(e.pointerId)

@@ -405,3 +405,31 @@ textarea:focus-visible {
     }
   }
 }
+
+/* z-index scale: THE one place for layer order, use z-[var(--z-name)], never a bare number */
+:root {
+  --z-chart-base: 10;
+  --z-chart-line: 11;
+  --z-chart-hit: 12;
+  --z-overlay: 20;
+  --z-hud: 30;
+  --z-toolbar: 40;
+  --z-toolbar-top: 41;
+  --z-phone-scrim: 44;
+  --z-phone-sheet: 45;
+  --z-phone-nav: 46;
+  --z-phone-panel: 48;
+  --z-phone-title: 49;
+  --z-debug: 50;
+  --z-sheet: 60;
+  --z-modal: 70;
+  --z-modal-high: 80;
+  --z-menu: 90;
+  --z-field-pop: 95;
+  --z-popup: 100;
+  --z-confirm: 110;
+  --z-login: 120;
+  --z-tooltip: 300;
+  --z-top: 99999;
+  --z-guide: 42;
+}

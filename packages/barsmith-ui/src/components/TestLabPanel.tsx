@@ -90,7 +90,7 @@ export function TestLabPanel() {
       title="Did it work?"
       onClose={stop}
       width="w-96"
-      z="z-[60]"
+      z="z-[var(--z-sheet)]"
       footerLeft={
         <button type="button" className={btn} onClick={() => void play(index)}>
           Replay
@@ -117,7 +117,9 @@ export function TestLabPanel() {
           title="Show test lab"
           aria-label="Show test lab"
           onClick={() => setCollapsed(false)}
-          className={'fixed bottom-12 left-14 z-50 h-9 px-3 text-[11px] font-semibold ' + card}
+          className={
+            'fixed bottom-12 left-14 z-[var(--z-debug)] h-9 px-3 text-[11px] font-semibold ' + card
+          }
         >
           Test lab
         </button>
@@ -127,7 +129,7 @@ export function TestLabPanel() {
   return (
     <>
       {ask}
-      <div className="fixed bottom-12 left-1/2 z-50 flex -translate-x-1/2 flex-col items-center gap-1">
+      <div className="fixed bottom-12 left-1/2 z-[var(--z-debug)] flex -translate-x-1/2 flex-col items-center gap-1">
         <div className={'max-w-[420px] px-2 py-1 text-center text-[11px] ' + card}>
           {auto === 'playing' ? 'Panning back… ' : ''}
           {current.expect}

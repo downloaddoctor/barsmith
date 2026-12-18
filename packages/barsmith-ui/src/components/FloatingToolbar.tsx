@@ -64,7 +64,7 @@ export function FloatingToolbar() {
     <div
       ref={ref}
       className={
-        'fav-bar max-md:w-max max-md:[&_button]:h-10 max-md:[&_button]:w-10 max-md:[&_button]:shrink-0 absolute z-40 flex items-center gap-0.5 rounded-md border border-[color:var(--c-border)] bg-[color:var(--c-bg)]/95 px-1 py-1 shadow-lg ' +
+        'fav-bar max-md:w-max max-md:[&_button]:h-10 max-md:[&_button]:w-10 max-md:[&_button]:shrink-0 absolute z-[var(--z-toolbar)] flex items-center gap-0.5 rounded-md border border-[color:var(--c-border)] bg-[color:var(--c-bg)]/95 px-1 py-1 shadow-lg ' +
         (pos
           ? 'moved '
           : 'top-2 -translate-x-1/2 max-md:top-16 max-md:!left-1 max-md:!translate-x-0 max-md:max-w-[calc(100%-var(--price-w)-0.5rem)] max-md:overflow-x-auto no-scrollbar')
@@ -75,7 +75,7 @@ export function FloatingToolbar() {
         onStart={onGripDown}
         onMove={onGripMove}
         onEnd={onGripUp}
-        className="max-md:sticky max-md:left-0 max-md:z-10 max-md:bg-[color:var(--c-bg)]"
+        className="max-md:sticky max-md:left-0 max-md:z-[var(--z-chart-base)] max-md:bg-[color:var(--c-bg)]"
       />
       {favTools.map((id, i) => {
         const mark =

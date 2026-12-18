@@ -412,7 +412,7 @@ export function JournalEditor({ id, onBack }: { id: string; onBack: () => void }
       </div>
       {zoom !== null && entry.shots[zoom] && (
         <div
-          className="fixed inset-0 z-[80] flex flex-col items-center justify-center gap-2 bg-black/80 p-4"
+          className="fixed inset-0 z-[var(--z-modal-high)] flex flex-col items-center justify-center gap-2 bg-black/80 p-4"
           onClick={() => setZoom(null)}
         >
           <img

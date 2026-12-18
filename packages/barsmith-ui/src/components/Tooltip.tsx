@@ -161,7 +161,7 @@ export function GlobalTooltip() {
     <div
       ref={boxRef}
       role="tooltip"
-      className="menu-pop pointer-events-none fixed z-[300] flex max-w-[280px] flex-col gap-1.5 rounded-lg border border-[color:var(--c-border2)] bg-[color:var(--c-raised)] px-2.5 py-1.5 text-[11px] leading-4 text-[color:var(--c-fg)] shadow-xl"
+      className="menu-pop pointer-events-none fixed z-[var(--z-tooltip)] flex max-w-[280px] flex-col gap-1.5 rounded-lg border border-[color:var(--c-border2)] bg-[color:var(--c-raised)] px-2.5 py-1.5 text-[11px] leading-4 text-[color:var(--c-fg)] shadow-xl"
       style={{ left: pos?.x ?? 0, top: pos?.y ?? 0, visibility: pos ? 'visible' : 'hidden' }}
     >
       <div className="flex min-w-0 flex-col gap-1">

@@ -397,7 +397,7 @@ export function SubPane({
       <div
         onPointerDown={startResize}
         title="Drag to resize pane"
-        className="absolute inset-x-0 -top-1 z-30 h-2 cursor-ns-resize hover:bg-[color:var(--c-accent)]/40"
+        className="absolute inset-x-0 -top-1 z-[var(--z-hud)] h-2 cursor-ns-resize hover:bg-[color:var(--c-accent)]/40"
       />
       <SceneRegionEl
         name={plotName}
@@ -407,7 +407,7 @@ export function SubPane({
         name={priceName}
         className="pointer-events-none absolute inset-y-0 right-0 w-[var(--price-w)] border-l border-[color:var(--c-border)] bg-[color:var(--c-bg)]"
       />
-      <div className="pointer-events-none absolute inset-y-0 left-0 right-[var(--price-w)] z-[11]">
+      <div className="pointer-events-none absolute inset-y-0 left-0 right-[var(--price-w)] z-[var(--z-chart-line)]">
         <div
           ref={crossRef}
           aria-hidden="true"
@@ -420,7 +420,7 @@ export function SubPane({
       </div>
       <SubPaneLegend bars={bars} series={series} offset={offset} indId={indId} title={title} />
       <div
-        className="absolute inset-y-0 left-0 right-[var(--price-w)] z-[12] cursor-crosshair"
+        className="absolute inset-y-0 left-0 right-[var(--price-w)] z-[var(--z-chart-hit)] cursor-crosshair"
         style={{ touchAction: 'none' }}
         onPointerDown={(e) => {
           e.currentTarget.setPointerCapture(e.pointerId)
@@ -457,7 +457,7 @@ export function SubPane({
           onViewport({ ...vp, left: a - (a - vp.left) * f, right: a + (vp.right - a) * f })
         }}
       />
-      <div className="pointer-events-none absolute inset-y-0 left-0 right-[var(--price-w)] z-[11] overflow-hidden">
+      <div className="pointer-events-none absolute inset-y-0 left-0 right-[var(--price-w)] z-[var(--z-chart-line)] overflow-hidden">
         <div
           ref={hRef}
           aria-hidden="true"
@@ -472,13 +472,13 @@ export function SubPane({
         ref={tagRef}
         aria-hidden="true"
         style={{ display: 'none' }}
-        className="pointer-events-none absolute right-0 z-30 h-[18px] w-[var(--price-w)] -translate-y-1/2 items-center bg-[color:var(--c-raised)] pl-[9px] text-[11px] font-semibold text-[color:var(--c-strong)]"
+        className="pointer-events-none absolute right-0 z-[var(--z-hud)] h-[18px] w-[var(--price-w)] -translate-y-1/2 items-center bg-[color:var(--c-raised)] pl-[9px] text-[11px] font-semibold text-[color:var(--c-strong)]"
       />
       <ScenePaint z={0} paint={paintPlot} region={plotName} />
       <ScenePaint z={0} paint={paintAxis} region={priceName} />
       <div
         title="Drag or scroll to scale; double-click to reset"
-        className="absolute inset-y-0 right-0 z-20 w-[var(--price-w)] cursor-ns-resize select-none"
+        className="absolute inset-y-0 right-0 z-[var(--z-overlay)] w-[var(--price-w)] cursor-ns-resize select-none"
         style={{ touchAction: 'none' }}
         onWheel={(e) => setYz((z) => Math.min(20, Math.max(0.05, z * Math.exp(e.deltaY * 0.0012))))}
         onDoubleClick={() => setYz(1)}

@@ -242,7 +242,7 @@ function TopBarImpl({
             <>
               <Popup
                 onClose={closeMenus}
-                className="start-0 top-full z-[90] mt-1 max-h-[70vh] w-52"
+                className="start-0 top-full z-[var(--z-menu)] mt-1 max-h-[70vh] w-52"
               >
                 {(['Minutes', 'Hours', 'Days'] as const).map((g) => (
                   <div key={g}>
@@ -316,7 +316,7 @@ function TopBarImpl({
           <Icon name="chevron-down" rail="xs" />
         </button>
         {menuOpen && (
-          <Popup onClose={closeMenus} className="start-0 top-full z-[90] mt-1 w-40">
+          <Popup onClose={closeMenus} className="start-0 top-full z-[var(--z-menu)] mt-1 w-40">
             {(Object.keys(CHART_TYPE_LABELS) as ChartType[]).map((t) => (
               <PopupItem
                 key={t}
@@ -351,7 +351,7 @@ function TopBarImpl({
           <Icon name="trending-up" rail />
         </button>
         {indicatorsOpen && (
-          <Popup onClose={closeMenus} className="start-0 top-full z-[90] mt-1 w-56">
+          <Popup onClose={closeMenus} className="start-0 top-full z-[var(--z-menu)] mt-1 w-56">
             <PopupSection>Indicators</PopupSection>
             {INDICATOR_TYPES.map((t) => (
               <PopupItem

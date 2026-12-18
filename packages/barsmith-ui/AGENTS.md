@@ -89,7 +89,7 @@ components/syncUi.tsx — shared parts of SyncDialog.tsx, SyncServer.tsx and Syn
  components/ordersFormat.ts — pure formatters of OrdersPanel.tsx: stamp, r2, qty, num, money, percent, tone, sideColor, sideName, dayKey, dayTitle (report time zone ORDER_TZ)
  components/ordersUi.ts — shared class strings of OrdersPanel.tsx and PerformanceDialog.tsx: muted, fg, line, actionBtn
  components/PerformanceDialog.tsx — PerformanceDialog({data,onClose}) + Stat: total P&L, invested, value, unrealized, realized, closed trades, win rate; used by AccountPerformance in OrdersPanel.tsx
- components/Modal.tsx z-order — phone sheets z-60 < Modal default z-70 < Dropdown/DataDialog z-90 < Popup z-100 < ConfirmDialog z-110 (delete confirms sit on top)
+ components/Modal.tsx z-order — layer order = CSS vars --z-* in styles.css (chart-base < overlay < hud < toolbar < guide < phone-* < sheet < modal < menu < popup < confirm < login < tooltip); use z-[var(--z-name)], never a bare number
  src/data/datasetCodec.ts — chunk encodings used by datasetStore: pack/unpack (raw Float64 rows), packDelta/unpackDelta ('d1'), canEncode, COLS
  src/sync/syncConnect.ts — connectHub(hooks): hub connection, WebSocket first, SSE plus POST fallback, backoff, parking while another tab holds it; state and events go through hooks, no stores
  src/sync/syncConfig.ts — device sync types, SECTION_LABELS, PRIVATE_SECS and the saved identity/choices loader (load, KEY, cleanFinder); sync.ts re-exports the public names

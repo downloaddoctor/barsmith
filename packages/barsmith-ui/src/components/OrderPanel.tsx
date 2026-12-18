@@ -300,7 +300,7 @@ export function OrderPanel(p: Props) {
           {tile('BUY')}
           <span
             title="Spread: ask minus bid"
-            className="absolute left-1/2 top-2 z-10 -translate-x-1/2 rounded-md border border-[color:var(--c-border)] bg-[color:var(--c-bg)] px-2 py-0.5 font-mono text-[11px] text-[color:var(--c-strong)]"
+            className="absolute left-1/2 top-2 z-[var(--z-chart-base)] -translate-x-1/2 rounded-md border border-[color:var(--c-border)] bg-[color:var(--c-bg)] px-2 py-0.5 font-mono text-[11px] text-[color:var(--c-strong)]"
           >
             {fmt(SPREAD)}
           </span>

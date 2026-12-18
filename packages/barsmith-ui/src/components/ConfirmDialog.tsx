@@ -21,7 +21,7 @@ export function ConfirmDialog({
       title={title}
       onClose={onCancel}
       width="w-96"
-      z="z-[110]"
+      z="z-[var(--z-confirm)]"
       align="center"
       onCancel={onCancel}
       onOk={onConfirm}

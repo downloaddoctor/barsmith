@@ -300,7 +300,7 @@ export function Shortcuts({
       onClose={() => setOpen(false)}
       width="w-[46rem]"
       align="center"
-      z="z-[99999]"
+      z="z-[var(--z-top)]"
       subtitle={
         <div className="flex items-center gap-2 py-3">
           <TextField

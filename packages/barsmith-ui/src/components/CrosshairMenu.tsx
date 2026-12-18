@@ -137,7 +137,7 @@ export function CrosshairMenu({ viewport, symbol }: { viewport: Viewport; symbol
   return (
     <>
       {crosshair && frac >= 0 && frac <= 1 && (
-        <div className="pointer-events-none absolute bottom-0 right-[var(--price-w)] top-0 z-30 w-0">
+        <div className="pointer-events-none absolute bottom-0 right-[var(--price-w)] top-0 z-[var(--z-hud)] w-0">
           <div
             className="absolute right-0 -translate-y-1/2"
             style={{ top: (1 - frac) * 100 + '%' }}
@@ -161,7 +161,7 @@ export function CrosshairMenu({ viewport, symbol }: { viewport: Viewport; symbol
       {menu &&
         createPortal(
           <div
-            className="fixed z-[100]"
+            className="fixed z-[var(--z-popup)]"
             style={{ left: menu.x, top: menu.y }}
             onPointerDown={(e) => e.stopPropagation()}
           >

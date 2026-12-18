@@ -305,9 +305,9 @@ export function AlertToasts({ bars, sources, symbol, active, resetKey, onEdit }:
   const shown = many && !expanded ? toasts.slice(-1) : toasts
   const close = (id: number) => dismiss([id])
   return (
-    <div className="pointer-events-none absolute bottom-8 start-3 z-[60] flex max-h-[85%] w-64 flex-col gap-2">
+    <div className="pointer-events-none absolute bottom-8 start-3 z-[var(--z-sheet)] flex max-h-[85%] w-64 flex-col gap-2">
       {many && (
-        <div className="pointer-events-auto relative z-10 -mb-[14px] flex shrink-0 items-center justify-end gap-2 pe-2">
+        <div className="pointer-events-auto relative z-[var(--z-chart-base)] -mb-[14px] flex shrink-0 items-center justify-end gap-2 pe-2">
           <button
             type="button"
             className="flex h-7 items-center gap-1.5 rounded-full bg-[color:var(--c-bg)] px-3 text-[13px] font-medium text-[color:var(--c-fg)] shadow-lg ring-1 ring-[color:var(--c-border)] hover:bg-[color:var(--c-border)]"

@@ -30,7 +30,7 @@ export function Toolbar() {
   const drawing = tool !== 'cursor' && tool !== 'crosshair'
 
   return (
-    <div className="relative z-[40] flex w-11 shrink-0 flex-col items-center gap-0.5 border-e border-[color:var(--c-border)] bg-[color:var(--c-bg)] py-1 max-md:order-2 max-md:h-11 max-md:w-full max-md:flex-row max-md:overflow-x-auto max-md:border-e-0 max-md:border-t max-md:px-1 max-md:py-0">
+    <div className="relative z-[var(--z-toolbar)] flex w-11 shrink-0 flex-col items-center gap-0.5 border-e border-[color:var(--c-border)] bg-[color:var(--c-bg)] py-1 max-md:order-2 max-md:h-11 max-md:w-full max-md:flex-row max-md:overflow-x-auto max-md:border-e-0 max-md:border-t max-md:px-1 max-md:py-0">
       <button
         type="button"
         title={favBarHidden ? 'Show favorites bar' : 'Hide favorites bar'}
@@ -56,7 +56,7 @@ export function Toolbar() {
         </button>
         {open && (
           <>
-            <div className="absolute start-full top-0 z-40 h-9 w-2" />
+            <div className="absolute start-full top-0 z-[var(--z-toolbar)] h-9 w-2" />
             <Popup
               onClose={() => setOpen(false)}
               anchorRef={toolsRef}

@@ -80,7 +80,7 @@ export function SheetFrame({
   const sheetRef = useGrowOnly(fixed, '80dvh')
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-end bg-[color:var(--c-scrim)]/50"
+      className="fixed inset-0 z-[var(--z-sheet)] flex items-end bg-[color:var(--c-scrim)]/50"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose()
       }}

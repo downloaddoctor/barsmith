@@ -32,7 +32,7 @@ export function CrosshairPriceLabel({ viewport }: { viewport: Viewport }) {
       ref={ref}
       aria-hidden="true"
       style={{ display: 'none' }}
-      className="pointer-events-none absolute left-0 right-0 z-20 h-[18px] -translate-y-1/2 items-center bg-[color:var(--c-raised)] pl-[9px] text-[11px] font-semibold text-[color:var(--c-strong)]"
+      className="pointer-events-none absolute left-0 right-0 z-[var(--z-overlay)] h-[18px] -translate-y-1/2 items-center bg-[color:var(--c-raised)] pl-[9px] text-[11px] font-semibold text-[color:var(--c-strong)]"
     />
   )
 }
@@ -68,7 +68,7 @@ export function CrosshairTimeLabel({
       ref={ref}
       aria-hidden="true"
       style={{ display: 'none' }}
-      className="pointer-events-none absolute bottom-0.5 z-20 h-5 -translate-x-1/2 items-center whitespace-nowrap bg-[color:var(--c-raised)] px-2 text-[11px] text-[color:var(--c-strong)]"
+      className="pointer-events-none absolute bottom-0.5 z-[var(--z-overlay)] h-5 -translate-x-1/2 items-center whitespace-nowrap bg-[color:var(--c-raised)] px-2 text-[11px] text-[color:var(--c-strong)]"
     />
   )
 }

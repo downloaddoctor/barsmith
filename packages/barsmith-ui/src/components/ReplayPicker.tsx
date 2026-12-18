@@ -128,23 +128,23 @@ export function ReplayPicker({
   const coarse = window.matchMedia('(pointer: coarse)').matches
 
   return (
-    <div ref={ref} className="pointer-events-none absolute inset-0 z-30">
+    <div ref={ref} className="pointer-events-none absolute inset-0">
       <style>{CURSOR_CSS}</style>
       {hover && (
         <>
           <div
-            className="absolute bottom-0 right-0 top-0"
+            className="absolute bottom-0 right-0 top-0 z-[var(--z-overlay)]"
             style={{
               left: hover.x,
               background: 'var(--c-dim)'
             }}
           />
           <div
-            className="absolute bottom-0 top-0 z-10 bg-[color:var(--c-accent)]"
+            className="absolute bottom-0 top-0 z-[var(--z-overlay)] bg-[color:var(--c-accent)]"
             style={{ left: hover.x - 1.5, width: 3, boxShadow: '0 0 6px var(--c-accent)' }}
           />
           <div
-            className="absolute top-full z-40 flex h-6 -translate-x-1/2 items-center whitespace-nowrap bg-[color:var(--c-accent)] px-2 text-[11px] font-semibold text-[color:var(--c-on-accent)]"
+            className="absolute top-full z-[var(--z-toolbar)] flex h-6 -translate-x-1/2 items-center whitespace-nowrap bg-[color:var(--c-accent)] px-2 text-[11px] font-semibold text-[color:var(--c-on-accent)]"
             style={{ left: Math.min(Math.max(hover.x, 90), Math.max(90, width - 90)) }}
           >
             {'Re: ' + formatCrosshairTime(hover.time, 0)}

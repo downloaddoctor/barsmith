@@ -131,7 +131,7 @@ export function MobileNav(p: MobileNavProps) {
     'flex h-10 min-w-10 shrink-0 items-center justify-center gap-1 rounded-md px-2 text-sm font-semibold text-[color:var(--c-fg)] disabled:opacity-30'
   return (
     <div className="order-3 shrink-0 bg-[color:var(--c-bg)] md:hidden">
-      <div className="relative z-[46] box-content flex h-11 items-center gap-1 border-t border-[color:var(--c-border)] px-1 pb-[env(safe-area-inset-bottom)]">
+      <div className="relative z-[var(--z-phone-nav)] box-content flex h-11 items-center gap-1 border-t border-[color:var(--c-border)] px-1 pb-[env(safe-area-inset-bottom)]">
         <Wheel
           label="Watchlist symbol"
           className="min-w-0 flex-1"

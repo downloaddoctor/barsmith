@@ -252,7 +252,7 @@ export function StrategyPanel({
     i.kind === 'bool' ? (i.value === '1' || i.value === 'true' ? 'On' : 'Off') : i.value
 
   return (
-    <aside className="max-md:fixed max-md:inset-x-0 max-md:top-auto max-md:bottom-[calc(2.75rem+env(safe-area-inset-bottom))] max-md:z-[45] max-md:h-[55dvh] max-md:w-full max-md:border-s-0 max-md:border-t flex w-96 shrink-0 flex-col border-s border-[color:var(--c-border)] bg-[color:var(--c-bg)]">
+    <aside className="max-md:fixed max-md:inset-x-0 max-md:top-auto max-md:bottom-[calc(2.75rem+env(safe-area-inset-bottom))] max-md:z-[var(--z-phone-sheet)] max-md:h-[55dvh] max-md:w-full max-md:border-s-0 max-md:border-t flex w-96 shrink-0 flex-col border-s border-[color:var(--c-border)] bg-[color:var(--c-bg)]">
       <div className="truncate border-b border-[color:var(--c-border)] px-3 py-2 text-xs font-semibold text-[color:var(--c-fg)]">
         Strategy report · {meta.title}
       </div>

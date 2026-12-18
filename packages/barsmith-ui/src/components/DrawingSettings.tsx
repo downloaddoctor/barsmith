@@ -80,7 +80,10 @@ function Dialog({ src }: { src: Drawing }) {
             Template ▾
           </button>
           {menu && (
-            <Popup onClose={() => setMenu(false)} className="bottom-full start-0 z-10 mb-1 w-64">
+            <Popup
+              onClose={() => setMenu(false)}
+              className="bottom-full start-0 z-[var(--z-chart-base)] mb-1 w-64"
+            >
               {naming ? (
                 <div className="flex items-center gap-1 p-1">
                   <input

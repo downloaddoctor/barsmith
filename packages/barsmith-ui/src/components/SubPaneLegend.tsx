@@ -36,7 +36,7 @@ export function SubPaneLegend({ bars, series, offset, indId, title }: SubPaneLeg
     .filter((x) => typeof x.v === 'number' && Number.isFinite(x.v))
     .slice(0, 10) as LegendValues
   return (
-    <div className="pointer-events-none absolute left-2 top-1 z-30 select-none">
+    <div className="pointer-events-none absolute left-2 top-1 z-[var(--z-hud)] select-none">
       {indId !== undefined ? (
         <ScriptIndRow id={indId} values={values} />
       ) : (

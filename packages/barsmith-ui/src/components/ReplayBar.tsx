@@ -50,7 +50,7 @@ export function ReplayBar({ step = 60 }: { step?: number }) {
   if (!replay.active) return null
   return (
     <div
-      className="max-md:w-max max-md:[&_button]:min-h-10 max-md:[&_button]:min-w-10 absolute bottom-2 z-30 flex -translate-x-1/2 items-center gap-0.5 rounded-md bg-[color:var(--c-bg)]/90 px-1.5 py-1 ring-1 ring-[color:var(--c-border)]"
+      className="max-md:w-max max-md:[&_button]:min-h-10 max-md:[&_button]:min-w-10 absolute bottom-2 z-[var(--z-hud)] flex -translate-x-1/2 items-center gap-0.5 rounded-md bg-[color:var(--c-bg)]/90 px-1.5 py-1 ring-1 ring-[color:var(--c-border)]"
       style={{ left: 'calc(50% - var(--price-w) / 2)' }}
     >
       <button

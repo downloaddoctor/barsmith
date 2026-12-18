@@ -109,7 +109,7 @@ export function Dropdown<T extends string | number>({
       </button>
       {open && (
         <div
-          className="fixed inset-0 z-[90]"
+          className="fixed inset-0 z-[var(--z-menu)]"
           onMouseDown={(e) => {
             e.stopPropagation()
             setOpen(false)

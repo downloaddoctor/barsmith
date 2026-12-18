@@ -131,7 +131,7 @@ function Form({ alert }: { alert: PriceAlert }) {
           width="w-[420px]"
           align="center"
           growOnly
-          z="z-[70]"
+          z="z-[var(--z-modal)]"
           footerLeft={
             <button
               type="button"
@@ -220,7 +220,7 @@ function Form({ alert }: { alert: PriceAlert }) {
           width="w-[420px]"
           align="center"
           growOnly
-          z="z-[70]"
+          z="z-[var(--z-modal)]"
           footerLeft={
             <button type="button" onClick={() => setView('main')} className={GHOST_BTN}>
               ‹ Back

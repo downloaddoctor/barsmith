@@ -343,7 +343,7 @@ export function ChartCanvas({
       <div
         ref={crossVRef}
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 left-0 top-0 z-[11] w-px"
+        className="pointer-events-none absolute bottom-0 left-0 top-0 z-[var(--z-chart-line)] w-px"
         style={{
           display: 'none',
           backgroundImage: `repeating-linear-gradient(to bottom, ${settings.crosshairColor} 0 4px, transparent 4px 8px)`
@@ -352,7 +352,7 @@ export function ChartCanvas({
       <div
         ref={crossHRef}
         aria-hidden="true"
-        className="pointer-events-none absolute left-0 right-0 top-0 z-[11] h-px"
+        className="pointer-events-none absolute left-0 right-0 top-0 z-[var(--z-chart-line)] h-px"
         style={{
           display: 'none',
           backgroundImage: `repeating-linear-gradient(to right, ${settings.crosshairColor} 0 4px, transparent 4px 8px)`

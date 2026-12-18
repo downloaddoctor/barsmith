@@ -289,7 +289,7 @@ export function DateField({
         createPortal(
           <div
             ref={popRef}
-            className="fixed z-[95] rounded-lg border border-[color:var(--c-border)] bg-[color:var(--c-bg)] p-3 shadow-2xl"
+            className="fixed z-[var(--z-field-pop)] rounded-lg border border-[color:var(--c-border)] bg-[color:var(--c-bg)] p-3 shadow-2xl"
             style={{ left: pos.x, top: pos.y, width: POP_W }}
           >
             {hasDate && (

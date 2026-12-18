@@ -212,7 +212,7 @@ export function ProxyModal({ onClose }: { onClose: () => void }) {
       onClose={onClose}
       width="w-[460px]"
       align="center"
-      z="z-[80]"
+      z="z-[var(--z-modal-high)]"
       onOk={onClose}
       okLabel="Close"
     >

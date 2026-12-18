@@ -103,7 +103,7 @@ function NoteCard({
   useEffect(() => area.current?.focus(), [])
   return (
     <div
-      className="pointer-events-auto absolute bottom-12 left-3 z-40 flex w-72 max-w-[calc(100%-1.5rem)] flex-col gap-2 rounded-lg bg-[color:var(--c-bg)] p-2.5 ring-1 ring-[color:var(--c-border)] shadow-lg"
+      className="pointer-events-auto absolute bottom-12 left-3 z-[var(--z-toolbar)] flex w-72 max-w-[calc(100%-1.5rem)] flex-col gap-2 rounded-lg bg-[color:var(--c-bg)] p-2.5 ring-1 ring-[color:var(--c-border)] shadow-lg"
       onPointerDown={(e) => e.stopPropagation()}
     >
       <div className="flex items-center gap-1.5 text-[11px] text-[color:var(--c-muted)]">
@@ -283,7 +283,7 @@ export function ChartNotes({
     formatCrosshairTime(n.at ?? n.time, 0) + ' · ' + formatPrice(n.price)
 
   return (
-    <div className="pointer-events-none absolute inset-y-0 left-0 right-[var(--price-w)] z-20 overflow-hidden">
+    <div className="pointer-events-none absolute inset-y-0 left-0 right-[var(--price-w)] z-[var(--z-overlay)] overflow-hidden">
       {visible.map((n: ChartNote) => {
         const p = pos(n)
         if (p.x < -2 || p.x > 102 || p.y < -2 || p.y > 102) return null

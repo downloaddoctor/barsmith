@@ -625,7 +625,7 @@ function TradeLinesView({
   const hit = 'pointer-events-auto absolute touch-none select-none '
 
   return (
-    <div ref={rootRef} className="pointer-events-none absolute inset-0 z-20">
+    <div ref={rootRef} className="pointer-events-none absolute inset-0 z-[var(--z-overlay)]">
       {ask && (
         <ConfirmDialog
           title={ask.title}

@@ -70,7 +70,7 @@ export function HistoryEndMarker({
   const showDino = zero <= 1
   const floor = Math.max(zero, 0)
   return (
-    <div className="pointer-events-none absolute bottom-0 left-0 right-[var(--price-w)] top-0 z-30 overflow-hidden">
+    <div className="pointer-events-none absolute bottom-0 left-0 right-[var(--price-w)] top-0 z-[var(--z-hud)] overflow-hidden">
       {showDino && (
         <button
           type="button"

@@ -96,7 +96,7 @@ export function TradeMenu({ onIntegrations }: { onIntegrations: () => void }) {
         </button>
       </div>
       {open && (
-        <Popup onClose={close} className="end-0 top-full z-[90] mt-1 w-64">
+        <Popup onClose={close} className="end-0 top-full z-[var(--z-menu)] mt-1 w-64">
           <div className="m-1 space-y-2 rounded-lg bg-[color:var(--c-raised)] p-2.5">
             <div className="flex items-center gap-1.5 text-[11px] text-[color:var(--c-fg2)]">
               <span

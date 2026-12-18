@@ -120,7 +120,7 @@ export function LegendRow({
             <Icon name="eye-off" size={14} />
           </span>
         )}
-        <span className="absolute left-0 top-0 z-10 hidden h-full items-center gap-2 rounded-md bg-[color:var(--c-bg)] px-1 ring-1 ring-[color:var(--c-border)] group-hover:flex max-md:group-focus-within:flex">
+        <span className="absolute left-0 top-0 z-[var(--z-chart-base)] hidden h-full items-center gap-2 rounded-md bg-[color:var(--c-bg)] px-1 ring-1 ring-[color:var(--c-border)] group-hover:flex max-md:group-focus-within:flex">
           {head}
           <span className="flex items-center gap-0.5">
             <button

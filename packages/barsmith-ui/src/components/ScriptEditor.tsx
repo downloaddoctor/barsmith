@@ -341,7 +341,7 @@ export function ScriptEditor({ value, onChange, onRun }: ScriptEditorProps) {
           />
           {sig && (
             <div
-              className="pointer-events-none absolute z-20 w-max overflow-hidden text-ellipsis whitespace-nowrap rounded-md border border-[color:var(--c-border)] bg-[color:var(--c-bg)] px-2 py-0.5 font-mono text-[11px] text-[color:var(--c-fg2)] shadow-lg"
+              className="pointer-events-none absolute z-[var(--z-overlay)] w-max overflow-hidden text-ellipsis whitespace-nowrap rounded-md border border-[color:var(--c-border)] bg-[color:var(--c-bg)] px-2 py-0.5 font-mono text-[11px] text-[color:var(--c-fg2)] shadow-lg"
               style={{
                 left: (() => {
                   const ai = Math.max(0, Math.min(sig.arg, sig.params.length - 1))
@@ -381,7 +381,8 @@ export function ScriptEditor({ value, onChange, onRun }: ScriptEditorProps) {
             <div
               role="listbox"
               className={
-                'absolute z-20 w-max min-w-[14rem] max-w-[90vw] font-mono text-[11px] ' + MENU_PANEL
+                'absolute z-[var(--z-overlay)] w-max min-w-[14rem] max-w-[90vw] font-mono text-[11px] ' +
+                MENU_PANEL
               }
               style={{
                 left: Math.max(0, Math.min(PAD + popup.col * charW - scroll.left, viewW - 260)),

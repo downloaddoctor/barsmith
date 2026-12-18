@@ -750,7 +750,7 @@ export function DrawingOverlay({ viewport, bars }: { bars: Bar[]; viewport: View
             }
             if (e.key === 'Escape') setEditingId(null)
           }}
-          className="absolute z-10 w-40 rounded-md border border-[color:var(--c-accent)] bg-[color:var(--c-bg)] px-2 py-1 text-xs text-[color:var(--c-fg)] outline-none"
+          className="absolute z-[var(--z-chart-base)] w-40 rounded-md border border-[color:var(--c-accent)] bg-[color:var(--c-bg)] px-2 py-1 text-xs text-[color:var(--c-fg)] outline-none"
           style={{
             left: editPos.x,
             top: editPos.y,

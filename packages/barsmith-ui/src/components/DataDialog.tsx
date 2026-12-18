@@ -266,7 +266,7 @@ export function DataDialog({
 
   return (
     <div
-      className="fixed inset-0 z-[90] flex items-start justify-center bg-[color:var(--c-scrim)]/70 pt-[8vh] backdrop-blur-[2px] max-md:items-end max-md:pt-0"
+      className="fixed inset-0 z-[var(--z-menu)] flex items-start justify-center bg-[color:var(--c-scrim)]/70 pt-[8vh] backdrop-blur-[2px] max-md:items-end max-md:pt-0"
       onMouseDown={onClose}
     >
       <div

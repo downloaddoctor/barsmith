@@ -286,7 +286,7 @@ export function TradeWidget({ symbol, dock }: { symbol: string; dock?: HTMLEleme
 
   return (
     <div
-      className="pointer-events-none absolute inset-0 z-30"
+      className="pointer-events-none absolute inset-0 z-[var(--z-hud)]"
       onPointerDown={(e) => e.stopPropagation()}
     >
       {!ticket && live && hasExtras && (

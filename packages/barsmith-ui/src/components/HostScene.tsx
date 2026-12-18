@@ -11,7 +11,7 @@ import { SceneCanvas } from './SceneCanvas'
 export function HostScene({ children }: { children: ReactNode }) {
   const dragging = useStore((s) => s.drawingDrag)
   return (
-    <SceneCanvas host top={dragging} className="z-10">
+    <SceneCanvas host top={dragging} className="z-[var(--z-chart-base)]">
       {children}
     </SceneCanvas>
   )

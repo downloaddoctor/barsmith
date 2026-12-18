@@ -260,7 +260,7 @@ export function ChartLegend({
   const showConsole = hasScript && !consoleInPane
 
   return (
-    <div className="pointer-events-none absolute left-2 top-1 z-30 flex flex-col gap-0.5 select-none">
+    <div className="pointer-events-none absolute left-2 top-1 z-[var(--z-hud)] flex flex-col gap-0.5 select-none">
       <div className="flex flex-col gap-0">
         <LegendHeader
           symbol={symbol}
