@@ -2,13 +2,12 @@ import { Modal } from './Modal'
 import { pnlOf } from '../trading/tradingLayer'
 import type { AccountData } from '../trading/accountTypes'
 import { money, num, percent, r2, tone } from './ordersFormat'
-import { muted, fg } from './ordersUi'
 
 export function Stat({ label, value, color }: { label: string; value: string; color?: string }) {
   return (
     <div className="min-w-0">
-      <div className={'text-[11px] ' + muted}>{label}</div>
-      <div className={'truncate font-mono text-xs ' + fg} style={color ? { color } : undefined}>
+      <div className={'text-[11px] text-muted'}>{label}</div>
+      <div className={'truncate font-mono text-xs text-fg'} style={color ? { color } : undefined}>
         {value}
       </div>
     </div>
@@ -35,7 +34,7 @@ export function PerformanceDialog({ data, onClose }: { data: AccountData; onClos
   const rate = data.closed.length ? (wins / data.closed.length) * 100 : 0
   return (
     <Modal title="Performance" onClose={onClose} onCancel={onClose} width="w-80" align="center">
-      <div className={'text-[11px] ' + muted}>Total P&L</div>
+      <div className={'text-[11px] text-muted'}>Total P&L</div>
       <div className="truncate font-mono text-2xl font-semibold" style={{ color: tone(total) }}>
         {waiting ? '...' : money(total)}
       </div>

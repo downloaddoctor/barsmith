@@ -23,7 +23,7 @@ scripts/
  mcp-bridge.cjs — HTTP/SSE on 127.0.0.1:$BARSMITH_PORT (default 7391), token $BARSMITH_TOKEN or random (printed on stderr), Origin check ($BARSMITH_ORIGINS adds origins); POST /result returns answers; no app connected = error
  mcp-call.cjs — manual driver: launches the relay, waits for the tab, calls a sample tool sequence
  gen-icon-data.mjs — build-time: lucide-static → packages/barsmith-ui/src/components/iconData.ts
- gen-icons.mjs — manual: node scripts/gen-icons.mjs writes the logo (icon.svg + icon-192/512.png + icon-maskable-512.png full-bleed) from analytic shapes (white tile, thick black rising arrow; maskable = arrow scaled to 70% on a full-bleed tile); not part of build; the TopBar brand mark is NOT this file but an inline SVG using var(--c-bg) tile + var(--c-accent) arrow, so it follows the theme
+ gen-icons.mjs — manual: node scripts/gen-icons.mjs writes the logo (icon.svg + icon-192/512.png + icon-maskable-512.png full-bleed) from analytic shapes (white tile, thick black rising arrow; maskable = arrow scaled to 70% on a full-bleed tile); not part of build; the TopBar brand mark is NOT this file but an inline SVG using var(--color-bg) tile + var(--color(--color-accent) arrow, so it follows the theme
  run-script.cjs — manual: node scripts/run-script.cjs <file> [bars=300] runs one SmithScript/Pine file through .smoke and prints series/draws/bgcolors counts or the error (run pnpm test:lang first)
  inject-sw-assets.mjs — post-build injects hashed asset list into dist/sw.js
  fetch-yahoo.mjs — manual: node scripts/fetch-yahoo.mjs [name=symbol ...] (default btcusd=BTC-USD ethusd=ETH-USD gold=GC=F) → .barsmith/<name>-1m.json (gitignored personal samples; import through the app) as [time,o,h,l,c,v][]; 1m, last ~29 days

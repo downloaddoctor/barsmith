@@ -249,6 +249,11 @@ textarea:focus-visible {
   @apply h-9 rounded-md border border-border px-3 text-xs text-fg hover:border-border2 hover:bg-border disabled:opacity-40;
 }
 
+/* the compact ghost button of the orders panel */
+@utility action-btn {
+  @apply ghost-btn h-7! shrink-0 font-semibold;
+}
+
 .op-check {
   appearance: none;
   display: inline-grid;

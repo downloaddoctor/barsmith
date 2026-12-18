@@ -27,7 +27,6 @@ import {
   dayKey,
   dayTitle
 } from './ordersFormat'
-import { muted, fg, line, actionBtn } from './ordersUi'
 import { PerformanceDialog } from './PerformanceDialog'
 
 type Tab = 'open' | 'pending' | 'closed'
@@ -165,7 +164,7 @@ function OrdersPanel({ active, onGo }: Props) {
   return (
     <div className="flex w-full min-w-0 flex-1 flex-col">
       <div className="sticky top-0 z-[var(--z-chart-base)] bg-bg pb-2">
-        <div className={'flex shrink-0 border-b ' + line}>
+        <div className={'flex shrink-0 border-b border-border'}>
           {tabs.map(([k, label]) => (
             <button
               key={k}
@@ -179,7 +178,7 @@ function OrdersPanel({ active, onGo }: Props) {
                 'flex-1 border-b-2 py-2 text-sm font-medium ' +
                 (tab === k
                   ? 'border-strong text-strong'
-                  : 'border-transparent hover:text-fg ' + muted)
+                  : 'border-transparent hover:text-fg text-muted')
               }
             >
               {label}
@@ -195,7 +194,9 @@ function OrdersPanel({ active, onGo }: Props) {
               <Icon
                 name="search"
                 size={14}
-                className={'pointer-events-none absolute start-2 top-1/2 -translate-y-1/2 ' + muted}
+                className={
+                  'pointer-events-none absolute start-2 top-1/2 -translate-y-1/2 text-muted'
+                }
               />
               <TextField
                 dense
@@ -214,7 +215,7 @@ function OrdersPanel({ active, onGo }: Props) {
                 aria-haspopup="menu"
                 aria-expanded={sortMenu}
                 onClick={() => setSortMenu((v) => !v)}
-                className={'icon-btn h-7 w-7 border ' + line + ' ' + fg}
+                className={'icon-btn h-7 w-7 border border-border text-fg'}
               >
                 <Icon name={sortIcon} size={14} />
               </button>
@@ -245,7 +246,7 @@ function OrdersPanel({ active, onGo }: Props) {
                   : 'Descending, click for ascending'
               }
               onClick={flipSort}
-              className={'icon-btn h-7 w-7 shrink-0 border ' + line + ' ' + fg}
+              className={'icon-btn h-7 w-7 shrink-0 border border-border text-fg'}
             >
               <Icon
                 name={sort.dir === 1 ? 'arrow-up-narrow-wide' : 'arrow-down-wide-narrow'}
@@ -259,7 +260,7 @@ function OrdersPanel({ active, onGo }: Props) {
       <div className="flex flex-col gap-2">
         {tab === 'open' && data.open.length > 0 && (
           <div className="flex items-baseline justify-between px-1 text-xs">
-            <span className={muted}>Total P/L</span>
+            <span className="text-muted">Total P/L</span>
             <span className="font-mono text-sm font-semibold" style={{ color: tone(floating) }}>
               {ready ? money(floating) : '...'}
             </span>
@@ -302,9 +303,9 @@ function OrdersPanel({ active, onGo }: Props) {
               }}
               pinned={
                 data.closeAt && p.sym === active ? (
-                  <div className={'border-t px-3 pb-3 pt-2 ' + line}>
+                  <div className={'border-t px-3 pb-3 pt-2 border-border'}>
                     <div className="mb-1 flex items-center justify-between text-[11px]">
-                      <span className={muted}>Close position at</span>
+                      <span className="text-muted">Close position at</span>
                       <span
                         className="truncate font-mono"
                         style={{ color: proj === null ? undefined : tone(proj) }}
@@ -331,7 +332,7 @@ function OrdersPanel({ active, onGo }: Props) {
                           data.closeAt?.(p, typed)
                           setPx((c) => ({ ...c, [p.sym]: '' }))
                         }}
-                        className={actionBtn}
+                        className="action-btn"
                       >
                         Close
                       </button>
@@ -342,15 +343,17 @@ function OrdersPanel({ active, onGo }: Props) {
             >
               {(p.note || data.closeNow) && (
                 <div
-                  className={'flex items-center justify-between gap-2 border-t px-3 py-2 ' + line}
+                  className={
+                    'flex items-center justify-between gap-2 border-t px-3 py-2 border-border'
+                  }
                 >
-                  <span className={'text-[11px] ' + muted}>{p.note}</span>
+                  <span className={'text-[11px] text-muted'}>{p.note}</span>
                   {data.closeNow && (
                     <button
                       type="button"
                       disabled={p.ltp === null}
                       onClick={() => (data.confirmCancel ? setClosing(p) : data.closeNow?.(p))}
-                      className={actionBtn}
+                      className="action-btn"
                     >
                       Close position
                     </button>
@@ -369,12 +372,11 @@ function OrdersPanel({ active, onGo }: Props) {
                     title={'Go to ' + p.name + ' ' + stamp(o.time)}
                     onClick={() => go(o)}
                     className={
-                      'block w-full border-t px-3 py-2 text-start font-mono text-[11px] hover:bg-border ' +
-                      line
+                      'block w-full border-t border-border px-3 py-2 text-start font-mono text-[11px] hover:bg-border'
                     }
                   >
                     <span className="flex justify-between gap-2">
-                      <span className={'min-w-0 truncate ' + fg}>
+                      <span className={'min-w-0 truncate text-fg'}>
                         <span className="font-semibold" style={{ color: sideColor(o.side) }}>
                           {sideName(o.side)}
                         </span>{' '}
@@ -388,7 +390,7 @@ function OrdersPanel({ active, onGo }: Props) {
                         {gain === null ? '' : money(gain)}
                       </span>
                     </span>
-                    <span className={'block ' + muted}>
+                    <span className={'block text-muted'}>
                       {stamp(o.time)}
                       {o.manual && (
                         <span
@@ -428,18 +430,18 @@ function OrdersPanel({ active, onGo }: Props) {
             footLeft={o.detail}
           >
             {o.log && o.log.length > 0 && <Timeline events={o.log} />}
-            <div className={'flex justify-end gap-2 border-t px-3 py-2 ' + line}>
+            <div className={'flex justify-end gap-2 border-t px-3 py-2 border-border'}>
               <button
                 type="button"
                 onClick={() => goTo(o.sym, o.side ?? 'BUY', 0, o.price ?? 0, 0)}
-                className={actionBtn}
+                className="action-btn"
               >
                 Open chart
               </button>
               <button
                 type="button"
                 onClick={() => (data.confirmCancel ? setCancel(o) : void drop(o))}
-                className={actionBtn}
+                className="action-btn"
               >
                 Cancel order
               </button>
@@ -449,7 +451,7 @@ function OrdersPanel({ active, onGo }: Props) {
         {days.map((g) => (
           <div key={g.key} className="flex shrink-0 flex-col gap-2">
             <div className="flex items-baseline justify-between gap-2 px-1 pt-1 text-xs">
-              <span className={'min-w-0 truncate ' + muted}>{dayTitle(g.key)}</span>
+              <span className={'min-w-0 truncate text-muted'}>{dayTitle(g.key)}</span>
               <span className="shrink-0 font-mono font-semibold" style={{ color: tone(g.pnl) }}>
                 {money(g.pnl)}
               </span>
@@ -501,7 +503,7 @@ function OrdersPanel({ active, onGo }: Props) {
           </div>
         ))}
         {shown === 0 && (
-          <p className={'py-6 text-center text-sm ' + muted}>
+          <p className={'py-6 text-center text-sm text-muted'}>
             {data.loading
               ? 'Loading...'
               : data.open.length + data.pending.length + data.closed.length === 0
@@ -526,7 +528,7 @@ function OrdersPanel({ active, onGo }: Props) {
           width="w-80"
           align="center"
         >
-          <p className={'text-sm ' + fg}>
+          <p className={'text-sm text-fg'}>
             Close {qty(closing.net)} {closing.name} at market?
           </p>
         </Modal>
@@ -542,7 +544,7 @@ function OrdersPanel({ active, onGo }: Props) {
           width="w-80"
           align="center"
         >
-          <p className={'text-sm ' + fg}>
+          <p className={'text-sm text-fg'}>
             {cancel.name} · {cancel.side} {cancel.text}
           </p>
         </Modal>
