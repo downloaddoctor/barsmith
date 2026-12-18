@@ -26,10 +26,11 @@
     "test:adapters": "node scripts/check-adapters.cjs",
     "test:store": "node scripts/check-datastore.cjs",
     "test:examples": "node scripts/check-examples.cjs",
+    "test:geometry": "node scripts/check-geometry.cjs",
     "test:mcp": "node scripts/check-mcp.cjs",
     "test:sync": "node scripts/check-sync.cjs",
     "test:arch": "node scripts/check-arch.cjs && node scripts/check-docs.cjs",
-    "test": "pnpm check:ui && pnpm test:arch && pnpm test:adapters && pnpm test:lang && pnpm test:store && pnpm test:examples && pnpm test:mcp && pnpm test:sync && pnpm format:check",
+    "test": "pnpm check:ui && pnpm test:arch && pnpm test:adapters && pnpm test:lang && pnpm test:store && pnpm test:geometry && pnpm test:examples && pnpm test:mcp && pnpm test:sync && pnpm format:check",
     "test:lang": "pnpm --filter @barsmith/ui exec tsc ../smithscript-lang/src/__smoke__.ts --outDir ../../.smoke --module commonjs --target ES2022 --moduleResolution node --skipLibCheck --esModuleInterop && node .smoke/__smoke__.js"
   },
   "devDependencies": {

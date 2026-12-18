@@ -67,6 +67,7 @@ host OS — Windows; use \ paths; prefer single commands over && chains in cmd r
 build — pnpm build → dist/ (vite outDir ../dist; base './' so file:// works); icon generation removed from build
 test:adapters — scripts/check-adapters.cjs builds barsmith-data-adapters into .smoke-da/ (gitignored) and checks parse/export/gaps/merge
 test:lang — root script compiles & runs smithscript-lang smoke test; expects plots [1,3,6,10,15]
+test:geometry — scripts/check-geometry.cjs compiles components/drawing/geometry.ts into .smoke-geo/ (gitignored) and checks hit-test helpers and that rect/channel interiors are far from their lines
 test:examples — node scripts/check-examples.cjs (prints failures + summary; VERBOSE env = per-script OK); pnpm format runs --log-level warn; runs docs/examples/*.ops and docs/tests/*.ops at 300 and 5000 bars; imports .smoke build, so run test:lang first
 dev — pnpm dev → vite http://localhost:5173
 format — prettier (singleQuote, no semi, LF) via pnpm format; editorconfig + .vscode/settings.json enforce LF
@@ -82,8 +83,8 @@ dist emits no sourcemaps
 SW never precaches anything outside its own PRECACHE list
 
 ## TESTING
-pnpm test — full gate: check:ui, test:arch (cycles, module edges, AGENTS.md path drift), test:adapters, test:lang, test:store, test:examples, test:mcp, test:sync, format:check
-focused — touch data-adapters → test:adapters; smithscript-lang or docs/*.ops → test:lang then test:examples; src/data/datasetStore or bars/barRepo → test:store; scripts/mcp-* or ui/mcp → test:mcp; ui/syncHub.ts → node scripts/gen-sync-hub.mjs, then test:sync (runs the generated scripts/sync-hub.cjs); any import move → test:arch + check:ui
+pnpm test — full gate: check:ui, test:arch (cycles, module edges, AGENTS.md path drift), test:adapters, test:lang, test:store, test:geometry, test:examples, test:mcp, test:sync, format:check
+focused — touch components/drawing/geometry.ts → test:geometry; touch data-adapters → test:adapters; smithscript-lang or docs/*.ops → test:lang then test:examples; src/data/datasetStore or bars/barRepo → test:store; scripts/mcp-* or ui/mcp → test:mcp; ui/syncHub.ts → node scripts/gen-sync-hub.mjs, then test:sync (runs the generated scripts/sync-hub.cjs); any import move → test:arch + check:ui
 after moving or renaming a file — grep the old path in packages/*/AGENTS.md and docs/; test:arch fails on stale src/... paths
 new ui folder — add it to docs/architecture/modules.json with its allow list, else test:arch reports an unknown module edge
 # known debt — packages/barsmith-ui/src/App.tsx (~1430 lines) is one ChartApp function with shared refs; split only with the viewport, data and script-anchor refs moved together into a hook, never by line count

@@ -160,8 +160,8 @@ export function LegendRow({
                 className={btn}
                 title={
                   alertsOff
-                    ? 'Indicator alerts off for this symbol (click to enable)'
-                    : 'Indicator alerts on for this symbol, even when it is not open (click to disable)'
+                    ? 'Alerts show on this chart only. Click to also alert while this symbol is not open'
+                    : 'Alerts show on this chart and also while this symbol is not open (click to stop the background alerts)'
                 }
                 aria-label="Toggle alerts"
                 onClick={onAlerts}

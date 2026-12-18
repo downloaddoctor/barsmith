@@ -2,6 +2,7 @@ node_modules/
 dist/
 .smoke/
 .smoke-bt/
+.smoke-geo/
 .smoke-da/
 coverage/
 *.log

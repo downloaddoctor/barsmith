@@ -6,11 +6,18 @@ export interface ScriptBundle {
   versions: ScriptVersion[]
 }
 
-const isDef = (s: any): s is ScriptDef =>
-  !!s && typeof s.id === 'string' && typeof s.title === 'string' && typeof s.source === 'string'
+const isDef = (s: unknown): s is ScriptDef => {
+  const o = s as Partial<ScriptDef> | null
+  return (
+    !!o && typeof o.id === 'string' && typeof o.title === 'string' && typeof o.source === 'string'
+  )
+}
 
-const isVersion = (v: any): v is ScriptVersion =>
-  isDef(v) && typeof (v as any).time === 'number' && typeof (v as any).scriptId === 'string'
+const isVersion = (v: unknown): v is ScriptVersion => {
+  if (!isDef(v)) return false
+  const o = v as ScriptDef & { time?: unknown; scriptId?: unknown }
+  return typeof o.time === 'number' && typeof o.scriptId === 'string'
+}
 
 /** Reads an exported file, or the pre-rename console backup ({versions, local}). */
 export function parseBundle(text: string): ScriptBundle {

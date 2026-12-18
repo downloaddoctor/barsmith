@@ -60,6 +60,8 @@ export default defineConfig(({ mode }) => {
             if (id.includes('node_modules/react') || id.includes('node_modules/scheduler')) {
               return 'react'
             }
+            if (id.includes('barsmith-chart-engine')) return 'chart-engine'
+            if (id.includes('barsmith-data-adapters')) return 'data-adapters'
           }
         }
       }
