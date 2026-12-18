@@ -36,14 +36,14 @@ export function ProviderIcon({ id, name, size = 28 }: { id: string; name: string
         width={size}
         height={size}
         onError={() => setFailed(true)}
-        className="shrink-0 rounded-full"
+        className="shrink-0 rounded-full object-cover"
       />
     )
   }
   return (
     <span
       title={name}
-      className="flex shrink-0 items-center justify-center rounded-md"
+      className="flex shrink-0 items-center justify-center rounded-full"
       style={{
         width: size,
         height: size,

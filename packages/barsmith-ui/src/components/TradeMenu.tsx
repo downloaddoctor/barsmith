@@ -2,12 +2,14 @@ import { useState } from 'react'
 import { brokerName as nameOf, pickBroker, useTrading } from '../trading/trading'
 import { AccountScope, useAccount, useActiveKind } from '../trading/tradingLayer'
 import { Icon } from './Icon'
+import { ProviderIcon } from './ProviderIcon'
 import { Popup, PopupDivider, PopupItem, PopupSection } from './Popup'
 import { NewAccountFlow } from './NewAccountFlow'
 import { useAccountItems } from './useAccountItems'
 import { useAccountRows } from './useAccountRows'
 
-const brokerName = () => nameOf(pickBroker(useTrading.getState().broker))
+const brokerId = () => pickBroker(useTrading.getState().broker)
+const brokerName = () => nameOf(brokerId())
 const fmt = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 2 })
 
 const badge = (letter: string, tone: string, size: string) => (
@@ -93,10 +95,10 @@ export function TradeMenu() {
         onClick={() => setOpen((v) => !v)}
         className="flex h-7 items-center gap-1.5 rounded-md bg-raised pl-1 pr-2 text-xs transition-colors hover:bg-border"
       >
-        {badge(
-          live ? brokerName()[0] : 'D',
-          live ? 'var(--color-up)' : 'var(--color-accent)',
-          'h-5 w-5'
+        {live && brokerId() ? (
+          <ProviderIcon id={brokerId() as string} name={brokerName()} size={20} />
+        ) : (
+          badge('D', 'var(--color-accent)', 'h-5 w-5')
         )}
         <span className="max-w-24 truncate font-semibold text-strong max-xl:hidden">{name}</span>
         <AccountScope kind={live ? 'live' : 'paper'}>

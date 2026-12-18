@@ -12,6 +12,7 @@ import { DEFAULTS, useTradeSettings } from '../trading/tradeSettings'
 export interface AccountRow {
   id: string
   kind: 'demo' | 'real' | 'imported'
+  broker?: string
   name: string
   sub: string
   // last known figure of an account that is not shown
@@ -91,6 +92,7 @@ export function useAccountRows(open: boolean): AccountRow[] {
     rows.push({
       id: 'real:' + a.id,
       kind: 'real',
+      broker: a.broker,
       name: a.label,
       sub: 'Real · ' + brokerName(a.broker),
       value: cash[a.id],

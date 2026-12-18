@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Icon } from './Icon'
 import { Modal } from './Modal'
 import { PopupItem } from './Popup'
+import { ProviderIcon } from './ProviderIcon'
 import { amount } from './TradeCard'
 import { TradeSettingsDialog } from './TradeSettingsDialog'
 import type { AccountRow } from './useAccountRows'
@@ -45,7 +46,11 @@ export function useAccountItems(rows: AccountRow[], close: () => void, shown?: n
               (r.active ? 'bg-accent text-on-accent' : 'bg-raised text-fg')
             }
           >
-            {r.name.slice(0, 1).toUpperCase()}
+            {r.broker ? (
+              <ProviderIcon id={r.broker} name={r.name} size={28} />
+            ) : (
+              r.name.slice(0, 1).toUpperCase()
+            )}
           </span>
         }
         onClick={pick(r.select)}
