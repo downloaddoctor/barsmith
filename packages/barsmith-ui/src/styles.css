@@ -239,6 +239,11 @@ textarea:focus-visible {
   box-shadow: 0 8px 24px color-mix(in srgb, var(--color-scrim) 35%, transparent);
 }
 
+/* THE square icon button: centred glyph, rounded, border-coloured hover; size and text colour stay on the element */
+@utility icon-btn {
+  @apply flex items-center justify-center rounded-md hover:bg-border;
+}
+
 .op-check {
   appearance: none;
   display: inline-grid;

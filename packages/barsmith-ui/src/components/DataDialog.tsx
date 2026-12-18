@@ -429,7 +429,7 @@ export function DataDialog({
                               onDelete(d.name)
                               inputRef.current?.focus()
                             }}
-                            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted hover:bg-bg hover:text-down max-md:ms-auto max-md:h-9 max-md:w-9 max-md:border max-md:border-border"
+                            className="icon-btn h-7 w-7 shrink-0 text-muted hover:bg-bg! hover:text-down max-md:ms-auto max-md:h-9 max-md:w-9 max-md:border max-md:border-border"
                           >
                             <Icon name="trash-2" size={14} />
                           </button>

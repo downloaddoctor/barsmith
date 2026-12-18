@@ -154,7 +154,7 @@ function Cmd({ text }: { text: string }) {
       <button
         type="button"
         title="Copy"
-        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md hover:bg-border"
+        className="icon-btn h-6 w-6 shrink-0"
         onClick={() => {
           void navigator.clipboard?.writeText(text)
           setDone(true)

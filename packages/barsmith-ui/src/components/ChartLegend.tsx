@@ -301,7 +301,7 @@ export function ChartLegend({
           title={collapsed ? 'Show indicators' : 'Hide indicators'}
           aria-label={collapsed ? 'Show indicators' : 'Hide indicators'}
           onClick={() => setCollapsed((v) => !v)}
-          className="pointer-events-auto flex h-5 w-8 items-center justify-center rounded-md border border-border bg-bg/70 text-fg2 hover:bg-border hover:text-strong"
+          className="pointer-events-auto icon-btn h-5 w-8 border border-border bg-bg/70 text-fg2 hover:text-strong"
         >
           <Icon
             name="chevron-up"

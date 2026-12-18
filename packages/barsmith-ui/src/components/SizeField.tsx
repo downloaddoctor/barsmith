@@ -172,7 +172,7 @@ export function SizeField(p: Props) {
             setAlt(primary)
             setText(null)
           }}
-          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted hover:bg-border hover:text-strong"
+          className="icon-btn h-7 w-7 shrink-0 text-muted hover:text-strong"
         >
           <Icon name="arrow-left-right" size={16} />
         </button>

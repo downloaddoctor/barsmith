@@ -96,7 +96,7 @@ export function SheetFrame({
             type="button"
             aria-label="Close"
             onClick={onClose}
-            className="flex h-9 w-9 items-center justify-center rounded-md text-fg2 hover:bg-border hover:text-strong"
+            className="icon-btn h-9 w-9 text-fg2 hover:text-strong"
           >
             ✕
           </button>

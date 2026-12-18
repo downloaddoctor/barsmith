@@ -43,7 +43,7 @@ export function WatchAlerts() {
                 title="Enable on another symbol"
                 aria-label="Enable on another symbol"
                 onClick={() => setAdding(ind.id)}
-                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-muted hover:bg-border hover:text-strong"
+                className="icon-btn h-6 w-6 shrink-0 text-muted hover:text-strong"
               >
                 <Icon name="plus" size={14} />
               </button>

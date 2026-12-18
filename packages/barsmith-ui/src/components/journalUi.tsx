@@ -6,9 +6,7 @@ import type { JournalKind, Outcome } from '../workspace/journalStore'
 export const muted = 'text-muted'
 export const field = fieldCls(true) + ' w-full'
 export const area = areaCls(true) + ' w-full'
-export const iconBtn =
-  'flex h-6 w-6 shrink-0 items-center justify-center rounded-md hover:bg-border hover:text-strong ' +
-  muted
+export const iconBtn = 'icon-btn h-6 w-6 shrink-0 hover:text-strong ' + muted
 export const tool =
   'flex h-6 min-w-6 items-center justify-center rounded px-1.5 text-xs font-semibold hover:bg-border hover:text-strong ' +
   muted

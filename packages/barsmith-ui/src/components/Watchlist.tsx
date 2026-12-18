@@ -76,7 +76,7 @@ export function Watchlist({ grow = true, active, onSelect }: WatchlistProps) {
           title="Add symbol"
           aria-label="Add symbol"
           onClick={() => setAdding(true)}
-          className="flex h-6 w-6 items-center justify-center rounded-md text-base leading-none hover:bg-border hover:text-fg"
+          className="icon-btn h-6 w-6 text-base leading-none hover:text-fg"
         >
           +
         </button>

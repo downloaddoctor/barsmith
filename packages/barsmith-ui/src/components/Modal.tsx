@@ -96,7 +96,7 @@ export function Modal({
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="flex h-8 w-8 items-center justify-center rounded-md text-fg2 hover:bg-border hover:text-strong"
+            className="icon-btn h-8 w-8 text-fg2 hover:text-strong"
           >
             ✕
           </button>

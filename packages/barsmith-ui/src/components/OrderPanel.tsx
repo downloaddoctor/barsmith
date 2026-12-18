@@ -272,7 +272,7 @@ export function OrderPanel(p: Props) {
             title="Swap"
             aria-label="Swap price and ticks"
             onClick={() => setTicksFirst((v) => ({ ...v, [k]: !v[k] }))}
-            className="flex h-7 w-7 items-center justify-center rounded-md text-muted hover:bg-border hover:text-strong"
+            className="icon-btn h-7 w-7 text-muted hover:text-strong"
           >
             <Icon name="arrow-left-right" size={16} />
           </button>

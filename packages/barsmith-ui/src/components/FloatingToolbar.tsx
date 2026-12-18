@@ -117,7 +117,7 @@ export function FloatingToolbar() {
             }}
             onDragEnd={() => setDnd(null)}
             className={
-              'flex h-8 w-8 items-center justify-center rounded-md text-fg2 hover:bg-border ' +
+              'icon-btn h-8 w-8 text-fg2 ' +
               (tool === id ? '!text-accent bg-accent/15 hover:bg-accent/25' : '') +
               (dnd && dnd.from === i ? ' opacity-40' : '') +
               mark
@@ -131,7 +131,7 @@ export function FloatingToolbar() {
         type="button"
         title="Clear all drawings [Ctrl + Backspace]"
         onClick={clearAll}
-        className="flex h-8 w-8 items-center justify-center rounded-md text-fg hover:bg-border"
+        className="icon-btn h-8 w-8 text-fg"
       >
         <Icon name="trash-2" rail />
       </button>

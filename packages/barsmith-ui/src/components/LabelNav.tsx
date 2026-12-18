@@ -38,7 +38,7 @@ const KIND_META: Record<NavKind, { name: string; item: string }> = {
 }
 
 const btn =
-  'flex h-7 w-7 items-center justify-center rounded-md text-base leading-none text-fg hover:bg-border disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent'
+  'icon-btn h-7 w-7 text-base leading-none text-fg disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent'
 
 const total = (g: LabelSource[]) => new Set(g.flatMap((s) => s.times)).size
 
@@ -231,7 +231,7 @@ export function LabelNav({
           setCollapsed(false)
           setPicking(true)
         }}
-        className="absolute bottom-2 z-[var(--z-hud)] flex h-9 w-9 items-center justify-center rounded-md bg-bg/90 text-fg ring-1 ring-border hover:bg-border hover:text-strong"
+        className="absolute bottom-2 z-[var(--z-hud)] icon-btn h-9 w-9 bg-bg/90 text-fg ring-1 ring-border hover:text-strong"
         style={{
           right: 'calc(var(--price-w) + 32px' + (latestVisible ? ' + 44px' : '') + ')'
         }}

@@ -8,8 +8,7 @@ import { WatchAlerts } from './WatchAlerts'
 
 type Tab = 'price' | 'indicator' | 'log'
 
-const iconBtn =
-  'flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-muted hover:bg-border hover:text-strong'
+const iconBtn = 'icon-btn h-6 w-6 shrink-0 text-muted hover:text-strong'
 
 function Empty({ children }: { children: string }) {
   return (

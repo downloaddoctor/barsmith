@@ -214,7 +214,7 @@ export function SymbolSearch({ onPick, onClose, initial, action = 'open' }: Symb
             type="button"
             onClick={onClose}
             title="Close [Esc]"
-            className="flex h-9 w-9 items-center justify-center rounded-md text-lg leading-none text-muted hover:bg-hover2 hover:text-fg"
+            className="icon-btn h-9 w-9 text-lg leading-none text-muted hover:bg-hover2! hover:text-fg"
           >
             {'\u00d7'}
           </button>
@@ -365,7 +365,7 @@ export function SymbolSearch({ onPick, onClose, initial, action = 'open' }: Symb
                               e.stopPropagation()
                               toggleWatch(instrumentId(h.providerId, h.id))
                             }}
-                            className="flex h-4 w-4 items-center justify-center rounded-md text-muted hover:bg-border hover:text-fg"
+                            className="icon-btn h-4 w-4 text-muted hover:text-fg"
                           >
                             <Icon
                               name="star"

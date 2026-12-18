@@ -32,12 +32,7 @@ export function Address() {
         <code className={'min-w-0 flex-1 select-all truncate font-mono text-[11px] text-fg'}>
           {url}
         </code>
-        <button
-          type="button"
-          title="Copy"
-          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md hover:bg-border"
-          onClick={copy}
-        >
+        <button type="button" title="Copy" className="icon-btn h-6 w-6 shrink-0" onClick={copy}>
           <Icon
             name={copied ? 'check' : 'copy'}
             size={13}

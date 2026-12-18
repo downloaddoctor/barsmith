@@ -835,7 +835,7 @@ function ChartApp({ boot }: { boot: Boot }) {
             type="button"
             aria-label="Close panel"
             onClick={closePanels}
-            className="flex h-9 w-9 items-center justify-center rounded-md text-fg2 hover:bg-border hover:text-strong"
+            className="icon-btn h-9 w-9 text-fg2 hover:text-strong"
           >
             ✕
           </button>
@@ -1081,7 +1081,7 @@ function ChartApp({ boot }: { boot: Boot }) {
                           type="button"
                           onClick={() => scrollLatestRef.current()}
                           aria-label="Scroll to the most recent bar"
-                          className="flex h-9 w-9 items-center justify-center rounded-md bg-bg/90 text-fg ring-1 ring-border hover:bg-border hover:text-strong"
+                          className="icon-btn h-9 w-9 bg-bg/90 text-fg ring-1 ring-border hover:text-strong"
                         >
                           <svg
                             width="16"
@@ -1227,7 +1227,7 @@ function ChartApp({ boot }: { boot: Boot }) {
                     }
                     onClick={() => (priceAutoFit ? disableAutoFit() : onFitPrice())}
                     className={
-                      'flex h-5 w-5 items-center justify-center rounded-md hover:bg-border ' +
+                      'icon-btn h-5 w-5 ' +
                       (priceAutoFit
                         ? '!text-accent bg-accent/15 hover:bg-accent/25'
                         : 'hover:text-fg')
@@ -1256,7 +1256,7 @@ function ChartApp({ boot }: { boot: Boot }) {
                     title="Settings"
                     aria-label="Settings"
                     onClick={() => useStore.getState().setCanvasSettingsOpen(true)}
-                    className="flex h-5 w-5 items-center justify-center rounded-md text-muted hover:bg-border hover:text-fg"
+                    className="icon-btn h-5 w-5 text-muted hover:text-fg"
                   >
                     <Icon name="settings" size={14} className="text-fg2" />
                   </button>

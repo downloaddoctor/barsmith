@@ -89,7 +89,7 @@ export function DrawingToolbar({ d, x, y }: { d: Drawing; x: number; y: number }
     setOff(savedOff)
   }
 
-  const btn = 'flex h-8 w-8 items-center justify-center rounded-md text-fg2 hover:bg-border'
+  const btn = 'icon-btn h-8 w-8 text-fg2'
   const sep = <span className="mx-0.5 h-5 w-px bg-border" />
   const menuCls = 'start-0 top-full mt-1 w-52 ' + upCls
 
@@ -268,7 +268,7 @@ export function DrawingToolbar({ d, x, y }: { d: Drawing; x: number; y: number }
               type="button"
               title="Line style"
               onClick={() => setMenu(menu === 'dash' ? null : 'dash')}
-              className="flex h-8 w-12 items-center justify-center rounded-md text-fg hover:bg-border max-md:w-10"
+              className="icon-btn h-8 w-12 text-fg max-md:w-10"
             >
               <LineSample line={cur} color="currentColor" width={2} length={32} />
             </button>

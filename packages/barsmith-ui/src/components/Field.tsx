@@ -302,7 +302,7 @@ export function DateField({
                   <button
                     type="button"
                     onClick={() => shift(-1)}
-                    className="flex h-7 w-7 items-center justify-center rounded-md text-fg hover:bg-border"
+                    className="icon-btn h-7 w-7 text-fg"
                   >
                     ‹
                   </button>
@@ -312,7 +312,7 @@ export function DateField({
                   <button
                     type="button"
                     onClick={() => shift(1)}
-                    className="flex h-7 w-7 items-center justify-center rounded-md text-fg hover:bg-border"
+                    className="icon-btn h-7 w-7 text-fg"
                   >
                     ›
                   </button>

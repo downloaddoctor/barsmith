@@ -3,7 +3,7 @@ import { Icon } from './Icon'
 import { useStore } from '../state/store'
 
 const REPLAY_SPEEDS = [1, 2, 5, 10]
-const iconBtn = 'flex h-7 w-7 items-center justify-center rounded-md hover:bg-border'
+const iconBtn = 'icon-btn h-7 w-7'
 
 // Replay transport controls, floating at the bottom-center of the chart area.
 export function ReplayBar({ step = 60 }: { step?: number }) {

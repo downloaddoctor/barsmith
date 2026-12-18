@@ -214,12 +214,7 @@ function OrdersPanel({ active, onGo }: Props) {
                 aria-haspopup="menu"
                 aria-expanded={sortMenu}
                 onClick={() => setSortMenu((v) => !v)}
-                className={
-                  'flex h-7 w-7 items-center justify-center rounded-md border hover:bg-border ' +
-                  line +
-                  ' ' +
-                  fg
-                }
+                className={'icon-btn h-7 w-7 border ' + line + ' ' + fg}
               >
                 <Icon name={sortIcon} size={14} />
               </button>
@@ -250,12 +245,7 @@ function OrdersPanel({ active, onGo }: Props) {
                   : 'Descending, click for ascending'
               }
               onClick={flipSort}
-              className={
-                'flex h-7 w-7 shrink-0 items-center justify-center rounded-md border hover:bg-border ' +
-                line +
-                ' ' +
-                fg
-              }
+              className={'icon-btn h-7 w-7 shrink-0 border ' + line + ' ' + fg}
             >
               <Icon
                 name={sort.dir === 1 ? 'arrow-up-narrow-wide' : 'arrow-down-wide-narrow'}

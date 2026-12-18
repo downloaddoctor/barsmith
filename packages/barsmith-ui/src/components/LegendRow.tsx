@@ -32,8 +32,7 @@ export const paramsOf = (
     .map((d) => String(inputs[d.name] ?? d.def))
     .join(' ')
 
-export const btn =
-  'flex h-5 w-5 items-center justify-center rounded-md text-fg2 hover:bg-border hover:text-strong'
+export const btn = 'icon-btn h-5 w-5 text-fg2 hover:text-strong'
 
 export interface RowProps {
   title: string

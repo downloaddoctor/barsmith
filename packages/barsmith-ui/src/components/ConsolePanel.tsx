@@ -87,7 +87,7 @@ export function ConsolePanel({ bars }: ConsolePanelProps) {
   attachRef.current = addToChart
 
   const btnClass = (disabled: boolean) =>
-    'inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md ' +
+    'icon-btn h-6 w-6 shrink-0 ' +
     (disabled ? 'text-border2' : 'text-muted hover:bg-border hover:text-fg')
 
   return (
@@ -152,7 +152,7 @@ export function ConsolePanel({ bars }: ConsolePanelProps) {
           onClick={() => setLiveMode(!liveMode)}
           title="Re-run the script on every tick (realtime bar)"
           className={
-            'inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md ' +
+            'icon-btn h-6 w-6 shrink-0 ' +
             (liveMode ? 'bg-accent text-on-accent' : 'text-muted hover:bg-border hover:text-fg')
           }
         >
@@ -167,9 +167,7 @@ export function ConsolePanel({ bars }: ConsolePanelProps) {
             }}
             data-dd=""
             title="Open a script on the chart"
-            className={
-              'inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-muted hover:bg-border hover:text-fg'
-            }
+            className={'icon-btn h-6 w-6 shrink-0 text-muted hover:text-fg'}
           >
             <Icon name="folder-open" rail="sm" />
           </button>
@@ -264,9 +262,7 @@ export function ConsolePanel({ bars }: ConsolePanelProps) {
           type="button"
           onClick={newScript}
           title="New script"
-          className={
-            'inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-muted hover:bg-border hover:text-fg'
-          }
+          className={'icon-btn h-6 w-6 shrink-0 text-muted hover:text-fg'}
         >
           <Icon name="plus" rail="sm" />
         </button>
@@ -275,7 +271,7 @@ export function ConsolePanel({ bars }: ConsolePanelProps) {
           onClick={toggleOutput}
           title={outputHidden ? 'Show output' : 'Hide output'}
           className={
-            'inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md ' +
+            'icon-btn h-6 w-6 shrink-0 ' +
             (outputHidden
               ? 'text-muted hover:bg-border hover:text-fg'
               : 'bg-raised text-fg hover:bg-border')
@@ -294,7 +290,7 @@ export function ConsolePanel({ bars }: ConsolePanelProps) {
             disabled={inputDefs.length === 0 && !linkedExists}
             title="Script settings (inputs)"
             className={
-              'inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md ' +
+              'icon-btn h-6 w-6 shrink-0 ' +
               (inputDefs.length === 0 && !linkedExists
                 ? 'opacity-40'
                 : 'text-muted hover:bg-border hover:text-fg')
@@ -311,9 +307,7 @@ export function ConsolePanel({ bars }: ConsolePanelProps) {
               }}
               data-dd=""
               title="Version history"
-              className={
-                'inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-muted hover:bg-border hover:text-fg'
-              }
+              className={'icon-btn h-6 w-6 shrink-0 text-muted hover:text-fg'}
             >
               <Icon name="history" rail="sm" />
             </button>
@@ -343,7 +337,7 @@ export function ConsolePanel({ bars }: ConsolePanelProps) {
             onClick={() => setConfirmDelete(linkedDef)}
             title="Delete this script completely"
             className={
-              'inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md ' +
+              'icon-btn h-6 w-6 shrink-0 ' +
               (linkedDefExists ? 'text-down hover:bg-border' : 'opacity-40')
             }
           >

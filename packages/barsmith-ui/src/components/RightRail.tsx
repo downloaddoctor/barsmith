@@ -14,8 +14,7 @@ import { useOrders } from '../trading/ordersStore'
 import { firePriceToast } from './AlertToasts'
 
 // theme and shortcuts buttons: full foreground colour (the other rail buttons are muted until active)
-const FG_BTN =
-  'flex h-9 w-9 items-center justify-center rounded-md text-fg transition-colors hover:bg-border max-md:shrink-0'
+const FG_BTN = 'icon-btn h-9 w-9 text-fg transition-colors max-md:shrink-0'
 
 interface RightRailProps {
   watchlistOpen: boolean

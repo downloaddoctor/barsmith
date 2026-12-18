@@ -142,7 +142,7 @@ function ToastCard({
             type="button"
             title="Close"
             aria-label="Close"
-            className="flex h-4 w-4 shrink-0 items-center justify-center rounded-md text-fg2 hover:bg-border hover:text-strong"
+            className="icon-btn h-4 w-4 shrink-0 text-fg2 hover:text-strong"
             onClick={onClose}
           >
             <Icon name="x" size={12} />
