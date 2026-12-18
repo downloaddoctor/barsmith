@@ -41,7 +41,23 @@ function Stats() {
   )
 }
 
-/** TopBar 'Trade' pill: account badge + label, chevron opens the account menu (the same list of demo and real accounts as the accounts panel). */
+// balance of the shown account, read from its account card (needs AccountScope)
+function PillFigure() {
+  const { card } = useAccount()
+  return (
+    <span className="font-mono text-[11px] text-[color:var(--c-fg2)]">
+      {card.figure === undefined ? '--' : fmt(card.figure)}
+    </span>
+  )
+}
+
+const SIDE_BTN =
+  'h-7 px-3.5 text-xs font-semibold text-[color:var(--c-on-accent)] transition hover:brightness-110 active:brightness-95'
+
+/**
+ * TopBar trading control: Sell and Buy buttons, then the account chip (badge, name over balance).
+ * The chip opens the account menu (the same list of demo and real accounts as the accounts panel).
+ */
 export function TradeMenu() {
   const [open, setOpen] = useState(false)
   const [adding, setAdding] = useState(false)
@@ -51,49 +67,47 @@ export function TradeMenu() {
   const live = kind === 'live'
   const close = () => setOpen(false)
   const accounts = useAccountItems(rows, close)
+  const name = rows.find((r) => r.active)?.name ?? (live ? brokerName() : demoName)
 
   const trade = (side: 'SELL' | 'BUY') => (
     <button
       type="button"
       title={side === 'BUY' ? 'Buy' : 'Sell'}
       onClick={() => window.dispatchEvent(new CustomEvent('barsmith:open-order', { detail: side }))}
-      className="h-7 rounded-full border px-3 text-xs font-semibold transition-colors hover:bg-[color:var(--c-border)]"
-      style={{
-        borderColor: side === 'BUY' ? 'var(--c-accent)' : 'var(--c-down)',
-        color: side === 'BUY' ? 'var(--c-accent)' : 'var(--c-down)'
-      }}
+      className={SIDE_BTN}
+      style={{ background: side === 'BUY' ? 'var(--c-accent)' : 'var(--c-down)' }}
     >
       {side === 'BUY' ? 'Buy' : 'Sell'}
     </button>
   )
 
   return (
-    <div className="relative flex items-center gap-1.5">
-      {trade('SELL')}
-      {trade('BUY')}
-      <div className="flex h-7 items-center overflow-hidden rounded-full border border-[color:var(--c-border2)] bg-[color:var(--c-raised)]">
-        <button
-          type="button"
-          title={'Trade (' + (live ? brokerName() : 'Demo') + ')'}
-          onClick={() => setOpen((v) => !v)}
-          className="flex h-full items-center gap-1.5 pl-1.5 pr-2 text-xs font-semibold text-[color:var(--c-strong)] transition-colors hover:bg-[color:var(--c-border)]"
-        >
-          <span className="relative">
-            {badge(
-              live ? brokerName()[0] : 'D',
-              live ? 'var(--c-up)' : 'var(--c-accent)',
-              'h-5 w-5'
-            )}
-          </span>
-          Trade
-          <Icon
-            name="chevron-down"
-            rail="xs"
-            className="transition-transform duration-200"
-            style={{ transform: open ? 'rotate(180deg)' : undefined }}
-          />
-        </button>
+    <div className="relative flex items-center gap-2">
+      <div className="flex h-7 gap-px overflow-hidden rounded-md">
+        {trade('SELL')}
+        {trade('BUY')}
       </div>
+      <button
+        type="button"
+        title={'Account (' + (live ? brokerName() : 'Demo') + ')'}
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className="flex h-7 items-center gap-1.5 rounded-md bg-[color:var(--c-raised)] pl-1 pr-2 text-xs transition-colors hover:bg-[color:var(--c-border)]"
+      >
+        {badge(live ? brokerName()[0] : 'D', live ? 'var(--c-up)' : 'var(--c-accent)', 'h-5 w-5')}
+        <span className="max-w-24 truncate font-semibold text-[color:var(--c-strong)] max-xl:hidden">
+          {name}
+        </span>
+        <AccountScope kind={live ? 'live' : 'paper'}>
+          <PillFigure />
+        </AccountScope>
+        <Icon
+          name="chevron-down"
+          rail="xs"
+          className="text-[color:var(--c-muted)] transition-transform duration-200"
+          style={{ transform: open ? 'rotate(180deg)' : undefined }}
+        />
+      </button>
       {open && (
         <Popup onClose={close} className="end-0 top-full z-[var(--z-menu)] mt-1 w-64">
           <div className="m-1 space-y-2 rounded-lg bg-[color:var(--c-raised)] p-2.5">

@@ -61,7 +61,9 @@ export function LayoutMenu({ block = false }: { block?: boolean }) {
               (open ? 'bg-[color:var(--c-border)]' : '')
         }
       >
-        <span className="min-w-0 truncate">{current?.name ?? 'Layout'}</span>
+        <span className={'min-w-0 truncate' + (block ? '' : ' max-w-28')}>
+          {current?.name ?? 'Layout'}
+        </span>
         <Icon name="chevron-down" rail="xs" />
       </button>
       {open && (
@@ -70,7 +72,7 @@ export function LayoutMenu({ block = false }: { block?: boolean }) {
           anchorRef={block ? btnRef : undefined}
           width={block ? window.innerWidth - 24 : undefined}
           className={
-            block ? 'w-[calc(100vw-1.5rem)]' : 'end-0 top-full z-[var(--z-menu)] mt-1 w-60'
+            block ? 'w-[calc(100vw-1.5rem)]' : 'start-0 top-full z-[var(--z-menu)] mt-1 w-60'
           }
         >
           <PopupSection>Layouts</PopupSection>

@@ -200,6 +200,7 @@ function TopBarImpl({
             />
           )}
         </div>
+        <LayoutMenu />
       </div>
 
       <div className="mx-1 h-5 w-px bg-[color:var(--c-border)]" />
@@ -438,7 +439,6 @@ function TopBarImpl({
 
       <div className="ms-auto flex h-full items-center gap-0.5">
         <TradeMenu />
-        <LayoutMenu />
         <div className="ms-1 flex h-full w-11 shrink-0 items-center justify-center border-s border-[color:var(--c-border)]">
           <button
             type="button"
