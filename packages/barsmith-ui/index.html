@@ -10,18 +10,30 @@
     <meta name="description" content="Offline-first charting platform with SmithScript" />
     <meta name="color-scheme" content="dark light" />
     <script>
-      // first paint in the saved colours, before the app's CSS and JS load (themeStyle.ts applyAccentStyle takes over)
+      // first paint in the saved colours, before the app's CSS and JS load; the surface map mirrors SURF_VARS in state/themeStyle.ts (applyAccentStyle takes over)
       try {
         var root = document.documentElement
         var mode = localStorage.getItem('barsmith.theme') === 'light' ? 'light' : 'dark'
         if (mode === 'light') {
           root.dataset.theme = 'light'
-          root.style.setProperty('--color-bg', '#ffffff')
         }
         var tpl = JSON.parse(localStorage.getItem('barsmith.themeAccent') || 'null')
         if (tpl && typeof tpl.accent === 'string') {
           root.style.setProperty('--color-accent', tpl.accent)
-          if (tpl[mode]) root.style.setProperty('--color-bg', tpl[mode].bg)
+          if (tpl[mode]) {
+            var m = {
+              bg: ['--color-bg'],
+              raised: ['--color-raised'],
+              border: ['--color-border'],
+              line: ['--color-line'],
+              hover: ['--color-hover2', '--color-line2']
+            }
+            for (var k in m)
+              if (typeof tpl[mode][k] === 'string')
+                m[k].forEach(function (n) {
+                  root.style.setProperty(n, tpl[mode][k])
+                })
+          }
         }
       } catch (e) {}
     </script>
