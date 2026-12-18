@@ -85,6 +85,7 @@ import { ChartLegend as ChartLegendRaw } from './components/ChartLegend'
 import { AxisBar as AxisBarRaw } from './components/AxisBar'
 import { PriceTags as PriceTagsRaw } from './components/PriceTags'
 import { CrosshairPriceLabel, CrosshairTimeLabel } from './components/CrosshairLabels'
+import { ReplayCutLabel } from './components/ReplayCutLabel'
 import {
   AlertPriceLabels,
   PriceAlertLines as PriceAlertLinesRaw
@@ -1216,6 +1217,7 @@ function ChartApp({ boot }: { boot: Boot }) {
                     </>
                   </div>
                   <CrosshairTimeLabel viewport={viewport} barSeconds={barSec} />
+                  <ReplayCutLabel viewport={viewport} />
                 </AxisBar>
                 <div className="absolute bottom-0 right-0 z-[var(--z-hud)] flex h-6 w-[var(--price-w)] items-center justify-center gap-0.5 border-l border-t border-[color:var(--c-border)] bg-[color:var(--c-bg)]">
                   <button

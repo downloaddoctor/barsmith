@@ -7,6 +7,8 @@ import { useStore } from '../state/store'
 import type { FillUi, PlotSeriesUi, ShapeUi } from '../state/store'
 import { SceneRegionEl, ScenePaint, cssColor } from './SceneCanvas'
 import { SubPaneLegend } from './SubPaneLegend'
+import { paintReplayCut } from './replayCutPaint'
+import { useReplayCut } from '../chart/replayCutStore'
 
 function traceShape(ctx: CanvasRenderingContext2D, shape: string, x: number, y: number, r: number) {
   const r8 = r * 0.8
@@ -123,6 +125,7 @@ export function SubPane({
   const yDrag = useRef<number | null>(null)
   const vpRef = useRef(viewport)
   vpRef.current = viewport
+  const cut = useReplayCut()
   const grab = useRef<{ x: number; vp: Viewport } | null>(null)
   const startResize = (e: ReactPointerEvent<HTMLDivElement>) => {
     e.preventDefault()
@@ -379,6 +382,12 @@ export function SubPane({
     }
   }
 
+  const paintCut = (ctx: CanvasRenderingContext2D, width: number, height: number) => {
+    if (cut === null) return
+    const span = viewport.right - viewport.left || 1
+    paintReplayCut(ctx, ((cut - viewport.left) / span) * width, width, height)
+  }
+
   const paintAxis = (ctx: CanvasRenderingContext2D, _width: number, height: number) => {
     ctx.font = '11px ' + getComputedStyle(ctx.canvas).fontFamily
     ctx.fillStyle = cssColor(ctx, 'var(--c-fg)')
@@ -475,6 +484,7 @@ export function SubPane({
         className="pointer-events-none absolute right-0 z-[var(--z-hud)] h-[18px] w-[var(--price-w)] -translate-y-1/2 items-center bg-[color:var(--c-raised)] pl-[9px] text-[11px] font-semibold text-[color:var(--c-strong)]"
       />
       <ScenePaint z={0} paint={paintPlot} region={plotName} />
+      <ScenePaint z={1000} paint={paintCut} region={plotName} />
       <ScenePaint z={0} paint={paintAxis} region={priceName} />
       <div
         title="Drag or scroll to scale; double-click to reset"

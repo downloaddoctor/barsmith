@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Viewport } from '@barsmith/chart-engine'
-import { formatCrosshairTime } from '@barsmith/chart-engine'
 import { useStore } from '../state/store'
 import { GuideBar } from './GuideBar'
+import { ScenePaint } from './SceneCanvas'
+import { paintReplayCut } from './replayCutPaint'
+import { setReplayCut } from '../chart/replayCutStore'
 
 const SCISSORS =
   '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/>'
@@ -127,30 +129,25 @@ export function ReplayPicker({
   const width = ref.current?.clientWidth ?? 0
   const coarse = window.matchMedia('(pointer: coarse)').matches
 
+  // sub-panes paint the same cut from the chart time under the line
+  useEffect(() => {
+    const span = viewport.right - viewport.left
+    setReplayCut(hover && width > 0 ? viewport.left + (hover.x / width) * span : null)
+  }, [hover, viewport, width])
+  useEffect(() => () => setReplayCut(null), [])
+
+  // the dimmed future and the cut line are painted on the shared scene canvas (below all HTML, plot region)
+  const paint = useCallback(
+    (ctx: CanvasRenderingContext2D, w: number, h: number) => {
+      if (hover) paintReplayCut(ctx, hover.x, w, h)
+    },
+    [hover]
+  )
+
   return (
     <div ref={ref} className="pointer-events-none absolute inset-0">
       <style>{CURSOR_CSS}</style>
-      {hover && (
-        <>
-          <div
-            className="absolute bottom-0 right-0 top-0 z-[var(--z-overlay)]"
-            style={{
-              left: hover.x,
-              background: 'var(--c-dim)'
-            }}
-          />
-          <div
-            className="absolute bottom-0 top-0 z-[var(--z-overlay)] bg-[color:var(--c-accent)]"
-            style={{ left: hover.x - 1.5, width: 3, boxShadow: '0 0 6px var(--c-accent)' }}
-          />
-          <div
-            className="absolute top-full z-[var(--z-toolbar)] flex h-6 -translate-x-1/2 items-center whitespace-nowrap bg-[color:var(--c-accent)] px-2 text-[11px] font-semibold text-[color:var(--c-on-accent)]"
-            style={{ left: Math.min(Math.max(hover.x, 90), Math.max(90, width - 90)) }}
-          >
-            {'Re: ' + formatCrosshairTime(hover.time, 0)}
-          </div>
-        </>
-      )}
+      {hover && <ScenePaint z={1000} paint={paint} />}
       <GuideBar
         chip="Replay"
         text={
