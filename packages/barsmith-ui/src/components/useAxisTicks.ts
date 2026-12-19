@@ -9,6 +9,13 @@ import { profEnd, profStart } from '../dev/prof'
 let priceMeasureCtx: CanvasRenderingContext2D | null = null
 let bodyFont = ''
 let bodyFontKey = -1
+// font family of the time axis: getComputedStyle forces a style recalc, so it is read once and again only after a resize (applyFont fires one)
+let axisFamily = ''
+if (typeof window !== 'undefined') {
+  window.addEventListener('resize', () => {
+    axisFamily = ''
+  })
+}
 
 interface Deps {
   viewport: Viewport | null
@@ -41,7 +48,7 @@ export function useAxisTicks(d: Deps) {
     profStart('xT:style')
     const axis = timeAxisRef.current
     const w = axis?.clientWidth || (chartAreaRef.current?.clientWidth || window.innerWidth) - 80
-    const family = getComputedStyle(axis ?? document.body).fontFamily
+    const family = axisFamily || (axisFamily = getComputedStyle(axis ?? document.body).fontFamily)
     const size = canvasSettings.textSize
     const m = (measureRef.current ??= {
       ctx: document.createElement('canvas').getContext('2d'),
