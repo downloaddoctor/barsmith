@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Icon } from './Icon'
 
-import { plain as fmt } from '../trading/format'
+import { count, plain as fmt } from '../trading/format'
 
 export interface RowStatus {
   text: string
@@ -97,7 +97,7 @@ export function LegendRow({
           className="whitespace-nowrap font-mono text-[10px] text-muted max-md:hidden"
           title="Bars processed by this indicator"
         >
-          {bars.toLocaleString('en-US')} bars
+          {count(bars)} bars
         </span>
       )}
     </>

@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react'
-import { areaCls, fieldCls } from './Field'
+import { areaCls, fieldFull } from './Field'
 import type { JournalKind, Outcome } from '../workspace/journalStore'
 
 // Shared class strings, constants, formatters and small views of the journal panel (JournalPanel.tsx).
 export const muted = 'text-muted'
-export const field = fieldCls(true) + ' w-full'
+export const field = fieldFull(true)
 export const area = areaCls(true) + ' w-full'
 export const iconBtn = 'icon-btn h-6 w-6 shrink-0 hover:text-strong ' + muted
 export const tool =
@@ -25,13 +25,7 @@ export const OUTCOMES: [Outcome, string, string][] = [
 export const outColor = (o: Outcome) =>
   OUTCOMES.find((x) => x[0] === o)?.[2] ?? 'var(--color-border)'
 
-export const when = (ms: number) =>
-  new Date(ms).toLocaleString([], {
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit'
-  })
+export { fmtDateTime as when } from '../trading/format'
 export const fmtR = (r: number) => (r >= 0 ? '+' : '-') + Math.abs(r).toFixed(2) + 'R'
 
 export const readFile = (f: File) =>

@@ -5,6 +5,7 @@ import { useStore } from '../state/store'
 import { Icon } from './Icon'
 import { COND_LABELS } from '../alerts/priceAlertMeta'
 import { WatchAlerts } from './WatchAlerts'
+import { fmtClock } from '../trading/format'
 
 type Tab = 'price' | 'indicator' | 'log'
 
@@ -23,12 +24,7 @@ function Empty({ children }: { children: string }) {
 
 function stamp(ms: number): { time: string; day: string } {
   const d = new Date(ms)
-  const time = d.toLocaleTimeString([], {
-    hour12: false,
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit'
-  })
+  const time = fmtClock(ms)
   const today = new Date().toDateString() === d.toDateString()
   return { time, day: today ? '' : d.toLocaleDateString([], { month: 'short', day: 'numeric' }) }
 }

@@ -7,6 +7,7 @@ import { instrumentLabel } from '@barsmith/data-adapters'
 import { pageUnseen, showNotification } from '../alerts/notify'
 import { PRICE_EVENT, PRICE_FLASH_MS, firePriceToast } from '../alerts/toastEvents'
 import type { OrderKind, PriceToast } from '../alerts/toastEvents'
+import { fmtClock as clock } from '../trading/format'
 
 // the toast API lives in alerts/toastEvents.ts; re-exported for the components that already import it from here
 export { firePriceToast }
@@ -48,15 +49,6 @@ interface AlertToastsProps {
 
 const TOAST_MS = 20000
 const MAX_TOASTS = 20
-
-function clock(): string {
-  return new Date().toLocaleTimeString([], {
-    hour12: false,
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit'
-  })
-}
 
 const TEST_EVENT = 'barsmith:test-toast'
 

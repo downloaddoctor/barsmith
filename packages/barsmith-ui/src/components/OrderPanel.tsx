@@ -3,6 +3,8 @@ import type { ReactNode } from 'react'
 import { Icon } from './Icon'
 import { stepKeys, TextField, Toggle } from './Field'
 import { SizeField } from './SizeField'
+import { LABEL_CLS, mix, sideColor } from './uniform'
+import { group as fmt } from '../trading/format'
 import { isIndianSym } from '../trading/brokerTraders'
 import { liveBrokerNow, snapPrice, useOrderRules, useTrading } from '../trading/trading'
 import { useAdapter } from '../trading/tradingLayer'
@@ -21,15 +23,11 @@ const FIELD =
   'flex h-[38px] items-center gap-2 rounded-lg border border-border bg-bg px-3 text-sm text-strong transition-colors focus-within:border-[color:var(--side)]'
 const INNER =
   'min-w-0 flex-1 !h-auto !border-0 !bg-transparent !px-0 text-sm font-medium !outline-none'
-const LABEL = 'flex items-center gap-1.5 text-[13px] text-fg2'
+const LABEL = LABEL_CLS
 const CARD = 'space-y-1.5 rounded-xl border border-border bg-raised px-3 py-2.5 text-[13px]'
 
 const round2 = (n: number) => Math.round(n * 100) / 100
 const num = (v: string) => (v === '' ? NaN : Number(v))
-import { group as fmt } from '../trading/format'
-import { sideColor } from './uniform'
-const mix = (c: string, pct: number, into = 'transparent') =>
-  'color-mix(in srgb, ' + c + ' ' + pct + '%, ' + into + ')'
 
 function Row({
   label,

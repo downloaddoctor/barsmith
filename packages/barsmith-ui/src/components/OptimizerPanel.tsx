@@ -1,4 +1,6 @@
-import { fieldCls } from './Field'
+import { fieldFull } from './Field'
+import { SMALL_BTN } from './uniform'
+import { fixed, signed } from '../trading/format'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Bar } from '@barsmith/chart-engine'
 import { Dropdown } from './Dropdown'
@@ -23,9 +25,8 @@ interface Row {
 
 const SCORES: ScoreKey[] = ['netPnl', 'sharpe', 'sortino', 'profitFactor', 'winRate', 'avgTrade']
 const MAX_VALUES = 60
-const field = 'w-full ' + fieldCls(true)
-const smallBtn =
-  'rounded-md border border-border px-2 py-1 text-[11px] text-fg hover:bg-border disabled:opacity-40'
+const field = fieldFull(true)
+const smallBtn = SMALL_BTN + ' py-1'
 
 type Bounds = { min?: number; max?: number; step?: number }
 
@@ -73,7 +74,6 @@ function valuesOf(r: Row, kind: string): number[] {
   return out
 }
 
-import { fixed, signed } from '../trading/format'
 const fmt = (n: number): string => signed(n)
 const f2 = (n: number | null): string => (n === null ? '—' : fixed(n))
 const paramText = (p: Params): string =>

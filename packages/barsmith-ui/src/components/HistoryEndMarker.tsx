@@ -1,3 +1,5 @@
+import { count } from '../trading/format'
+
 const TEXT = {
   start: {
     title: 'This is the very beginning',
@@ -107,7 +109,7 @@ export function HistoryEndMarker({
               <div className="text-[11px] text-fg2">Current</div>
               <div className="flex items-center justify-between text-sm font-semibold text-strong">
                 <span>{label}</span>
-                <span>{bars.toLocaleString('en-US')} bars</span>
+                <span>{count(bars)} bars</span>
               </div>
             </div>
           )}

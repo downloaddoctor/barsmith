@@ -6,7 +6,7 @@ import type { Bar, Viewport } from '@barsmith/chart-engine'
 import { useStore } from '../state/store'
 import type { FillUi, PlotSeriesUi, ShapeUi } from '../state/store'
 import { SceneRegionEl, ScenePaint, cssColor } from './SceneCanvas'
-import { canvasFont } from './uniform'
+import { ALPHA, canvasFont } from './uniform'
 import { SubPaneLegend } from './SubPaneLegend'
 import { paintReplayCut } from './replayCutPaint'
 import { useReplayCut } from '../chart/replayCutStore'
@@ -356,7 +356,7 @@ export function SubPane({
       ctx.stroke()
       ctx.setLineDash([])
     }
-    ctx.globalAlpha = 0.15
+    ctx.globalAlpha = ALPHA.wash
     for (const r of bgRects) {
       ctx.fillStyle = r.color.slice(0, 7)
       ctx.fillRect(r.x * sx, 0, r.w * sx, height)

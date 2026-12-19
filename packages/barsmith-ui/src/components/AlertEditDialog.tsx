@@ -1,4 +1,4 @@
-import { DateField, fieldCls, GHOST_BTN } from './Field'
+import { DateField, fieldFull, GHOST_BTN } from './Field'
 import { Modal } from './Modal'
 import { useEffect, useState } from 'react'
 import { useStore } from '../state/store'
@@ -8,6 +8,7 @@ import type { AlertCond, AlertTrigger } from '../alerts/priceAlertMeta'
 import { Icon } from './Icon'
 import { Dropdown } from './Dropdown'
 import { instrumentLabel } from '@barsmith/data-adapters'
+import { fmtDateTime as fmtDate } from '../trading/format'
 
 const TRIGGERS: { id: AlertTrigger; label: string; desc: string }[] = [
   { id: 'once', label: 'Once only', desc: 'Triggers once when condition is met' },
@@ -21,15 +22,6 @@ function toLocal(ms: number | undefined): string {
 }
 
 type ExpMode = 'none' | 'day' | 'week' | 'month' | 'custom'
-
-const fmtDate = (ms: number) =>
-  new Date(ms).toLocaleString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false
-  })
 
 function presetMs(mode: ExpMode): number | undefined {
   const d = new Date()
@@ -62,7 +54,7 @@ const calendarIcon = (
   </svg>
 )
 
-const field = 'w-full ' + fieldCls()
+const field = fieldFull()
 
 function Form({ alert }: { alert: PriceAlert }) {
   const [cond, setCond] = useState<AlertCond>(alert.cond ?? 'cross')

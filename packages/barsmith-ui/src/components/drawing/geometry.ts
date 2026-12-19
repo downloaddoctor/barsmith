@@ -3,6 +3,9 @@ import type { DrawingStyle, ExtendMode, ToolType } from '../../state/store'
 import { defaultLevels } from '../../state/drawingStyle'
 import type { Px, Geo } from './types'
 
+const group = (n: number): string =>
+  n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+
 export const BIG = 5000
 
 function fmtDur(sec: number): string {
@@ -181,12 +184,7 @@ export function buildGeometry(
       const b = priceAt(p1.y)
       const diff = b - a
       const pct = a !== 0 ? (diff / a) * 100 : 0
-      const lines = [
-        diff.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) +
-          ' (' +
-          pct.toFixed(2) +
-          '%)'
-      ]
+      const lines = [group(diff) + ' (' + pct.toFixed(2) + '%)']
       if (timeAt && barSec && barSec > 0) {
         const dt = Math.abs(timeAt(p1.x) - timeAt(p0.x))
         const n = Math.round(dt / barSec)
@@ -234,8 +232,7 @@ export function buildGeometry(
       const e0 = priceAt(ent)
       const t0 = priceAt(tgt)
       const s0 = priceAt(stp)
-      const f2 = (v: number) =>
-        Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+      const f2 = (v: number) => group(Math.abs(v))
       const f0 = (v: number) => Math.abs(v).toLocaleString('en-US', { maximumFractionDigits: 0 })
       const pc = (v: number) => (e0 !== 0 ? (Math.abs(v - e0) / Math.abs(e0)) * 100 : 0)
       const rr = Math.abs(e0 - s0) > 0 ? Math.abs(t0 - e0) / Math.abs(e0 - s0) : 0

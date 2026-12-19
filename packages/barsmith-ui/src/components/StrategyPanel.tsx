@@ -14,13 +14,13 @@ const RED = pnlColor(-1)
 const MUTED = 'var(--color-muted)'
 const TEXT = 'var(--color-fg)'
 
-import { f2, fp, fs } from '../trading/format'
+import { f2, fmtStamp, fp, fs } from '../trading/format'
 const fi = (n: number) => (Number.isFinite(n) ? String(Math.round(n)) : '—')
 const fq = (n: number) => String(Math.round(n * 100) / 100)
 
 function fmtTime(sec: number | undefined): string {
   if (sec === undefined || !Number.isFinite(sec)) return '—'
-  return new Date(sec * 1000).toISOString().slice(0, 16).replace('T', ' ')
+  return fmtStamp(sec)
 }
 
 function tfLabel(tf: number): string {

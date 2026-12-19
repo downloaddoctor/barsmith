@@ -49,6 +49,9 @@ export function fieldCls(dense = false): string {
   return BASE + IDLE + (dense ? 'h-7 px-2 text-[11px]' : 'h-9 px-2.5 text-xs')
 }
 
+/** Full-width text control class (the shared form field). */
+export const fieldFull = (dense = false): string => 'w-full ' + fieldCls(dense)
+
 export function areaCls(dense = false): string {
   return BASE + IDLE + (dense ? 'px-2 py-1.5 text-[11px] ' : 'px-2.5 py-2 text-xs ')
 }

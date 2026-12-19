@@ -9,6 +9,7 @@ import { Icon } from './Icon'
 import { Tooltip } from './Tooltip'
 import { SHARED_BUFFERS } from '../bars/barColumns'
 import { toggleWatch, useIsWatched } from '../workspace/watchlistStore'
+import { count, fixed, volumeText } from '../trading/format'
 import { LegendRow as LegendRowRaw, btn } from './LegendRow'
 import { profNote, withProf } from '../dev/prof'
 import { ConsoleScriptRow, ScriptIndRow as ScriptIndRowRaw } from './ScriptLegendRows'
@@ -183,7 +184,7 @@ const LegendHeader = memo(function LegendHeader({
       ) : (
         <Tooltip title="Bars loaded" text="Candles currently held in memory for this chart.">
           <span className="shrink-0 text-[11px] font-medium text-muted">
-            {barCount.toLocaleString('en-US')} bars
+            {count(barCount)} bars
           </span>
         </Tooltip>
       )}
@@ -299,15 +300,13 @@ export const ChartLegend = memo(function ChartLegend({
             {bar.volume !== undefined && (
               <span className="flex gap-1">
                 <span className="text-muted">Vol</span>
-                <span className="text-fg">
-                  {bar.volume >= 1000 ? (bar.volume / 1000).toFixed(1) + 'K' : String(bar.volume)}
-                </span>
+                <span className="text-fg">{volumeText(bar.volume)}</span>
               </span>
             )}
             <span style={{ color }}>
               {sign}
-              {change.toFixed(2)} ({sign}
-              {pct.toFixed(2)}%)
+              {fixed(change)} ({sign}
+              {fixed(pct)}%)
             </span>
           </div>
         </div>

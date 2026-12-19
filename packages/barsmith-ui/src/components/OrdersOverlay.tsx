@@ -9,7 +9,7 @@ import { useTrading } from '../trading/trading'
 import { useAdapter } from '../trading/tradingLayer'
 import { instrumentKey } from '@barsmith/data-adapters'
 import { useFills } from '../trading/fills'
-import { DASH, canvasFont, paintArrow, pnlColor, sideColor, themeRadius } from './uniform'
+import { ALPHA, DASH, canvasFont, paintArrow, paintPill, pnlColor, sideColor } from './uniform'
 import { cssColor, useScenePaint } from './SceneCanvas'
 import type { ScenePainter } from './SceneCanvas'
 
@@ -128,7 +128,7 @@ export function OrdersOverlay({ bars, viewport, symbol }: OrdersOverlayProps) {
         const y2 = p.y(t.exit)
         const c = cssColor(ctx, pnlColor(t.pnl))
         ctx.save()
-        ctx.globalAlpha = 0.08
+        ctx.globalAlpha = ALPHA.tint
         ctx.fillStyle = c
         ctx.fillRect(x1, Math.min(y1, y2), x2 - x1, Math.abs(y2 - y1))
         ctx.globalAlpha = 1
@@ -207,20 +207,15 @@ export function OrdersOverlay({ bars, viewport, symbol }: OrdersOverlayProps) {
           const gw = tw + (body ? bw + 5 : 0)
           const w = Math.round(Math.max(gw, sw) + 16)
           const h = sub ? 28 : 16
-          const radius = Math.min(h / 2, themeRadius())
           const ty = sub ? 0 : 0.5
           const px = Math.round(x - w / 2)
           const off = first ? 16 : 0
           const py = Math.round(dir > 0 ? y + off : y - off - h)
-          ctx.globalAlpha = 0.88
-          ctx.fillStyle = cssColor(ctx, 'var(--color-bg)')
-          ctx.beginPath()
-          ctx.roundRect(px, py, w, h, radius)
-          ctx.fill()
-          ctx.globalAlpha = 1
-          ctx.strokeStyle = color
-          ctx.lineWidth = 1
-          ctx.stroke()
+          paintPill(ctx, px, py, w, h, {
+            fill: 'var(--color-bg)',
+            stroke: color,
+            alpha: ALPHA.chip
+          })
           ctx.fillStyle = color
           ctx.font = canvasFont('bold', 10)
           const row1 = sub ? py + 9 : py + h / 2 + ty

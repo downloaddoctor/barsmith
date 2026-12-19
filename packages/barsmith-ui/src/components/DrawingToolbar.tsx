@@ -1,4 +1,4 @@
-import { fieldCls } from './Field'
+import { fieldFull } from './Field'
 import { useRef, useState } from 'react'
 import { useVerticalBar } from './useVerticalBar'
 import type { ReactNode } from 'react'
@@ -145,7 +145,7 @@ export function DrawingToolbar({ d, x, y }: { d: Drawing; x: number; y: number }
                 autoFocus
                 placeholder="Template name, then Enter"
                 aria-label="Template name"
-                className={'w-full ' + fieldCls(true)}
+                className={fieldFull(true)}
                 onBlur={() => setNaming(false)}
                 onKeyDown={(e) => {
                   e.stopPropagation()

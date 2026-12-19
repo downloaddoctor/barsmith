@@ -3,6 +3,7 @@ import { loadVersions, type ScriptVersion } from '../state/scriptHistory'
 import { useStore } from '../state/store'
 import { HAS_ALERT } from '../alerts/watchAlerts'
 import { LegendRow, paramsOf, statusOf } from './LegendRow'
+import { fmtDateTime } from '../trading/format'
 
 export type LegendValues = Array<{ v: number; c: string }>
 
@@ -47,12 +48,7 @@ function ScriptIndRowImpl({ id, values }: { id: string; values: LegendValues }) 
       }
       badgeTitle={
         ver
-          ? 'Saved version ' +
-            ver.n +
-            ' of ' +
-            si.title +
-            ', ' +
-            new Date(ver.time).toLocaleString()
+          ? 'Saved version ' + ver.n + ' of ' + si.title + ', ' + fmtDateTime(ver.time)
           : 'An older saved version of this script'
       }
       onSource={() => {

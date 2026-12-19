@@ -3,7 +3,7 @@ import { createProjection } from '@barsmith/chart-engine'
 import type { Bar, Viewport } from '@barsmith/chart-engine'
 import type { TradeUi } from '../state/store'
 import { cssColor, useScenePaint } from './SceneCanvas'
-import { DASH, canvasFont, paintArrow, pnlColor, sideColor } from './uniform'
+import { ALPHA, DASH, canvasFont, paintArrow, pnlColor, sideColor } from './uniform'
 import type { ScenePainter } from './SceneCanvas'
 
 interface TradeOverlayProps {
@@ -47,7 +47,7 @@ export function TradeOverlay({ bars, viewport, trades, offset }: TradeOverlayPro
 
       // links first so arrows and text sit on top of them
       ctx.setLineDash(DASH.link)
-      ctx.globalAlpha = 0.8
+      ctx.globalAlpha = ALPHA.link
       ctx.lineWidth = 1
       for (const t of trades) {
         const eb = bars[offset + t.entryBar]

@@ -3,6 +3,7 @@ import type { Bar, Viewport } from '@barsmith/chart-engine'
 import type { Drawing, DrawingPoint, ToolType } from '../../state/store'
 import { TOOL_CAPS, resolveStyle } from '../../state/drawingStyle'
 import { cssColor } from '../SceneCanvas'
+import { ALPHA } from '../uniform'
 import { outlinedText, paintText, paintTips } from './canvasNodes'
 import { buildGeometry, lsLevels } from './geometry'
 import type { HDef, Px } from './types'
@@ -49,7 +50,7 @@ export function createDrawingPainter({
     lineWidth: number
   ) => {
     for (const f of geo.fills) {
-      ctx.globalAlpha = st.fillOpacity ?? 0.08
+      ctx.globalAlpha = st.fillOpacity ?? ALPHA.tint
       ctx.fillStyle = cssColor(ctx, f.color ?? st.fillColor ?? color)
       ctx.beginPath()
       for (const p of f.pts) ctx.lineTo(p.x, p.y)
@@ -116,7 +117,7 @@ export function createDrawingPainter({
     ctx.strokeStyle = cssColor(ctx, color)
     ctx.fillStyle = cssColor(ctx, color)
     // area between the entry line and the real price path
-    ctx.globalAlpha = 0.22
+    ctx.globalAlpha = ALPHA.area
     ctx.beginPath()
     px.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)))
     ctx.lineTo(px[px.length - 1].x, px[0].y)

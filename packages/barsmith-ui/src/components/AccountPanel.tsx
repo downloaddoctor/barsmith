@@ -19,6 +19,7 @@ import { useTrading } from '../trading/trading'
 import { DEFAULTS } from '../trading/tradeSettings'
 
 const onCard = 'text-on-accent'
+import { mix } from './uniform'
 const money = (n: number) => (n < 0 ? '-' : '') + amount(Math.abs(n))
 
 /** The trading hub: account card (switch account, Trade, Deposit / Withdraw) and the orders of the shown account. */
@@ -94,9 +95,9 @@ function AccountPanelBody({
             background:
               'linear-gradient(135deg, ' +
               card.tone +
-              ' 0%, color-mix(in srgb, ' +
-              card.tone +
-              ' 55%, black) 100%)'
+              ' 0%, ' +
+              mix(card.tone, 55, 'black') +
+              ' 100%)'
           }}
         >
           <span

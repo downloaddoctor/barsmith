@@ -5,6 +5,7 @@ import type { Bar, ParseResult, ImportMode } from '@barsmith/data-adapters'
 import { Dropdown } from './Dropdown'
 import { Modal } from './Modal'
 import { DROP_LABEL, DropZone, TypeBadge, dropTone } from './DropZone'
+import { count } from '../trading/format'
 
 interface ImportDialogProps {
   onImport: (bars: Bar[], name: string, mode: ImportMode) => void
@@ -76,7 +77,7 @@ export function ImportDialog({ onImport, canMerge, onClose }: ImportDialogProps)
       onOk={() => {
         if (res) onImport(res.bars, symbol, canMerge ? mode : 'replace')
       }}
-      okLabel={ok ? 'Import ' + res.bars.length.toLocaleString() + ' bars' : 'Import'}
+      okLabel={ok ? 'Import ' + count(res.bars.length) + ' bars' : 'Import'}
       okDisabled={!ok}
     >
       {/* a file dropped anywhere in the dialog is read, instead of the browser opening it */}
@@ -149,7 +150,7 @@ export function ImportDialog({ onImport, canMerge, onClose }: ImportDialogProps)
               <div className={'space-y-1 rounded-lg border p-3 text-xs border-border text-fg'}>
                 <div className="font-semibold">
                   {ok
-                    ? 'Ready: ' + res.bars.length.toLocaleString() + ' bars as ' + symbol
+                    ? 'Ready: ' + count(res.bars.length) + ' bars as ' + symbol
                     : 'Need at least 2 valid bars.'}
                 </div>
                 {res.bars.length > 0 && (
@@ -165,8 +166,8 @@ export function ImportDialog({ onImport, canMerge, onClose }: ImportDialogProps)
                 )}
                 {gap && gap.gaps > 0 && gap.largest && (
                   <div className="text-warn">
-                    {gap.gaps.toLocaleString()} gaps, about {gap.missingBars.toLocaleString()}{' '}
-                    missing bars. Largest: {fmt(gap.largest.from)} to {fmt(gap.largest.to)}.
+                    {count(gap.gaps)} gaps, about {count(gap.missingBars)} missing bars. Largest:{' '}
+                    {fmt(gap.largest.from)} to {fmt(gap.largest.to)}.
                   </div>
                 )}
                 {res.warnings.map((w) => (

@@ -1,7 +1,7 @@
 import { formatPrice } from '@barsmith/chart-engine'
 import { cssColor } from './SceneCanvas'
 import { BOX_H, GRIP, TAG_PATH, boxPath, grip } from './tradeLinesLayout'
-import { DASH, canvasFont, themeRadius } from './uniform'
+import { ALPHA, DASH, canvasFont, mix, paintPill } from './uniform'
 import type { Cell, GroupLay } from './tradeLinesLayout'
 
 // Canvas painting of the order / position lines (plot area and price axis); pure drawing from the computed layout.
@@ -24,7 +24,7 @@ export function paintPlot(
   const { lays, chipX, zone, over, drag, fracOf, visible } = s
   if (lays.length === 0) return
   // cssColor can't resolve a var() with a fallback or an unknown name (empty string): never hand canvas an empty colour
-  const col = (c: string) => cssColor(ctx, c) || '#ff9800'
+  const col = (c: string) => cssColor(ctx, c) || cssColor(ctx, 'var(--color-orange)') || 'orange'
   const bg = col('var(--color-bg)')
   const on = col('var(--color-on-accent)')
   const muted = col('var(--color-muted)')
@@ -66,7 +66,7 @@ export function paintPlot(
     const c = col(color)
     ctx.save()
     const ring = () => {
-      ctx.globalAlpha = 0.35
+      ctx.globalAlpha = ALPHA.ring
       ctx.lineWidth = 5
       ctx.strokeStyle = c
       ctx.stroke()
@@ -77,10 +77,7 @@ export function paintPlot(
       boxPath(ctx, x0, y, w, false, false)
       if (o.glow) ring()
       ctx.fill()
-      ctx.fillStyle = bg
-      ctx.beginPath()
-      ctx.roundRect(x0 + cells[0].w, y - 8, cells[1].w - 2, 16, themeRadius(undefined, 4))
-      ctx.fill()
+      paintPill(ctx, x0 + cells[0].w, y - 8, cells[1].w - 2, 16, { fill: bg, radius: 4 })
     } else {
       // one outline for grip + chip + tip, so the ring follows the whole shape
       const gw = o.grip ? GRIP : 0
@@ -152,7 +149,7 @@ export function paintPlot(
       if (!L.active || zone !== h.id || drag || !entryVisible) continue
       const grad = ctx.createLinearGradient(0, y, 0, h.above ? y - 112 : y + 112)
       // color-mix gives the same tint as the old CSS gradient, and 'transparent' is always a valid stop
-      grad.addColorStop(0, 'color-mix(in srgb, ' + col(h.color) + ' 18%, transparent)')
+      grad.addColorStop(0, mix(col(h.color), 18))
       grad.addColorStop(1, 'transparent')
       ctx.fillStyle = grad
       ctx.fillRect(0, h.above ? y - 112 : y, W, 112)
@@ -206,7 +203,7 @@ export function paintPlot(
         ctx.translate(x0 + 2, hy)
         const p = new Path2D(TAG_PATH)
         if (hot) {
-          ctx.globalAlpha = 0.35
+          ctx.globalAlpha = ALPHA.ring
           ctx.lineWidth = 5
           ctx.strokeStyle = col(h.color)
           ctx.stroke(p)

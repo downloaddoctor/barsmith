@@ -21,17 +21,11 @@ import { ProxyModal } from './ProxySetup'
 import { ProxyIcon, useProxyState } from './ProxyStatus'
 import { datasetSizes, listDatasets, loadDataset } from '../data/datasetStore'
 import type { DatasetInfo } from '../data/datasetStore'
+import { count as fmtCount, fmtDay as fmtDate } from '../trading/format'
 
 // ONE dialog for data sources: a card per provider API (status, connect or disconnect, what it offers) with its cached
 // datasets folded underneath, the local proxy status on top, imported files at the bottom. Nothing here is provider
 // specific: a new provider only declares registerApi (+ connect steps) and shows up as a card.
-
-const fmtDate = (sec: number) =>
-  new Date(sec * 1000).toLocaleDateString('en-GB', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric'
-  })
 
 // Downloads one stored dataset without opening it on the chart.
 async function download(name: string, label: string, kind: 'csv' | 'json') {
@@ -51,7 +45,7 @@ async function download(name: string, label: string, kind: 'csv' | 'json') {
 // '12,345 bars · 01 Jan 2026 → 08 Dec 2026' from the stored index header (no bars are loaded)
 function summary(info: DatasetInfo | undefined): string {
   if (!info) return ''
-  const count = info.count.toLocaleString('en-US') + ' bars'
+  const count = fmtCount(info.count) + ' bars'
   return info.first && info.last
     ? count + ' · ' + fmtDate(info.first) + ' → ' + fmtDate(info.last)
     : count
@@ -61,7 +55,7 @@ function summary(info: DatasetInfo | undefined): string {
 function summaryParts(info: DatasetInfo | undefined): { count: string; range: string } {
   if (!info) return { count: '', range: '' }
   return {
-    count: info.count.toLocaleString('en-US') + ' bars',
+    count: fmtCount(info.count) + ' bars',
     range: info.first && info.last ? fmtDate(info.first) + ' → ' + fmtDate(info.last) : ''
   }
 }

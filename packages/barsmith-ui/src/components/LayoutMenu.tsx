@@ -9,6 +9,7 @@ import { useLayouts } from '../chart/layoutManager'
 import { TemplateDialog } from './lazyDialogs'
 import { SectionRows, layoutRows } from './SectionRows'
 import { useStore } from '../state/store'
+import { SMALL_BTN } from './uniform'
 
 const ACTION_BTN =
   'invisible cursor-pointer text-muted hover:text-strong group-hover:visible max-md:visible'
@@ -159,11 +160,7 @@ export function LayoutMenu({ block = false }: { block?: boolean }) {
               }}
               className="min-w-0 flex-1"
             />
-            <button
-              type="button"
-              onClick={add}
-              className="h-7 rounded-md border border-border px-2 text-[11px] text-fg hover:bg-border"
-            >
+            <button type="button" onClick={add} className={'h-7 ' + SMALL_BTN}>
               Create
             </button>
           </div>

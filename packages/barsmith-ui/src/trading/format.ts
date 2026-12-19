@@ -24,4 +24,33 @@ export const plain = (v: number): string => (Number.isInteger(v) ? String(v) : v
 /** Quote price: more decimals the smaller the price. */
 export const quotePrice = (p: number): string =>
   p >= 100 ? p.toFixed(2) : p >= 1 ? p.toFixed(3) : p.toFixed(5)
+/** Date and time text, one look for every screen. */
+export const fmtDateTime = (ms: number): string =>
+  new Date(ms).toLocaleString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false
+  })
+export const fmtClock = (ms: number = Date.now()): string =>
+  new Date(ms).toLocaleTimeString([], {
+    hour12: false,
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit'
+  })
+export const fmtDay = (sec: number): string =>
+  new Date(sec * 1000).toLocaleDateString('en-GB', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric'
+  })
+/** 'YYYY-MM-DD HH:mm' (UTC) of a time in seconds. */
+export const fmtStamp = (sec: number): string =>
+  new Date(sec * 1000).toISOString().slice(0, 16).replace('T', ' ')
+/** Whole-number count with thousands separators. */
+export const count = (n: number): string => n.toLocaleString('en-US')
+/** Volume text: thousands as 1.2K. */
+export const volumeText = (v: number): string => (v >= 1000 ? fixed(v / 1000, 1) + 'K' : String(v))
 export const nameOf = (sym: string) => instrumentLabel(sym).replace(/^[a-z]+:/, '')
