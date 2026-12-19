@@ -213,14 +213,6 @@ export function LabelNav({
   }
   if (stepRef) stepRef.current = go
   const item = KIND_META[kind].item
-  const kindOptions: Option[] = (Object.keys(KIND_META) as NavKind[]).map((k) => ({
-    value: k,
-    label: `${KIND_META[k].name} (${total(groups[k])})`
-  }))
-  const srcOptions: Option[] = [
-    ...(kind !== 'orders' && sources.length > 1 ? [{ value: 'all', label: 'All indicators' }] : []),
-    ...sources.map((s) => ({ value: s.id, label: s.title }))
-  ]
   if (collapsed) {
     return (
       <button
@@ -240,6 +232,15 @@ export function LabelNav({
       </button>
     )
   }
+  // built only while expanded: total() walks every time of every source, which a collapsed bar never shows
+  const kindOptions: Option[] = (Object.keys(KIND_META) as NavKind[]).map((k) => ({
+    value: k,
+    label: `${KIND_META[k].name} (${total(groups[k])})`
+  }))
+  const srcOptions: Option[] = [
+    ...(kind !== 'orders' && sources.length > 1 ? [{ value: 'all', label: 'All indicators' }] : []),
+    ...sources.map((s) => ({ value: s.id, label: s.title }))
+  ]
   return (
     <>
       {phone && picking && (

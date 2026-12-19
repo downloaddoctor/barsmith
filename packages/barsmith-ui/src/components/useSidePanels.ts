@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTrading } from '../trading/trading'
 
 type Panel =
@@ -33,7 +33,22 @@ export function useSidePanels(symbolName: string) {
     if (next) useTrading.getState().setDraft(null)
     setPanel(next)
   }, [])
-  const toggle = (next: Panel) => () => show(active === next ? null : next)
+  // stable toggles (read the open panel from a ref), so the memoized rails and phone nav skip pan frames
+  const activeRef = useRef(active)
+  activeRef.current = active
+  const toggles = useMemo(() => {
+    const t = (next: Panel) => () => show(activeRef.current === next ? null : next)
+    return {
+      watchlist: t('watchlist'),
+      alerts: t('alerts'),
+      journal: t('journal'),
+      strategy: t('strategy'),
+      objects: t('objects'),
+      console: t('console'),
+      mcp: t('mcp'),
+      accounts: t('accounts')
+    }
+  }, [show])
 
   const consoleOpen = active === 'console'
   // Console loads on first open, then stays mounted (hidden) so its state survives toggling.
@@ -58,31 +73,46 @@ export function useSidePanels(symbolName: string) {
   const strategyOpen = active === 'strategy'
   const watchlistOpen = active === 'watchlist'
 
-  const rail = {
-    symbol: symbolName,
-    watchlistOpen,
-    alertsOpen,
-    journalOpen,
-    strategyOpen,
-    objectsOpen,
-    consoleOpen,
-    mcpOpen,
-    accountsOpen,
-    orderOpen,
-    onToggleWatchlist: toggle('watchlist'),
-    onToggleAlerts: toggle('alerts'),
-    onToggleJournal: toggle('journal'),
-    onToggleStrategy: toggle('strategy'),
-    onToggleObjects: toggle('objects'),
-    onToggleConsole: toggle('console'),
-    onToggleMcp: toggle('mcp'),
-    onToggleAccounts: toggle('accounts')
-  }
+  const rail = useMemo(
+    () => ({
+      symbol: symbolName,
+      watchlistOpen,
+      alertsOpen,
+      journalOpen,
+      strategyOpen,
+      objectsOpen,
+      consoleOpen,
+      mcpOpen,
+      accountsOpen,
+      orderOpen,
+      onToggleWatchlist: toggles.watchlist,
+      onToggleAlerts: toggles.alerts,
+      onToggleJournal: toggles.journal,
+      onToggleStrategy: toggles.strategy,
+      onToggleObjects: toggles.objects,
+      onToggleConsole: toggles.console,
+      onToggleMcp: toggles.mcp,
+      onToggleAccounts: toggles.accounts
+    }),
+    [
+      symbolName,
+      watchlistOpen,
+      alertsOpen,
+      journalOpen,
+      strategyOpen,
+      objectsOpen,
+      consoleOpen,
+      mcpOpen,
+      accountsOpen,
+      orderOpen,
+      toggles
+    ]
+  )
   const panelTitle = orderOpen ? 'Order panel' : panel ? TITLES[panel] : ''
-  const closePanels = () => {
+  const closePanels = useCallback(() => {
     setPanel(null)
     useTrading.getState().setDraft(null)
-  }
+  }, [])
 
   return {
     consoleOpen,

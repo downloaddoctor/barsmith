@@ -1,28 +1,16 @@
 import { ProxyGate } from './components/ProxySetup'
 import { SessionGate } from './components/SessionGate'
-import { useProxyState } from './components/ProxyStatus'
 import { GlobalTooltip } from './components/Tooltip'
 import { Splash } from './components/Splash'
 import { useLayouts } from './chart/layoutManager'
 import { Fragment, Suspense, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import {
-  axisTicks,
-  formatPrice,
-  niceStep,
-  priceRangeIn,
-  panViewport,
-  viewportForWindow,
-  visibleWindow
-} from '@barsmith/chart-engine'
 import type { Bar, ChartType, Viewport } from '@barsmith/chart-engine'
 import {
   createGapCloser,
   instrumentId,
   instrumentLabel,
-  market,
   parseInstrument
 } from '@barsmith/data-adapters'
-import type { ImportMode } from '@barsmith/data-adapters'
 import {
   ImportDialog,
   InputsDialog,
@@ -33,14 +21,6 @@ import {
   StrategyPanel,
   ConsolePanel
 } from './components/lazyPanels'
-import {
-  saveDataset,
-  loadDataset,
-  listDatasets,
-  deleteDataset,
-  getActiveDataset,
-  setActiveDataset
-} from './data/datasetStore'
 import { setViewportPadding, setPricePrecision, setTimezoneOffset } from '@barsmith/chart-engine'
 import { tzOffsetMinutes } from './bars/timezones'
 import {
@@ -51,31 +31,27 @@ import {
 } from './components/lazyDialogs'
 import { ReplayPicker } from './components/lazyViews'
 import { ReplayBar as ReplayBarRaw } from './components/lazyViews'
-import { LabelNav } from './components/lazyViews'
+import { LabelNav as LabelNavRaw } from './components/lazyViews'
 import type { NavKind } from './components/LabelNav'
 import { DEFAULT_CHART_ID as CHART_ID } from './state/chartId'
-import { ScriptIndicatorRunners } from './components/ScriptIndicatorRunners'
+import { ScriptIndicatorRunners as ScriptIndicatorRunnersRaw } from './components/ScriptIndicatorRunners'
 import { scriptIndicatorOverlays, lowerBound } from './script/scriptIndicatorOverlays'
 import { scriptPlotOverlays } from './chart/overlayCache'
 import { replayStep } from './chart/replayFeed'
 import { useStore } from './state/store'
-import { OrdersOverlay } from './components/lazyViews'
-import { ChartNotes } from './components/lazyViews'
+import { OrdersOverlay as OrdersOverlayRaw } from './components/lazyViews'
+import { ChartNotes as ChartNotesRaw } from './components/lazyViews'
 import { SyncDialog } from './components/lazyViews'
-import { useNotes } from './workspace/notesStore'
 import { OrdersDialog } from './components/lazyViews'
 import { AccountPanel as AccountPanelRaw } from './components/lazyViews'
-import { useOrders } from './trading/ordersStore'
 import { useSidePanels } from './components/useSidePanels'
-import { useDatasets, HISTORY_CHUNK_MAX_BASE } from './components/useDatasets'
+import { useDatasets } from './components/useDatasets'
 import { useOlderHistory, HISTORY_MAX_BARS } from './components/useOlderHistory'
 import { useLiveFeed } from './components/useLiveFeed'
 import { useSymInfo } from './components/useSymInfo'
 import { useAxisTicks } from './components/useAxisTicks'
-import { adjustOrders, useSplits } from './trading/splits'
 import { symKey } from './trading/orders'
-import type { Order } from './trading/orders'
-import { clearIndicatorCaches, computeIndicatorOverlays } from './script/indicators'
+import { computeIndicatorOverlays } from './script/indicators'
 import { TopBar as TopBarRaw } from './components/TopBar'
 import { Toolbar as ToolbarRaw } from './components/Toolbar'
 import { ChartCanvas as ChartCanvasRaw } from './components/ChartCanvas'
@@ -91,46 +67,35 @@ import {
 } from './components/PriceAlertLines'
 import { TradeLines as TradeLinesRaw } from './components/lazyViews'
 import { CrosshairMenu as CrosshairMenuRaw, openPriceMenu } from './components/CrosshairMenu'
-import { MobileNav } from './components/lazyViews'
+import { MobileNav as MobileNavRaw } from './components/lazyViews'
 import { TradeWidget as TradeWidgetRaw } from './components/lazyViews'
 import { usePriceAlerts } from './alerts/priceAlerts'
 import { useWatchAlerts } from './alerts/watchAlerts'
 import { setCrosshair } from './chart/crosshairStore'
 import { BgColorOverlay as BgColorOverlayRaw } from './components/BgColorOverlay'
-import { HostScene } from './components/HostScene'
+import { HostScene as HostSceneRaw } from './components/HostScene'
 import { SceneRegionEl } from './components/SceneCanvas'
 import { PriceTicks as PriceTicksRaw, TimeTicks as TimeTicksRaw } from './components/AxisTicks'
 import { FillOverlay as FillOverlayRaw } from './components/FillOverlay'
 import { AlertOverlay as AlertOverlayRaw } from './components/AlertOverlay'
-import { AlertToasts } from './components/AlertToasts'
+import { AlertToasts as AlertToastsRaw } from './components/AlertToasts'
 import { ShapeOverlay as ShapeOverlayRaw } from './components/ShapeOverlay'
 import { TradeOverlay as TradeOverlayRaw } from './components/TradeOverlay'
 import { DrawObjectsOverlay as DrawObjectsOverlayRaw } from './components/DrawObjectsOverlay'
-import { TableOverlay } from './components/TableOverlay'
+import { TableOverlay as TableOverlayRaw } from './components/TableOverlay'
 import { SubPane } from './components/SubPane'
 import { Watchlist as WatchlistRaw } from './components/lazyViews'
-import {
-  LATEST_BARS,
-  INITIAL_CANDLES,
-  bootstrap,
-  loadNewer,
-  loadOlder,
-  makeRemote,
-  nativeStep,
-  parseKey
-} from './bars/remoteData'
-import { archived, fullHistory, openWindow, savedOlder } from './bars/barRepo'
+import { bootstrap } from './bars/remoteData'
 import { startTestLab, type LabView } from './dev/testLab'
 import type { Boot, Remote } from './bars/remoteData'
 import { FloatingToolbar as FloatingToolbarRaw } from './components/lazyViews'
-import { RightRail } from './components/RightRail'
-import { Shortcuts } from './components/lazyViews'
+import { RightRail as RightRailRaw } from './components/RightRail'
+import { Shortcuts as ShortcutsRaw } from './components/lazyViews'
 import { intervalLabel, loadTimeframe, saveTimeframe } from './bars/intervals'
 import { Icon } from './components/Icon'
 import { HistoryEndMarker } from './components/HistoryEndMarker'
 import { SeamMarker } from './components/SeamMarker'
 import * as nav from './script/navSources'
-import { clampViewportToBars, timeShiftDelta } from './chart/viewportMath'
 import { useKeyboardPan } from './chart/useKeyboardPan'
 import { useViewportGlide } from './chart/useViewportGlide'
 import { useLiveFollow } from './chart/useLiveFollow'
@@ -176,6 +141,16 @@ const AlertOverlay = withProf('AlertOverlay', AlertOverlayRaw)
 const ShapeOverlay = withProf('ShapeOverlay', ShapeOverlayRaw)
 const TradeOverlay = withProf('TradeOverlay', TradeOverlayRaw)
 const DrawObjectsOverlay = withProf('DrawObjectsOverlay', DrawObjectsOverlayRaw)
+const MobileNav = withProf('MobileNav', memo(MobileNavRaw))
+const RightRail = withProf('RightRail', memo(RightRailRaw))
+const ScriptIndicatorRunners = withProf('ScriptIndicatorRunners', ScriptIndicatorRunnersRaw)
+const LabelNav = withProf('LabelNav', LabelNavRaw)
+const ChartNotes = withProf('ChartNotes', ChartNotesRaw)
+const AlertToasts = withProf('AlertToasts', AlertToastsRaw)
+const OrdersOverlay = withProf('OrdersOverlay', OrdersOverlayRaw)
+const Shortcuts = withProf('Shortcuts', ShortcutsRaw)
+const TableOverlay = withProf('TableOverlay', TableOverlayRaw)
+const HostScene = withProf('HostScene', HostSceneRaw)
 const ChartApp = withProf('ChartApp', ChartAppRaw)
 
 const DEFAULT_PAN_STEP = 15
