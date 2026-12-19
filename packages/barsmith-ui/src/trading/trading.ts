@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { visibleInterval } from '../data'
 import { create } from 'zustand'
 import {
   hasCredential,
@@ -311,10 +312,10 @@ export function usePrice(id: string | null): number | null {
       }
     }
     void load()
-    const t = setInterval(() => void load(), POLL_MS)
+    const stop = visibleInterval(() => void load(), POLL_MS)
     return () => {
       ctl.abort()
-      clearInterval(t)
+      stop()
     }
   }, [id])
   return last && last.id === id ? last.price : null
@@ -371,10 +372,10 @@ export function usePaperTicker(): void {
       }
     }
     void load()
-    const t = setInterval(() => void load(), POLL_MS)
+    const stop = visibleInterval(() => void load(), POLL_MS)
     return () => {
       ctl.abort()
-      clearInterval(t)
+      stop()
     }
   }, [key])
 }

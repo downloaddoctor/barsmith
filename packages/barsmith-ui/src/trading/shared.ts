@@ -1,13 +1,19 @@
 import { onCredentialChange } from '@barsmith/data-adapters'
 
 // one request per key for every reader of a broker account (orders panel, chart overlay)
-const cache = new Map<string, { at: number; data: Promise<unknown> }>()
+const cache = new Map<string, { at: number; ttl: number; data: Promise<unknown> }>()
+// above this many entries, expired ones are swept on the next insert, so the map cannot grow without bound
+const SWEEP_AT = 64
 
 export function shared<T>(key: string, ttlMs: number, load: () => Promise<T>): Promise<T> {
+  const now = Date.now()
   const hit = cache.get(key)
-  if (hit && Date.now() - hit.at < ttlMs) return hit.data as Promise<T>
+  if (hit && now - hit.at < ttlMs) return hit.data as Promise<T>
+  if (cache.size >= SWEEP_AT) {
+    for (const [k, v] of cache) if (now - v.at >= v.ttl) cache.delete(k)
+  }
   const data = load()
-  cache.set(key, { at: Date.now(), data })
+  cache.set(key, { at: now, ttl: ttlMs, data })
   data.catch(() => cache.delete(key))
   return data
 }

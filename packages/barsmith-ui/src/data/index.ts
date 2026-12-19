@@ -6,6 +6,7 @@
 export { bus } from './events'
 export { local, session } from './local'
 export { kv } from './kv'
+export { tabShown, visibleInterval } from './visible'
 
 /** Writes everything still pending (call before a hard navigation). */
 export async function flushAll(): Promise<void> {

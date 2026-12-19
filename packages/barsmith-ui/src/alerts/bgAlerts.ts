@@ -1,4 +1,5 @@
 import { useStore } from '../state/store'
+import { market } from '@barsmith/data-adapters'
 import { requestNotifyPermission } from './notify'
 
 // Mirrors the price alerts into IndexedDB ('barsmith-bg') so the service worker can check them while the
@@ -6,6 +7,14 @@ import { requestNotifyPermission } from './notify'
 const DB = 'barsmith-bg'
 const STORE = 'kv'
 const SYNC_TAG = 'barsmith-alerts'
+
+// A closed market sends no new prices: the minute check is skipped while every alert symbol is closed (or none is set).
+// market.info is cached (5 min while closed), so this costs less than the check it saves.
+async function anyOpen(): Promise<boolean> {
+  const ids = [...new Set(useStore.getState().priceAlerts.map((a) => a.symbol))]
+  const infos = await Promise.all(ids.map((id) => market.info(id).catch(() => null)))
+  return infos.some((i) => i?.open !== false)
+}
 
 function open(): Promise<IDBDatabase> {
   return new Promise((res, rej) => {
@@ -99,7 +108,7 @@ export function initBackgroundAlerts(): void {
       if (document.visibilityState === 'visible') return
       void navigator.serviceWorker
         .getRegistration()
-        .then((r) => r?.active?.postMessage({ type: 'check' }))
+        .then(async (r) => (await anyOpen()) && r?.active?.postMessage({ type: 'check' }))
     }, 60000)
   }
   document.addEventListener('visibilitychange', () => {

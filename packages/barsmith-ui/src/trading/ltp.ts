@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { visibleInterval } from '../data'
 import { market } from '@barsmith/data-adapters'
 import { yahooId } from './positions'
 
@@ -26,13 +27,11 @@ export function useLtp(syms: string[]): Record<string, number> {
       }
     }
     void load()
-    const t = setInterval(() => {
-      if (document.visibilityState !== 'hidden') void load()
-    }, 30000)
+    const stop = visibleInterval(() => void load(), 30000)
     return () => {
       dead = true
       ctl.abort()
-      clearInterval(t)
+      stop()
     }
   }, [key])
   return ltp

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { visibleInterval } from '../data'
 import { getBroker, getCredential } from '@barsmith/data-adapters'
 import { forget, onForget, shared } from './shared'
 
@@ -225,12 +226,10 @@ export function useBrokerSource(src: BrokerSource, account: string | null): Brok
       polled.current = false
       return
     }
-    const t = setInterval(() => {
-      if (document.visibilityState === 'hidden') return
+    return visibleInterval(() => {
       polled.current = true
       forget(src.watchKey ?? src.id + ':')
     }, WATCH_MS)
-    return () => clearInterval(t)
   }, [src, watching, state])
 
   const addNeed = (set: string) =>

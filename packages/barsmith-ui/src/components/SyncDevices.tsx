@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { visibleInterval } from '../data'
 import { Icon } from './Icon'
 import { TextField } from './Field'
 import { SECTION_LABELS, allowedSecs, useSync, usingRest } from '../sync/sync'
@@ -80,8 +81,7 @@ export function Devices({ close }: { close: () => void }) {
       for (const id of liveIds.split(',')) useSync.getState().fetchLayouts(id)
     }
     run()
-    const timer = window.setInterval(run, usingRest() ? 30000 : 4000)
-    return () => window.clearInterval(timer)
+    return visibleInterval(run, usingRest() ? 30000 : 4000)
   }, [liveIds])
   if (s.peers.length === 0) return <Address />
   return (

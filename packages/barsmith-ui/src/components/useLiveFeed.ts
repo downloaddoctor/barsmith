@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { tabShown } from '../data'
 import type { MutableRefObject } from 'react'
 import type { Bar } from '@barsmith/data-adapters'
 import { liveFeed } from '../bars/barRepo'
@@ -6,7 +7,7 @@ import type { Remote } from '../bars/barRepo'
 import { demoTick } from '../bars/demoData'
 
 // Keeps the open chart moving: polling while Live is on, the provider stream, the minute refresh with
-// Live off, and the demo ticker. All of it stops during replay.
+// Live off, and the demo ticker. All of it stops during replay and while the tab is hidden.
 export function useLiveFeed({
   liveMode,
   replayActive,
@@ -37,7 +38,7 @@ export function useLiveFeed({
     if (!liveMode || replayActive) return
     // while the live socket is up it delivers the candles; polling stays as the fallback when it is down
     const id = window.setInterval(() => {
-      if (!streamUpRef.current) void syncRemote(true)
+      if (!streamUpRef.current && tabShown()) void syncRemote(true)
     }, 5000)
     return () => window.clearInterval(id)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -53,7 +54,11 @@ export function useLiveFeed({
     const feed = rem ? liveFeed(rem) : null
     if (replayActive || !rem || !feed) return
     // ticks carry no volume or exact OHLC, so a minute poll reconciles the forming bar
-    const reconcile = feed.ticks ? window.setInterval(() => void syncRemote(true), 60000) : 0
+    const reconcile = feed.ticks
+      ? window.setInterval(() => {
+          if (tabShown()) void syncRemote(true)
+        }, 60000)
+      : 0
     let lastFix = 0
     const stop = feed.open(
       () => (remoteRef.current === rem ? rawBarsRef.current : null),
@@ -85,7 +90,7 @@ export function useLiveFeed({
     // aligned to the wall-clock minute change (+0.3 s), so the new candle lands as the countdown ends
     let id = 0
     const tick = () => {
-      if (!streamUpRef.current) void syncRemote(true)
+      if (!streamUpRef.current && tabShown()) void syncRemote(true)
       id = window.setTimeout(tick, 60000 - (Date.now() % 60000) + 300)
     }
     id = window.setTimeout(tick, 60000 - (Date.now() % 60000) + 300)
@@ -97,7 +102,7 @@ export function useLiveFeed({
   useEffect(() => {
     if (!demoRef.current || replayActive) return
     const id = window.setInterval(() => {
-      if (!demoRef.current || remoteRef.current) return
+      if (!demoRef.current || remoteRef.current || !tabShown()) return
       const next = demoTick(rawBarsRef.current)
       rawBarsRef.current = next
       setBaseBars(closeGaps(next))

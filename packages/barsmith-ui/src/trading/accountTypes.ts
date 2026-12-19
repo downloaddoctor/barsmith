@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { visibleInterval } from '../data'
 import { market } from '@barsmith/data-adapters'
 import type { Order } from './orders'
 
@@ -134,12 +135,10 @@ export function useQuotes(ids: string[]): Record<string, number> {
       }
     }
     void load()
-    const t = setInterval(() => {
-      if (document.visibilityState !== 'hidden') void load()
-    }, 3000)
+    const stop = visibleInterval(() => void load(), 3000)
     return () => {
       ctl.abort()
-      clearInterval(t)
+      stop()
     }
   }, [key])
   return q

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { visibleInterval } from '../data'
 import { instrumentLabel, market } from '@barsmith/data-adapters'
 import type { Quote } from '@barsmith/data-adapters'
 import { Icon } from './Icon'
@@ -54,11 +55,11 @@ export function Watchlist({ grow = true, active, onSelect }: WatchlistProps) {
       setQuotes((prev) => ({ ...prev, ...q }))
     }
     void load()
-    const t = setInterval(() => void load(), REFRESH_MS)
+    const stop = visibleInterval(() => void load(), REFRESH_MS)
     return () => {
       dead = true
       ctl.abort()
-      clearInterval(t)
+      stop()
     }
   }, [quoteKey])
 

@@ -50,6 +50,7 @@ src/components/lazyPanels.ts — React.lazy ImportDialog/InputsDialog/ObjectsPan
   index.ts — exports local, session, kv, bus, useLocal, useKv, flushAll
   local.ts — sync localStorage store: in-memory cache, keys are short names, NS 'barsmith.' is added inside local.ts (also session) so stored keys stay 'barsmith.<key>'; typed getters with defaults getObject/getArray/getString/getNumber/getBool(key,fallback,valid?) and setters setObject/setArray/setString/setNumber/setBool(key,val,delayMs); local.get/set (JSON), getRaw/setRaw, remove, subscribe, flush; debounced writes coalesce per key; cross-tab via 'storage' event; flush on pagehide/beforeunload/hidden; session = sessionStorage wrapper
   kv.ts — async IndexedDB store (db 'barsmith', store 'kv'): kv.load/save(key,val,delayMs)/subscribe/flush; one cached connection, writes coalesced per key and batched in one transaction, read-your-writes while pending, cross-tab via BroadcastChannel 'barsmith-data'
+  visible.ts — tabShown() and visibleInterval(fn, ms): timers skip their ticks while the tab is hidden; use these instead of inline document.visibilityState checks
   events.ts — bus.change/saved/error channels ({area,key,origin self|remote}), keyedListeners
   react.ts — useLocal/useKv hooks (live values)
  src/data/storage.ts — loadKv/saveKv/loadDrawings/saveDrawings compat wrappers over data/kv

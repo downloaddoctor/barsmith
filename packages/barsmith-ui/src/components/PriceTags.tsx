@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { visibleInterval } from '../data'
 import { formatPrice, visibleWindow } from '@barsmith/chart-engine'
 import type { Bar, Viewport } from '@barsmith/chart-engine'
 import { ScenePaint, cssColor } from './SceneCanvas'
@@ -28,9 +29,9 @@ export function PriceTags({
 }) {
   const [, setTick] = useState(0)
   useEffect(() => {
-    const id = window.setInterval(() => setTick((t) => t + 1), 1000)
-    return () => window.clearInterval(id)
-  }, [])
+    if (!countdown) return
+    return visibleInterval(() => setTick((t) => t + 1), 1000)
+  }, [countdown])
 
   return (
     <ScenePaint
