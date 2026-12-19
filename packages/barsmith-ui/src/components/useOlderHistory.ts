@@ -5,6 +5,7 @@ import { archived, savedOlder } from '../bars/barRepo'
 import type { Remote } from '../bars/barRepo'
 import { LATEST_BARS, loadOlder, nativeStep } from '../bars/remoteData'
 import { timeShiftDelta } from '../chart/viewportMath'
+import { useViewportSelector } from '../chart/viewportStore'
 import { HISTORY_CHUNK_MAX_BASE } from './useDatasets'
 
 export const HISTORY_MAX_BARS = 400000
@@ -13,7 +14,6 @@ type Ref<T> = MutableRefObject<T>
 
 interface Deps {
   timeframe: number
-  viewport: Viewport | null
   baseBars: Bar[]
   bars: Bar[]
   olderTick: number
@@ -37,10 +37,17 @@ interface Deps {
 
 // History to the left of the chart: provider paging, saved candles offered at the end, the end-of-history notice.
 export function useOlderHistory(d: Deps) {
-  const { timeframe, viewport, baseBars, bars, olderTick, closeGaps, setBaseBars, setViewport } = d
+  const { timeframe, baseBars, bars, olderTick, closeGaps, setBaseBars, setViewport } = d
   const { setOlderTick, setEndOpenKey, baseRef, barsRef, rawBarsRef, remoteRef, pendingRef } = d
   const { loadingOlderRef, initKeyRef, viewportRef, pendingLastShiftRef, scrollShiftRef } = d
   const { endShownRef } = d
+  // Booleans from the viewport store: the caller re-renders only when the view crosses the oldest candle, not per pan step.
+  const nearStart = useViewportSelector(
+    (vp) => !!vp && baseBars.length > 0 && vp.left < baseBars[0].time + (vp.right - vp.left)
+  )
+  const pastStart = useViewportSelector(
+    (vp) => !!vp && baseBars.length > 0 && vp.left < baseBars[0].time
+  )
   const prependOlder = (older: Bar[]) => {
     const all = older.concat(rawBarsRef.current)
     rawBarsRef.current = all
@@ -137,8 +144,6 @@ export function useOlderHistory(d: Deps) {
       HISTORY_CHUNK_MAX_BASE,
       LATEST_BARS * Math.max(1, Math.round((timeframe || 60) / rem.step))
     )
-    let nearStart = false
-    if (viewport) nearStart = viewport.left < baseBars[0].time + (viewport.right - viewport.left)
     if (!(bars.length < LATEST_BARS || nearStart)) return
     const first = rawBarsRef.current[0]?.time
     if (first === undefined) return
@@ -169,18 +174,18 @@ export function useOlderHistory(d: Deps) {
         loadingOlderRef.current = false
         if (grew) setOlderTick((t) => t + 1)
       })
-  }, [viewport, baseBars, bars.length, timeframe, olderTick])
+  }, [nearStart, baseBars, bars.length, timeframe, olderTick])
 
   // Tell the user once per symbol and step when the view reaches the oldest candle that can be loaded.
   useEffect(() => {
     const rem = remoteRef.current
-    if (!rem || !viewport || baseBars.length === 0 || initKeyRef.current === null) return
+    if (!rem || baseBars.length === 0 || initKeyRef.current === null) return
     const capped = baseBars.length >= HISTORY_MAX_BARS
-    if (!(rem.done || capped) || viewport.left >= baseBars[0].time) return
+    if (!(rem.done || capped) || !pastStart) return
     if (endShownRef.current === rem.key) return
     endShownRef.current = rem.key
     setEndOpenKey(rem.key)
-  }, [viewport, baseBars, olderTick])
+  }, [pastStart, baseBars, olderTick])
 
   return { seamsAt, hasSaved, showSaved }
 }

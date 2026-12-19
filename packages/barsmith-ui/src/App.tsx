@@ -626,7 +626,6 @@ function ChartAppRaw({ boot }: { boot: Boot }) {
 
   const { seamsAt, hasSaved, showSaved } = useOlderHistory({
     timeframe,
-    viewport,
     baseBars,
     bars,
     olderTick,
