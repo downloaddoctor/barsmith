@@ -7,7 +7,6 @@ import type { Remote } from '../bars/remoteData'
 import { HISTORY_MAX_BARS } from './useOlderHistory'
 
 interface ViewportControlDeps {
-  viewport: Viewport | null
   setViewport: Dispatch<SetStateAction<Viewport | null>>
   displayBars: Bar[]
   timeframe: number
@@ -22,7 +21,6 @@ interface ViewportControlDeps {
 
 /** Viewport changes: clamping, sticky price auto-fit and the double-click fits. */
 export function useViewportControl({
-  viewport,
   setViewport,
   displayBars,
   timeframe,
@@ -121,16 +119,18 @@ export function useViewportControl({
   const FIT_BAR_PX = 5.75
 
   const onFitPrice = useCallback(() => {
+    const viewport = viewportRef.current
     if (!viewport || displayBars.length === 0) return
     const { start, end } = visibleWindow(displayBars, viewport.left, viewport.right)
     if (start >= end) return
     setViewport(viewportForWindow(displayBars, viewport.left, viewport.right))
     priceAutoFitRef.current = true
     setPriceAutoFit(true)
-  }, [viewport, displayBars])
+  }, [displayBars])
 
   const onFitTime = useCallback(
     (xFrac = 1) => {
+      const viewport = viewportRef.current
       if (!viewport || displayBars.length === 0) return
       const { start, end } = visibleWindow(displayBars, viewport.left, viewport.right)
       if (start >= end) return
@@ -144,7 +144,7 @@ export function useViewportControl({
       const left = clickT - span / 2
       onViewport({ ...viewport, left, right: left + span })
     },
-    [viewport, displayBars, timeframe, onViewport]
+    [displayBars, timeframe, onViewport]
   )
   return {
     priceAutoFit,

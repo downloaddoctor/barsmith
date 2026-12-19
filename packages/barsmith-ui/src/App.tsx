@@ -504,7 +504,6 @@ function ChartAppRaw({ boot }: { boot: Boot }) {
     onFitPrice,
     onFitTime
   } = useViewportControl({
-    viewport,
     setViewport,
     displayBars,
     timeframe,
