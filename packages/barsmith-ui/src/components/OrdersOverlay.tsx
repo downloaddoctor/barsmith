@@ -4,6 +4,7 @@ import { createProjection } from '@barsmith/chart-engine'
 import type { Bar, Viewport } from '@barsmith/chart-engine'
 import { symKey } from '../trading/orders'
 import { useOrders } from '../trading/ordersStore'
+import { tradesOf } from '../trading/positions'
 import { useTrading } from '../trading/trading'
 import { useAdapter } from '../trading/tradingLayer'
 import { instrumentKey } from '@barsmith/data-adapters'
@@ -39,6 +40,7 @@ export function OrdersOverlay({ bars, viewport, symbol }: OrdersOverlayProps) {
   const marks = useTrading((s) => adapter.marksOf(s.paper))
   const closedAll = useTrading((s) => s.paper.closed)
   const closed = adapter.kind === 'paper' ? closedAll : undefined
+
   const splits = useSplitsFor([symKey(symbol.slice(symbol.indexOf(':') + 1))])
   // imported orders carry a bare symbol, live executions an instrument id
   const orders = useMemo(() => {
@@ -49,6 +51,12 @@ export function OrdersOverlay({ bars, viewport, symbol }: OrdersOverlayProps) {
       ...live.filter((o) => instrumentKey(o.sym) === id)
     ]
   }, [raw, splits, live, symbol])
+  // round trips of imported and live orders (already filtered to this symbol): each closing order paired FIFO with the lots it closes
+  const brokerTrips = useMemo(
+    () => tradesOf(orders).map((t) => ({ ...t, sym: symbol })),
+    [orders, symbol]
+  )
+  const rounds = useMemo(() => [...(closed ?? []), ...brokerTrips], [closed, brokerTrips])
   const paint = useCallback<ScenePainter>(
     (ctx, width, height) => {
       const n = bars.length
@@ -76,8 +84,8 @@ export function OrdersOverlay({ bars, viewport, symbol }: OrdersOverlayProps) {
         ctx.stroke()
         ctx.restore()
       }
-      // paper trades that finished: a level line from the entry to the exit time, then a plumb line to the exit price (no diagonal)
-      for (const t of closed ?? []) {
+      // finished trades (paper, imported reports, live broker history): a level line from the entry to the exit time, then a plumb line to the exit price (no diagonal)
+      for (const t of rounds) {
         if (t.sym !== symbol || !Number.isFinite(t.entry) || !Number.isFinite(t.exit)) continue
         const p = createProjection(width, height, viewport)
         const ie = Math.max(0, barAt(bars, t.entryTime ?? t.time))
@@ -151,7 +159,7 @@ export function OrdersOverlay({ bars, viewport, symbol }: OrdersOverlayProps) {
         }
       }
     },
-    [bars, viewport, symbol, orders, marks, closed]
+    [bars, viewport, symbol, orders, marks, rounds]
   )
   useScenePaint(4, paint)
   return null
