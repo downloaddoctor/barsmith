@@ -17,6 +17,7 @@ import { useGrowOnly } from './useGrowOnly'
 import { tradeToast } from '../trading/tradeToasts'
 import { firePriceToast } from './AlertToasts'
 import { useStore } from '../state/store'
+import { getViewport } from '../chart/viewportStore'
 import { levelError } from '../trading/paperEngine'
 import { useTradeSettings } from '../trading/tradeSettings'
 import type { Side } from '../trading/paperEngine'
@@ -234,8 +235,11 @@ export function TradeWidget({ symbol, dock }: { symbol: string; dock?: HTMLEleme
     // the size field asks for a stop in its risk modes: a live Navia order cannot carry one
     if (!ticket || ltp === null || !adapter.exits(symbol)) return
     const ref = ticket.type === 'MARKET' ? ltp : (ticket.price ?? ltp)
-    const away = (k === 'sl' ? -0.01 : 0.01) * (ticket.side === 'BUY' ? 1 : -1)
-    patch({ [k]: ticket[k] === undefined ? round(ref * (1 + away)) : undefined })
+    // 1% of the price, but never farther than a fifth of the visible price range, so the new line lands on screen
+    const vp = getViewport()
+    const dist = Math.min(ref * 0.01, vp ? (vp.top - vp.bottom) * 0.2 : Infinity)
+    const away = (k === 'sl' ? -1 : 1) * (ticket.side === 'BUY' ? 1 : -1) * dist
+    patch({ [k]: ticket[k] === undefined ? round(ref + away) : undefined })
   }
   const name = parseInstrument(symbol)?.symbol ?? symbol
   // positions are listed in the account panel, not here

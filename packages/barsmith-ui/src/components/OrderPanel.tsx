@@ -620,18 +620,15 @@ export function OrderPanel(p: Props) {
           type="button"
           disabled={!!(p.blocked || p.error || brokerOver)}
           onClick={p.onSubmit}
-          className="group flex h-11 w-full items-center justify-between gap-3 rounded-full px-5 text-on-accent transition-[background-color,opacity,transform,filter,box-shadow] duration-200 hover:brightness-110 active:scale-[0.98] disabled:opacity-40"
-          style={{ background: color, boxShadow: '0 6px 18px -6px ' + mix(color, 70) }}
+          className="flex h-12 w-full items-center justify-center gap-2 rounded-lg text-on-accent transition-[opacity,transform,filter] duration-150 hover:brightness-110 active:translate-y-px disabled:opacity-40"
+          style={{
+            background: 'linear-gradient(180deg, ' + mix(color, 88, 'white') + ', ' + color + ')',
+            boxShadow: 'inset 0 1px 0 ' + mix('white', 30)
+          }}
         >
-          <span className="text-[15px] font-bold tracking-wide">{submitLabel}</span>
-          <span className="flex min-w-0 items-center gap-2 text-xs font-semibold">
-            <span className="h-4 w-px bg-on-accent opacity-40" />
-            <span className="truncate tabular-nums">
-              {Number.isFinite(qty) ? qty : '-'} {ticket.type.toLowerCase()}
-            </span>
-            <span className="transition-transform duration-200 group-hover:translate-x-0.5">
-              &rarr;
-            </span>
+          <span className="text-base font-extrabold uppercase tracking-wider">{submitLabel}</span>
+          <span className="truncate text-sm font-semibold tabular-nums opacity-85">
+            {Number.isFinite(qty) ? qty : '-'} {ticket.type.toLowerCase()}
           </span>
         </button>
       </div>
