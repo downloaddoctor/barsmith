@@ -33,7 +33,7 @@ dist/ — build output (gitignored); deployable to any static host
 
 ## ENTRY-POINTS
 packages/barsmith-ui/src/main.tsx — app bootstrap
-packages/barsmith-ui/src/App.tsx — layout; owns data, timeframe, viewport and crosshair state
+packages/barsmith-ui/src/App.tsx — layout; owns data and timeframe state; ChartStage (in App.tsx) subscribes to the viewport store (src/chart/viewportStore.ts)
 packages/barsmith-ui/public/sw.js — service worker
 packages/barsmith-chart-engine/src/index.ts — exports ChartRenderer, viewport helpers, axis helpers
 detail — packages/barsmith-ui/AGENTS.md ENTRY-POINTS
@@ -87,4 +87,4 @@ pnpm test — full gate: check:ui, test:arch (cycles, module edges, AGENTS.md pa
 focused — touch components/drawing/geometry.ts → test:geometry; touch data-adapters → test:adapters; smithscript-lang or docs/*.ops → test:lang then test:examples; src/data/datasetStore or bars/barRepo → test:store; scripts/mcp-* or ui/mcp → test:mcp; ui/syncHub.ts → node scripts/gen-sync-hub.mjs, then test:sync (runs the generated scripts/sync-hub.cjs); any import move → test:arch + check:ui
 after moving or renaming a file — grep the old path in packages/*/AGENTS.md and docs/; test:arch fails on stale src/... paths
 new ui folder — add it to docs/architecture/modules.json with its allow list, else test:arch reports an unknown module edge
-# known debt — packages/barsmith-ui/src/App.tsx (~1430 lines) is one ChartApp function with shared refs; split only with the viewport, data and script-anchor refs moved together into a hook, never by line count
+# known debt — packages/barsmith-ui/src/App.tsx (~1550 lines) holds ChartApp and ChartStage; moving ChartStage to its own file needs its 45 props grouped first, never split by line count
