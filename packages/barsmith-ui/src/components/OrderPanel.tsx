@@ -341,30 +341,15 @@ export function OrderPanel(p: Props) {
       style={{ ['--side' as string]: color }}
     >
       <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto scroll-area px-4 pb-4 pt-3.5">
-        <div className="flex shrink-0 items-center justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-2">
-            <span className="truncate text-sm font-bold text-strong">{p.name}</span>
-            <span
-              className="shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide"
-              style={{
-                background: live ? mix('var(--color-down)', 18) : mix('var(--color-accent)', 18),
-                color: live ? 'var(--color-down)' : 'var(--color-accent)'
-              }}
-            >
-              {live ? 'Live' : 'Demo'}
-            </span>
-          </div>
-          <span className="shrink-0 text-[11px] text-muted">
-            Spread{' '}
-            <span className="font-mono text-strong" title="Ask minus bid">
-              {fmt(SPREAD)}
-            </span>
-          </span>
-        </div>
-
-        <div className="grid shrink-0 grid-cols-2 overflow-hidden rounded-xl">
+        <div className="relative grid shrink-0 grid-cols-2 overflow-hidden rounded-xl">
           {tile('SELL')}
           {tile('BUY')}
+          <span
+            className="pointer-events-none absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 rounded-md border border-border bg-bg px-1.5 py-0.5 font-mono text-[10px] font-semibold text-strong"
+            title="Ask minus bid"
+          >
+            {fmt(SPREAD)}
+          </span>
         </div>
 
         <div>
@@ -451,68 +436,63 @@ export function OrderPanel(p: Props) {
         />
 
         {!live && (
-          <div className="space-y-2.5">
-            <div className="flex items-center gap-3">
-              <div className="group relative h-7 flex-1 touch-none">
-                <div className="absolute inset-x-0 top-1/2 h-2 -translate-y-1/2 rounded-full bg-border2" />
-                <div
-                  className="absolute left-0 top-1/2 h-2 -translate-y-1/2 rounded-full"
-                  style={{
-                    width: pct + '%',
-                    background: 'linear-gradient(90deg, ' + mix(color, 35) + ', ' + color + ')'
-                  }}
-                />
-                {[25, 50, 75].map((s) => (
-                  <span
-                    key={s}
-                    className="absolute top-1/2 h-2 w-0.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-bg/70"
-                    style={{ left: s + '%' }}
-                  />
-                ))}
-                <span
-                  className="pointer-events-none absolute top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 bg-bg shadow-md transition-transform duration-150 group-hover:scale-110 group-active:scale-125"
-                  style={{
-                    left: 'clamp(10px, ' + pct + '%, calc(100% - 10px))',
-                    borderColor: color,
-                    boxShadow: '0 0 0 4px ' + mix(color, 18)
-                  }}
-                />
-                <span
-                  className="pointer-events-none absolute -top-5 -translate-x-1/2 rounded bg-strong px-1.5 py-0.5 text-[10px] font-semibold text-bg opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-active:opacity-100"
-                  style={{ left: 'clamp(14px, ' + pct + '%, calc(100% - 14px))' }}
-                >
-                  {pct}%
-                </span>
-                <input
-                  type="range"
-                  min={0}
-                  max={100}
-                  step={1}
-                  value={pct}
-                  aria-label="Share of available margin"
-                  onChange={(e) => fromMargin((available * Number(e.target.value)) / 100)}
-                  className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-                />
-              </div>
+          <div>
+            <div className="mb-2 flex items-center justify-between">
+              <span className={LABEL}>Margin used</span>
               <span
-                className="flex h-8 w-14 shrink-0 items-center justify-center rounded-md bg-raised text-sm font-semibold tabular-nums"
+                className="text-sm font-bold tabular-nums"
                 style={{ color: over ? 'var(--color-down)' : 'var(--color-strong)' }}
               >
                 {pct}%
               </span>
             </div>
-            <div className="grid grid-cols-4 gap-1.5">
-              {[25, 50, 75, 100].map((s) => (
+            <div className="group relative h-5 touch-none overflow-hidden rounded-md bg-raised">
+              <div
+                className="absolute inset-y-0 left-0"
+                style={{
+                  width: pct + '%',
+                  background:
+                    'linear-gradient(90deg, ' +
+                    mix(color, 8, 'var(--color-bg)') +
+                    ', ' +
+                    mix(color, 38, 'var(--color-bg)') +
+                    ')'
+                }}
+              />
+              {[25, 50, 75].map((s) => (
+                <span
+                  key={s}
+                  className="absolute inset-y-1.5 w-px bg-border2"
+                  style={{ left: s + '%' }}
+                />
+              ))}
+              <span
+                className="pointer-events-none absolute inset-y-1 w-[3px] -translate-x-1/2 rounded-full transition-transform duration-150 group-hover:scale-y-110 group-active:scale-x-150"
+                style={{
+                  left: 'clamp(4px, ' + pct + '%, calc(100% - 4px))',
+                  background: color,
+                  boxShadow: '0 0 10px ' + mix(color, 55)
+                }}
+              />
+              <input
+                type="range"
+                min={0}
+                max={100}
+                step={1}
+                value={pct}
+                aria-label="Share of available margin"
+                onChange={(e) => fromMargin((available * Number(e.target.value)) / 100)}
+                className="absolute inset-0 h-full w-full cursor-ew-resize opacity-0"
+              />
+            </div>
+            <div className="mt-1 flex justify-between">
+              {[0, 25, 50, 75, 100].map((s) => (
                 <button
                   key={s}
                   type="button"
                   onClick={() => fromMargin((available * s) / 100)}
-                  className="rounded-md py-1 text-xs font-semibold transition-colors"
-                  style={{
-                    background:
-                      pct === s ? mix(color, 25, 'var(--color-bg)') : 'var(--color-raised)',
-                    color: pct === s ? color : 'var(--color-fg2)'
-                  }}
+                  className="rounded px-1.5 py-0.5 text-[11px] font-semibold tabular-nums transition-colors hover:text-strong"
+                  style={{ color: pct === s ? color : 'var(--color-fg2)' }}
                 >
                   {s}%
                 </button>
@@ -630,7 +610,7 @@ export function OrderPanel(p: Props) {
         {p.extras}
       </div>
 
-      <div className="shrink-0 space-y-2 border-t border-border bg-bg px-4 py-3">
+      <div className="shrink-0 space-y-2 border-t border-border bg-bg px-4 py-2.5">
         {problem && (
           <p className="text-xs" style={{ color: 'var(--color-down)' }}>
             {problem}
@@ -640,12 +620,18 @@ export function OrderPanel(p: Props) {
           type="button"
           disabled={!!(p.blocked || p.error || brokerOver)}
           onClick={p.onSubmit}
-          className="flex w-full flex-col items-center justify-center rounded-xl py-2.5 text-center text-on-accent transition-[background-color,opacity,transform,filter] duration-200 hover:brightness-110 active:scale-[0.99] disabled:opacity-40"
-          style={{ background: color }}
+          className="group flex h-11 w-full items-center justify-between gap-3 rounded-full px-5 text-on-accent transition-[background-color,opacity,transform,filter,box-shadow] duration-200 hover:brightness-110 active:scale-[0.98] disabled:opacity-40"
+          style={{ background: color, boxShadow: '0 6px 18px -6px ' + mix(color, 70) }}
         >
-          <span className="block text-base font-bold">{submitLabel}</span>
-          <span className="block text-xs font-semibold">
-            {Number.isFinite(qty) ? qty : '-'} {p.name} {ticket.type}
+          <span className="text-[15px] font-bold tracking-wide">{submitLabel}</span>
+          <span className="flex min-w-0 items-center gap-2 text-xs font-semibold">
+            <span className="h-4 w-px bg-on-accent opacity-40" />
+            <span className="truncate tabular-nums">
+              {Number.isFinite(qty) ? qty : '-'} {ticket.type.toLowerCase()}
+            </span>
+            <span className="transition-transform duration-200 group-hover:translate-x-0.5">
+              &rarr;
+            </span>
           </span>
         </button>
       </div>
