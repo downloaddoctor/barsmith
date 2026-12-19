@@ -107,6 +107,7 @@ import { useOrderNav } from './components/useOrderNav'
 import { useNavSources } from './components/useNavSources'
 import { useReplayClock } from './chart/useReplayClock'
 import { useChartBars } from './chart/useChartBars'
+import { useSplitBars } from './components/useSplitBars'
 import { useScriptWindow } from './components/useScriptWindow'
 import { profEnd, profStart, withProf } from './dev/prof'
 import { local } from './data'
@@ -384,7 +385,8 @@ function ChartAppRaw({ boot }: { boot: Boot }) {
   // Replay clock and clamp live in useReplayClock.ts
   useReplayClock(baseBars, baseRef)
 
-  const { bars } = useChartBars(baseBars, timeframe, replay)
+  const splitBase = useSplitBars(baseBars, symbolName)
+  const { bars } = useChartBars(splitBase, timeframe, replay)
   const displayBars = bars
 
   // Stable refs mirroring the latest bars/displayBars. `onViewport` and `clampViewport`

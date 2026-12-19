@@ -122,6 +122,28 @@ export function useSplitsFor(syms: string[]): Record<string, Split[]> {
   return map
 }
 
+/** Splits of the chart symbol itself (Yahoo NSE / BSE tickers), loaded and checked on demand: needs no imported order. */
+export function useChartSplits(symbol: string, key: string): Split[] | undefined {
+  const map = useSplits((s) => s.map)
+  const on = /^yahoo:.+\.(NS|BO)$/.test(symbol)
+  useEffect(() => {
+    if (!on) return
+    ready ??= Promise.all([
+      loadKv<Record<string, Split[]>>(KEY, {}),
+      loadKv<Record<string, number>>(CHECKED_KEY, {})
+    ]).then(([saved, checked]) => {
+      const st = useSplits.getState()
+      useSplits.setState({ map: { ...saved, ...st.map }, checked: { ...checked, ...st.checked } })
+    })
+    void ready.then(async () => {
+      const at = useSplits.getState().checked[key]
+      if ((at && Date.now() - at < RECHECK_MS) || loading.has(key)) return
+      await refreshSplits(key)
+    })
+  }, [on, key])
+  return on ? map[key] : undefined
+}
+
 function factorAt(list: Split[] | undefined, time: number): number {
   if (!list || !list.length) return 1
   const d = new Date((time + ORDER_TZ) * 1000).toISOString().slice(0, 10)
