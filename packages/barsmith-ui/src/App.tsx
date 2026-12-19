@@ -98,6 +98,7 @@ import { SeamMarker } from './components/SeamMarker'
 import * as nav from './script/navSources'
 import { useKeyboardPan } from './chart/useKeyboardPan'
 import { useViewportGlide } from './chart/useViewportGlide'
+import { setViewport, useViewport } from './chart/viewportStore'
 import { useLiveFollow } from './chart/useLiveFollow'
 import { useWatchlistKeys } from './components/useWatchlistKeys'
 import { useOrderNav } from './components/useOrderNav'
@@ -231,7 +232,7 @@ function ChartAppRaw({ boot }: { boot: Boot }) {
     setTimeframe(next)
   }, [])
   const [chartType, setChartType] = useState<ChartType>('candles')
-  const [viewport, setViewport] = useState<Viewport | null>(null)
+  const viewport = useViewport()
   // Console column width (drag its left edge); persisted.
   const [consoleW, setConsoleW] = useState(() => {
     return local.getNumber('consoleW', 416, (v) => v >= 280 && v <= 900)
