@@ -4,7 +4,7 @@ import { createProjection } from '@barsmith/chart-engine'
 import type { Bar, Viewport } from '@barsmith/chart-engine'
 import { symKey } from '../trading/orders'
 import { useOrders } from '../trading/ordersStore'
-import { tradesOf } from '../trading/positions'
+import { openLotsOf, tradesOf } from '../trading/positions'
 import { useTrading } from '../trading/trading'
 import { useAdapter } from '../trading/tradingLayer'
 import { instrumentKey } from '@barsmith/data-adapters'
@@ -43,7 +43,7 @@ export function OrdersOverlay({ bars, viewport, symbol }: OrdersOverlayProps) {
 
   const splits = useSplitsFor([symKey(symbol.slice(symbol.indexOf(':') + 1))])
   // imported orders carry a bare symbol, live executions an instrument id
-  const orders = useMemo(() => {
+  const orders0 = useMemo(() => {
     const key = symKey(symbol.slice(symbol.indexOf(':') + 1))
     const id = instrumentKey(symbol)
     return [
@@ -51,12 +51,43 @@ export function OrdersOverlay({ bars, viewport, symbol }: OrdersOverlayProps) {
       ...live.filter((o) => instrumentKey(o.sym) === id)
     ]
   }, [raw, splits, live, symbol])
+  // the candles may sit on the other side of a split than the adjusted order price: draw at the broker price when that is the one on the bar
+  const orders = useMemo(
+    () =>
+      orders0.map((o) => {
+        if (!o.orig) return o
+        const i = barAt(bars, o.time)
+        if (i < 0) return o
+        const b = bars[i]
+        const near = (v: number) => v >= b.low * 0.9 && v <= b.high * 1.1
+        return !near(o.price) && near(o.orig.price) ? { ...o, price: o.orig.price } : o
+      }),
+    [orders0, bars]
+  )
   // round trips of imported and live orders (already filtered to this symbol): each closing order paired FIFO with the lots it closes
   const brokerTrips = useMemo(
     () => tradesOf(orders).map((t) => ({ ...t, sym: symbol })),
     [orders, symbol]
   )
   const rounds = useMemo(() => [...(closed ?? []), ...brokerTrips], [closed, brokerTrips])
+  // still open: the demo position, and the FIFO lots left of imported and live orders
+  const paperPos = useTrading((s) =>
+    adapter.kind === 'paper' ? s.paper.positions[symbol] : undefined
+  )
+  const opens = useMemo(() => {
+    const out: { entry: number; time: number; dir: number; qty: number }[] = []
+    if (paperPos)
+      out.push({
+        entry: paperPos.avg,
+        time: paperPos.time ?? Math.floor(Date.now() / 1000),
+        dir: Math.sign(paperPos.qty),
+        qty: Math.abs(paperPos.qty)
+      })
+    for (const lots of openLotsOf(orders).values())
+      for (const l of lots)
+        out.push({ entry: l.price, time: l.time, dir: l.side === 'BUY' ? 1 : -1, qty: l.qty })
+    return out
+  }, [paperPos, orders])
   const paint = useCallback<ScenePainter>(
     (ctx, width, height) => {
       const n = bars.length
@@ -85,7 +116,17 @@ export function OrdersOverlay({ bars, viewport, symbol }: OrdersOverlayProps) {
         ctx.restore()
       }
       // finished trades (paper, imported reports, live broker history): a level line from the entry to the exit time, then a plumb line to the exit price (no diagonal)
-      for (const t of rounds) {
+      // open positions run to the newest candle, valued at its close
+      const last = bars[n - 1]
+      const running = opens.map((o) => ({
+        sym: symbol,
+        entry: o.entry,
+        exit: last.close,
+        entryTime: o.time,
+        time: rtOf(last),
+        pnl: (last.close - o.entry) * o.dir * o.qty
+      }))
+      for (const t of [...rounds, ...running]) {
         if (t.sym !== symbol || !Number.isFinite(t.entry) || !Number.isFinite(t.exit)) continue
         const p = createProjection(width, height, viewport)
         const ie = Math.max(0, barAt(bars, t.entryTime ?? t.time))
@@ -159,7 +200,7 @@ export function OrdersOverlay({ bars, viewport, symbol }: OrdersOverlayProps) {
         }
       }
     },
-    [bars, viewport, symbol, orders, marks, rounds]
+    [bars, viewport, symbol, orders, marks, rounds, opens]
   )
   useScenePaint(4, paint)
   return null
