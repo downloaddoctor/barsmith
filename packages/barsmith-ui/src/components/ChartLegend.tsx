@@ -1,4 +1,5 @@
 import { memo, useState } from 'react'
+import type { ComponentProps } from 'react'
 import type { Bar, OverlaySpec } from '@barsmith/chart-engine'
 import { formatPrice } from '@barsmith/chart-engine'
 import { useCrosshairTime } from '../chart/crosshairStore'
@@ -12,7 +13,25 @@ import { LegendRow as LegendRowRaw, btn } from './LegendRow'
 import { profNote, withProf } from '../dev/prof'
 import { ConsoleScriptRow, ScriptIndRow as ScriptIndRowRaw } from './ScriptLegendRows'
 
-const LegendRow = withProf('LegendRow', LegendRowRaw)
+type LegendRowProps = ComponentProps<typeof LegendRowRaw>
+
+function sameLegendValues(a: LegendRowProps['values'], b: LegendRowProps['values']): boolean {
+  if (a === b) return true
+  if (a.length !== b.length) return false
+  for (let i = 0; i < a.length; i++) if (a[i].v !== b[i].v || a[i].c !== b[i].c) return false
+  return true
+}
+
+// Rows of built-in indicators: their callbacks only use the indicator id (the row key) and the hidden flag (a prop),
+// so a row re-renders only when its own title, visibility or crosshair values change.
+const LegendRow = withProf(
+  'LegendRow',
+  memo(
+    LegendRowRaw,
+    (p: LegendRowProps, n: LegendRowProps) =>
+      p.title === n.title && p.hidden === n.hidden && sameLegendValues(p.values, n.values)
+  )
+)
 const ScriptIndRow = withProf('ScriptIndRow', ScriptIndRowRaw)
 
 interface ChartLegendProps {
