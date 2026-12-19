@@ -8,6 +8,10 @@ import { currentFontStack } from '../state/themeValues'
 
 // One shared 2D context for price-axis text measurement (created lazily).
 let priceMeasureCtx: CanvasRenderingContext2D | null = null
+// Widths of price labels for the current font; cleared when the font changes and capped so it cannot grow without bound.
+const priceWidths = new Map<string, number>()
+let priceFont = ''
+const PRICE_WIDTHS_MAX = 512
 
 interface Deps {
   viewport: Viewport | null
@@ -92,9 +96,22 @@ export function useAxisTicks(d: Deps) {
     // Reuse one shared context — creating one per pan/zoom is pure GC churn.
     const ctx = (priceMeasureCtx ??= document.createElement('canvas').getContext('2d'))
     if (!ctx) return 80
-    ctx.font = canvasSettings.textSize + 'px ' + currentFontStack()
+    const font = canvasSettings.textSize + 'px ' + currentFontStack()
+    if (priceFont !== font) {
+      priceFont = font
+      priceWidths.clear()
+    }
+    ctx.font = font
     let widest = 0
-    for (const s of labels) widest = Math.max(widest, ctx.measureText(s).width)
+    for (const s of labels) {
+      let w = priceWidths.get(s)
+      if (w === undefined) {
+        w = ctx.measureText(s).width
+        if (priceWidths.size >= PRICE_WIDTHS_MAX) priceWidths.clear()
+        priceWidths.set(s, w)
+      }
+      widest = Math.max(widest, w)
+    }
     return Math.max(44, Math.ceil(widest) + 18)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gridY, displayBars, canvasSettings.textSize, canvasSettings.precision])
