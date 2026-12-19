@@ -32,7 +32,7 @@ function barAt(bars: Bar[], t: number): number {
   return lo - 1
 }
 
-/** Imported and live broker orders of the open symbol: green arrow under the low for buys, red over the high for sells. */
+/** Imported and live broker orders of the open symbol: same arrow as the paper executions (accent under the low for buys, red over the high for sells). */
 export function OrdersOverlay({ bars, viewport, symbol }: OrdersOverlayProps) {
   const live = useFills(symbol)
   const raw = useOrders((s) => s.orders)
@@ -183,19 +183,52 @@ export function OrdersOverlay({ bars, viewport, symbol }: OrdersOverlayProps) {
         stack.set(k, level + 1)
         const dir = buy ? 1 : -1
         const x = proj.x(b.time)
-        const y = proj.y(buy ? b.low : b.high) + dir * (8 + level * 26)
-        const color = cssColor(ctx, buy ? 'var(--color-up)' : 'var(--color-down)')
+        const y = proj.y(buy ? b.low : b.high) + dir * (8 + level * 38)
+        const color = cssColor(ctx, buy ? 'var(--color-accent)' : 'var(--color-down)')
         ctx.fillStyle = color
+        ctx.strokeStyle = color
+        ctx.lineWidth = 2
         ctx.beginPath()
+        ctx.moveTo(x - 5, y + 5 * dir)
+        ctx.lineTo(x, y)
+        ctx.lineTo(x + 5, y + 5 * dir)
         ctx.moveTo(x, y)
-        ctx.lineTo(x + 6, y + 9 * dir)
-        ctx.lineTo(x - 6, y + 9 * dir)
-        ctx.closePath()
-        ctx.fill()
+        ctx.lineTo(x, y + 13 * dir)
+        ctx.stroke()
         if (cw >= 5) {
+          // pill label: coloured BUY/SELL tag, then qty and price on a themed chip with a coloured border
           const q = String(Math.round(o.qty * 100) / 100)
-          ctx.fillText((buy ? 'B ' : 'S ') + q, x, y + dir * 20 + (buy ? 0 : 0))
-          ctx.fillText('@' + Math.round(o.price * 100) / 100, x, y + dir * 31 - (buy ? 0 : 0))
+          const pr = String(Math.round(o.price * 100) / 100)
+          const tag = buy ? 'BUY' : 'SELL'
+          const body = cw >= 48 ? q + ' @ ' + pr : q
+          const fam = canvasFamily(ctx)
+          ctx.save()
+          ctx.textAlign = 'left'
+          ctx.textBaseline = 'middle'
+          ctx.font = 'bold 10px ' + fam
+          const tw = ctx.measureText(tag).width
+          ctx.font = '10px ' + fam
+          const bw = ctx.measureText(body).width
+          const w = Math.round(tw + bw + 18)
+          const h = 16
+          const px = Math.round(x - w / 2)
+          const py = Math.round(dir > 0 ? y + 16 : y - 16 - h)
+          ctx.globalAlpha = 0.88
+          ctx.fillStyle = cssColor(ctx, 'var(--color-bg)')
+          ctx.beginPath()
+          ctx.roundRect(px, py, w, h, 8)
+          ctx.fill()
+          ctx.globalAlpha = 1
+          ctx.strokeStyle = color
+          ctx.lineWidth = 1
+          ctx.stroke()
+          ctx.fillStyle = color
+          ctx.font = 'bold 10px ' + fam
+          ctx.fillText(tag, px + 7, py + h / 2 + 0.5)
+          ctx.fillStyle = cssColor(ctx, 'var(--color-fg)')
+          ctx.font = '10px ' + fam
+          ctx.fillText(body, px + 11 + tw, py + h / 2 + 0.5)
+          ctx.restore()
         }
       }
     },
