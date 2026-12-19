@@ -1,5 +1,5 @@
 import type { Bar } from '@barsmith/chart-engine'
-import { useCrosshairTime } from '../chart/crosshairStore'
+import { useCrosshairBarTime } from '../chart/crosshairStore'
 import type { PlotSeriesUi } from '../state/store'
 import { ConsoleScriptRow, ScriptIndRow } from './ScriptLegendRows'
 import type { LegendValues } from './ScriptLegendRows'
@@ -29,7 +29,7 @@ function indexAt(bars: Bar[], t: number | null): number {
 
 /** The legend row of one sub pane: title, values at the crosshair, hide/settings/remove. */
 export function SubPaneLegend({ bars, series, offset, indId, title }: SubPaneLegendProps) {
-  const hoverTime = useCrosshairTime()
+  const hoverTime = useCrosshairBarTime(bars)
   const si = indexAt(bars, hoverTime) - offset
   const values = series
     .map((ps) => ({ v: ps.values[si], c: ps.colors?.[si] ?? ps.color }))

@@ -2,7 +2,7 @@ import { memo, useState } from 'react'
 import type { ComponentProps } from 'react'
 import type { Bar, OverlaySpec } from '@barsmith/chart-engine'
 import { formatPrice } from '@barsmith/chart-engine'
-import { useCrosshairTime } from '../chart/crosshairStore'
+import { useCrosshairBarTime } from '../chart/crosshairStore'
 import { INDICATOR_LABELS, useStore } from '../state/store'
 import type { IndicatorConfig } from '../state/store'
 import { Icon } from './Icon'
@@ -218,7 +218,7 @@ export const ChartLegend = memo(function ChartLegend({
   overlays,
   loading
 }: ChartLegendProps) {
-  const hoverTime = useCrosshairTime()
+  const hoverTime = useCrosshairBarTime(bars)
   const hidden = useStore((s) => s.scriptHidden)
   const scriptOverlay = useStore((s) => s.scriptOverlay)
   const hasScript = useStore((s) => s.series.length > 0)

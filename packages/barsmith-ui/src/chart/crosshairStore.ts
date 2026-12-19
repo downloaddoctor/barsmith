@@ -1,4 +1,5 @@
-import { useSyncExternalStore } from 'react'
+import { useRef, useSyncExternalStore } from 'react'
+import type { Bar } from '@barsmith/chart-engine'
 
 export interface CrosshairInfo {
   time: number
@@ -32,6 +33,25 @@ export const subscribeCrosshair = subscribe
 
 export function useCrosshair(): CrosshairInfo | null {
   return useSyncExternalStore(subscribe, () => current)
+}
+
+/** Time of the bar under the crosshair (null when hidden): unlike useCrosshairTime it changes only when the crosshair moves onto another bar, so legends do not render on every sub-bar move or pan frame. */
+export function useCrosshairBarTime(bars: Bar[]): number | null {
+  const ref = useRef(bars)
+  ref.current = bars
+  return useSyncExternalStore(subscribe, () => {
+    if (!current) return null
+    const b = ref.current
+    if (b.length === 0) return null
+    let lo = 0
+    let hi = b.length - 1
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1
+      if (b[mid].time <= current.time) lo = mid
+      else hi = mid - 1
+    }
+    return b[lo].time
+  })
 }
 
 export function useCrosshairTime(): number | null {
