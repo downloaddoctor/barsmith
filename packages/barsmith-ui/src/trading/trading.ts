@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { visibleInterval } from '../data'
 import { create } from 'zustand'
 import {
-  hasCredential,
   market,
   naviaAccount,
   naviaOrderMargin,
@@ -42,6 +41,7 @@ const MAIN: PaperAccountMeta = { id: 'main', name: 'Account 1', number: '1000000
 const stateKey = (id: string) => (id === 'main' ? KEY : KEY + ':' + id)
 // state of every account; the shown one is TradingState.paper
 const states: Record<string, PaperState> = {}
+import { useChartPrice } from './chartPrice'
 const POLL_MS = 3000
 // bumped when a paper account that is not shown changes (device sync watches it)
 let rev = 0
@@ -299,6 +299,7 @@ export function placePaper(t: Ticket, ltp: number): boolean {
 /** Latest price of one instrument, polled. null until the first reply for this id. */
 export function usePrice(id: string | null): number | null {
   const [last, setLast] = useState<{ id: string; price: number } | null>(null)
+  const chart = useChartPrice(id)
   useEffect(() => {
     if (!id) return
     const ctl = new AbortController()
@@ -318,7 +319,7 @@ export function usePrice(id: string | null): number | null {
       stop()
     }
   }, [id])
-  return last && last.id === id ? last.price : null
+  return chart ?? (last && last.id === id ? last.price : null)
 }
 
 /** Realized P&L of an account that is not the shown one (the shown one is TradingState.paper). */
@@ -522,7 +523,6 @@ async function placeNavia(t: Ticket, ltp: number): Promise<void> {
   if (t.sl !== undefined || t.tp !== undefined)
     throw new Error('Navia orders here have no stop loss or target: send a plain order')
   const prd = t.product === 'I' ? 'MIS' : 'CNC'
-  const trantype = t.side === 'BUY' ? 'Buy' : 'Sell'
   // an order that closes an open position of the same product is flagged like the web client does (IsSquareOff)
   const held = await naviaPositions().then(
     (p) => p.find((x) => x.tsym === target.tsym && x.prd === prd),

@@ -23,7 +23,6 @@ import { useTradeSettings } from '../trading/tradeSettings'
 import type { Side } from '../trading/paperEngine'
 import {
   cancelLive,
-  liveRows,
   snapTicket,
   tradeKey,
   brokerName,

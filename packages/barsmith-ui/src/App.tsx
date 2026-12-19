@@ -71,6 +71,7 @@ import { CrosshairMenu as CrosshairMenuRaw, openPriceMenu } from './components/C
 import { MobileNav as MobileNavRaw } from './components/lazyViews'
 import { TradeWidget as TradeWidgetRaw } from './components/lazyViews'
 import { usePriceAlerts } from './alerts/priceAlerts'
+import { setChartPrice } from './trading/chartPrice'
 import { useWatchAlerts } from './alerts/watchAlerts'
 import { setCrosshair } from './chart/crosshairStore'
 import { BgColorOverlay as BgColorOverlayRaw } from './components/BgColorOverlay'
@@ -366,6 +367,10 @@ function ChartAppRaw({ boot }: { boot: Boot }) {
   const symbolRef = useRef(symbolName)
   symbolRef.current = symbolName
   usePriceAlerts(baseBars, symbolName)
+  const lastClose = baseBars.length > 0 ? baseBars[baseBars.length - 1].close : null
+  useEffect(() => {
+    setChartPrice(symbolName, replay.active ? null : lastClose)
+  }, [symbolName, lastClose, replay.active])
   // price alerts of other instruments and script indicators watching other instruments (any provider with a stream)
   useWatchAlerts(symbolName, timeframe)
 
