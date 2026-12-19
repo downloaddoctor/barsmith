@@ -45,12 +45,7 @@ export function useChartBars(
     [baseBars, fullBars, timeframe, replay.active, replay.time]
   )
 
-  const bars: Bar[] = useMemo(
-    () => (replayCutRes ? replayCutRes.bars : fullBars),
-    [replayCutRes, fullBars]
-  )
-
-  const displayBars = bars
+  const bars: Bar[] = replayCutRes ? replayCutRes.bars : fullBars
 
   return { fullBars, bars }
 }

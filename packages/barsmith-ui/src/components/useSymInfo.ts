@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { market } from '@barsmith/data-adapters'
 import type { Remote } from '../bars/barRepo'
 import { intervalLabel } from '../bars/intervals'
+import { tabShown } from '../data'
 
 interface SymInfo {
   // the symbol this describes: the previous one stays until the new info arrives
@@ -49,7 +50,7 @@ export function useSymInfo(
     void run()
     let id = 0
     const tick = () => {
-      void run()
+      if (tabShown()) void run()
       id = window.setTimeout(tick, 60000 - (Date.now() % 60000) + 300)
     }
     id = window.setTimeout(tick, 60000 - (Date.now() % 60000) + 300)

@@ -191,7 +191,20 @@ const LegendHeader = memo(function LegendHeader({
   )
 })
 
-export function ChartLegend({
+// overlays are rebuilt on every pan frame (their clip window moves) but the legend reads one bar of them: same ids and colours = same legend; bars, series and the stores it subscribes to still re-render it
+function sameLegend(p: ChartLegendProps, n: ChartLegendProps): boolean {
+  if (p.overlays !== n.overlays) {
+    if (p.overlays.length !== n.overlays.length) return false
+    for (let i = 0; i < p.overlays.length; i++)
+      if (p.overlays[i].id !== n.overlays[i].id || p.overlays[i].color !== n.overlays[i].color)
+        return false
+  }
+  for (const k of Object.keys(n) as (keyof ChartLegendProps)[])
+    if (k !== 'overlays' && p[k] !== n[k]) return false
+  return true
+}
+
+export const ChartLegend = memo(function ChartLegend({
   bars,
   symbol,
   symbolId,
@@ -331,4 +344,4 @@ export function ChartLegend({
       )}
     </div>
   )
-}
+}, sameLegend)

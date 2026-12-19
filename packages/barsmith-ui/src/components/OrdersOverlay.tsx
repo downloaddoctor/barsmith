@@ -92,6 +92,7 @@ export function OrdersOverlay({ bars, viewport, symbol }: OrdersOverlayProps) {
     (ctx, width, height) => {
       const n = bars.length
       if (n < 2) return
+      const p = createProjection(width, height, viewport)
       // paper executions: arrow under (buy) or over (sell) the bar they filled on
       for (const m of marks) {
         if (m.sym !== symbol) continue
@@ -99,7 +100,6 @@ export function OrdersOverlay({ bars, viewport, symbol }: OrdersOverlayProps) {
         if (i < 0) continue
         const b = bars[i]
         if (b.time < viewport.left || b.time > viewport.right) continue
-        const p = createProjection(width, height, viewport)
         const dir = m.side === 'BUY' ? 1 : -1
         const x = p.x(b.time)
         const y = p.y(dir > 0 ? b.low : b.high) + dir * 8
@@ -128,7 +128,6 @@ export function OrdersOverlay({ bars, viewport, symbol }: OrdersOverlayProps) {
       }))
       for (const t of [...rounds, ...running]) {
         if (t.sym !== symbol || !Number.isFinite(t.entry) || !Number.isFinite(t.exit)) continue
-        const p = createProjection(width, height, viewport)
         const ie = Math.max(0, barAt(bars, t.entryTime ?? t.time))
         const ix = Math.max(0, barAt(bars, t.time))
         const x1 = p.x(bars[ie].time)
@@ -163,7 +162,7 @@ export function OrdersOverlay({ bars, viewport, symbol }: OrdersOverlayProps) {
         ctx.restore()
       }
       if (orders.length === 0) return
-      const proj = createProjection(width, height, viewport)
+      const proj = p
       const step = rtOf(bars[n - 1]) - rtOf(bars[n - 2])
       const visible = Math.max(
         1,

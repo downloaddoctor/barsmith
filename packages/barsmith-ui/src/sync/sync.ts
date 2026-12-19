@@ -6,7 +6,7 @@ import { useNotes } from '../workspace/notesStore'
 import { useOrders } from '../trading/ordersStore'
 import { useTrading } from '../trading/trading'
 import { useLayouts } from '../chart/layoutManager'
-import { local, session } from '../data'
+import { local, tabShown } from '../data'
 import type { Layout } from '../chart/layoutManager'
 import { parseTemplate } from './templateTransfer'
 import {
@@ -466,7 +466,9 @@ function startSync(): void {
   useJournal.subscribe(soon)
   onCredentialChange(soon)
   useLayouts.subscribe(soon)
-  window.setInterval(tick, 2000)
+  window.setInterval(() => {
+    if (tabShown()) tick()
+  }, 2000)
   const onPeers = (all: Peer[]) => {
     const peers = all.filter((p) => p.id !== useSync.getState().me.id)
     useSync.setState({ peers })
