@@ -53,7 +53,12 @@ function sharedQuotes(p: DataProvider, symbols: string[]): Promise<Record<string
 // Last price per instrument id, fed by a 1m live stream that opens on the first request for that id and stays open.
 // quotes() overlays it on the REST result, so a price poll is fresh without extra calls once the stream is up.
 const livePrice = new BoundedMap<string, { price: number; at: number }>(512)
-const liveOpen = new Map<string, () => void>()
+// at most 64 streams stay open: the least recently quoted id is closed when a new one opens
+const liveOpen = new BoundedMap<string, () => void>(64, Infinity, (id, stop) => {
+  stop()
+  // a closed stream can no longer report it is down, so its last price must not stay valid
+  livePrice.delete(id)
+})
 // a stream price stays valid until the stream reports it is down (watchLive deletes it), so no REST call while it exists
 const CHANGE_TTL = 300000
 const restSeen = new BoundedMap<string, { q: Quote; at: number }>(512)
@@ -74,7 +79,7 @@ function checkOpen(id: string): void {
 }
 
 function watchLive(id: string): void {
-  if (liveOpen.has(id)) return
+  if (liveOpen.get(id)) return
   const s = stream(id, 60)
   if (!s || s.kind !== 'bars') return
   liveOpen.set(
