@@ -1,6 +1,7 @@
 import { COLOR } from '../state/tokens'
 import type { Bar, OverlaySpec, SeriesPoint } from '@barsmith/chart-engine'
 import type { IndicatorConfig } from '../state/store'
+import { BoundedMap } from '@barsmith/data-adapters'
 
 /**
  * Built-in indicators, computed incrementally and independently per indicator id.
@@ -153,17 +154,8 @@ interface Entry {
   tail?: string[]
 }
 
-const cache = new Map<string, Entry>()
-
-// Hard cap for the module caches (LRU by Map insertion order): bounds growth in long sessions.
-const CACHE_MAX = 48
-function capMap<V>(m: Map<string, V>): void {
-  while (m.size > CACHE_MAX) {
-    const k = m.keys().next().value
-    if (k === undefined) break
-    m.delete(k)
-  }
-}
+// Bounded LRU (48 entries): get refreshes recency, set evicts the oldest, so long sessions cannot grow it.
+const cache = new BoundedMap<string, Entry>(48)
 
 /** Drop every indicator cache (dataset switch / chart teardown). */
 export function clearIndicatorCaches(): void {
@@ -173,7 +165,7 @@ export function clearIndicatorCaches(): void {
 
 /** Full (unclipped) series points per indicator, cached by bars-array identity so pans/zooms
  * that reuse the same bars skip the internal full-array clone in `series`. */
-const seriesCache = new Map<string, { bars: Bar[]; pts: Record<string, SeriesPoint[]> }>()
+const seriesCache = new BoundedMap<string, { bars: Bar[]; pts: Record<string, SeriesPoint[]> }>(48)
 
 function getSeriesPoints(
   key: string,
@@ -181,15 +173,9 @@ function getSeriesPoints(
   bars: Bar[]
 ): Record<string, SeriesPoint[]> {
   const hit = seriesCache.get(key)
-  if (hit && hit.bars === bars) {
-    seriesCache.delete(key)
-    seriesCache.set(key, hit)
-    return hit.pts
-  }
+  if (hit && hit.bars === bars) return hit.pts
   const pts = series(key, ind, bars)
-  seriesCache.delete(key)
   seriesCache.set(key, { bars, pts })
-  capMap(seriesCache)
   return pts
 }
 
@@ -238,9 +224,7 @@ function series(key: string, ind: IndicatorConfig, bars: Bar[]): Record<string, 
     cur.lastTime = bars[cur.c - 1].time
     cur.lastClose = bars[cur.c - 1].close
   }
-  cache.delete(key)
   cache.set(key, cur)
-  capMap(cache)
   // Forming bar: evaluated from a copy of the committed state, never committed.
   const tail = sp.step(cur.state, bars, closed).v
   // No full-array clone per tick: the forming point is pushed onto the committed arrays and

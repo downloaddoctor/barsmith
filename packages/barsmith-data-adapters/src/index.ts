@@ -5,6 +5,7 @@ export { toCsv, toJson } from './export'
 export { toSeconds } from './normalize'
 export { detectGaps, closeGaps, createGapCloser } from './gaps'
 export { mergeBars } from './merge'
+export { BoundedMap } from './boundedMap'
 export {
   instrumentId,
   parseInstrument,

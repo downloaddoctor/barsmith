@@ -1,6 +1,7 @@
 import { listProviders } from './providers'
 import type { DataProvider, LiveUpdate, ProviderSymbol, Quote } from './providers/types'
 import { hasCredential } from './api'
+import { BoundedMap } from './boundedMap'
 import { DEFAULT_TICK_SIZE, instrumentId, instrumentLabel, parseInstrument } from './instrument'
 import type { Instrument } from './instrument'
 import type { Bar } from './types'
@@ -35,16 +36,16 @@ async function search(query: string, signal?: AbortSignal) {
 // Several hooks poll the same symbols on their own timers: identical requests share one fetch and its result for QUOTE_TTL ms.
 // The shared fetch ignores any single caller's signal (one unmount must not abort the others); callers check their own.
 const QUOTE_TTL = 1500
-const quoteCache = new Map<string, { at: number; res: Promise<Record<string, Quote>> }>()
+const quoteCache = new BoundedMap<string, Promise<Record<string, Quote>>>(32, QUOTE_TTL)
 
 function sharedQuotes(p: DataProvider, symbols: string[]): Promise<Record<string, Quote>> {
   const key = p.id + '|' + [...symbols].sort().join(',')
   const hit = quoteCache.get(key)
-  if (hit && Date.now() - hit.at < QUOTE_TTL) return hit.res
+  if (hit) return hit
   const res = p.quotes!(symbols)
-  quoteCache.set(key, { at: Date.now(), res })
+  quoteCache.set(key, res)
   res.catch(() => {
-    if (quoteCache.get(key)?.res === res) quoteCache.delete(key)
+    if (quoteCache.get(key) === res) quoteCache.delete(key)
   })
   return res
 }
@@ -185,7 +186,8 @@ async function fetchRange(id: string, from: number, to: number, step?: number): 
 // longer than weekends and holiday breaks, in seconds
 const CLOSURE = 10 * 86400
 // Closed market: a window fetched after the close is final, so later calls (alerts refresh, stale-cache refill) get it from memory until info() sees the market open.
-const latestCache = new Map<string, { bars: Bar[]; count: number }>()
+// each entry holds up to `count` bars, so only the 24 most recently used windows are kept
+const latestCache = new BoundedMap<string, { bars: Bar[]; count: number }>(24)
 
 async function latest(id: string, step: number, count: number): Promise<Bar[]> {
   // the open state is known before the first window is fetched, so a closed market is cached from the first answer
@@ -330,7 +332,7 @@ async function info(id: string, signal?: AbortSignal) {
   openState.set(id, { open: i?.open ?? null, at: Date.now(), busy: false })
   if (i?.open !== false) {
     for (const k of [...settled]) if (k.startsWith(id + '|')) settled.delete(k)
-    for (const k of [...latestCache.keys()]) if (k.startsWith(id + '|')) latestCache.delete(k)
+    for (const k of latestCache.keys()) if (k.startsWith(id + '|')) latestCache.delete(k)
   }
   return i
 }
