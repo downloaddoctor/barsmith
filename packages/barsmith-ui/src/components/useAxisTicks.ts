@@ -4,18 +4,10 @@ import { axisTicks, formatPrice, niceStep } from '@barsmith/chart-engine'
 import type { Bar, Viewport } from '@barsmith/chart-engine'
 import type { CanvasSettings } from '../state/types'
 import { profEnd, profStart } from '../dev/prof'
+import { currentFontStack } from '../state/themeValues'
 
 // One shared 2D context for price-axis text measurement (created lazily).
 let priceMeasureCtx: CanvasRenderingContext2D | null = null
-let bodyFont = ''
-let bodyFontKey = -1
-// font family of the time axis: getComputedStyle forces a style recalc, so it is read once and again only after a resize (applyFont fires one)
-let axisFamily = ''
-if (typeof window !== 'undefined') {
-  window.addEventListener('resize', () => {
-    axisFamily = ''
-  })
-}
 
 interface Deps {
   viewport: Viewport | null
@@ -48,7 +40,7 @@ export function useAxisTicks(d: Deps) {
     profStart('xT:style')
     const axis = timeAxisRef.current
     const w = axis?.clientWidth || (chartAreaRef.current?.clientWidth || window.innerWidth) - 80
-    const family = axisFamily || (axisFamily = getComputedStyle(axis ?? document.body).fontFamily)
+    const family = currentFontStack()
     const size = canvasSettings.textSize
     const m = (measureRef.current ??= {
       ctx: document.createElement('canvas').getContext('2d'),
@@ -100,11 +92,7 @@ export function useAxisTicks(d: Deps) {
     // Reuse one shared context — creating one per pan/zoom is pure GC churn.
     const ctx = (priceMeasureCtx ??= document.createElement('canvas').getContext('2d'))
     if (!ctx) return 80
-    if (bodyFontKey !== canvasSettings.textSize) {
-      bodyFontKey = canvasSettings.textSize
-      bodyFont = getComputedStyle(document.body).fontFamily
-    }
-    ctx.font = canvasSettings.textSize + 'px ' + bodyFont
+    ctx.font = canvasSettings.textSize + 'px ' + currentFontStack()
     let widest = 0
     for (const s of labels) widest = Math.max(widest, ctx.measureText(s).width)
     return Math.max(44, Math.ceil(widest) + 18)

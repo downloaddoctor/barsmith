@@ -1,5 +1,6 @@
 import type { Side } from '../trading/paperEngine'
 import { local } from '../data'
+import { currentFontStack } from '../state/themeValues'
 
 // Layout model of the order / position chips (types, geometry constants, text measuring, shape helpers).
 // Used by TradeLines.tsx, which owns state, painting and hit areas.
@@ -49,14 +50,12 @@ export interface Cell {
 }
 
 let measureCtx: CanvasRenderingContext2D | null = null
-let family = ''
 function textW(s: string, size = 11): number {
   if (!measureCtx) {
     measureCtx = document.createElement('canvas').getContext('2d')
-    family = getComputedStyle(document.body).fontFamily
   }
   if (!measureCtx) return s.length * 6
-  measureCtx.font = '600 ' + size + 'px ' + family
+  measureCtx.font = '600 ' + size + 'px ' + currentFontStack()
   return measureCtx.measureText(s).width
 }
 export const cell = (text: string, sub?: string): Cell => ({

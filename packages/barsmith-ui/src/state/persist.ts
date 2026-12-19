@@ -16,6 +16,7 @@ export type { ThemeName }
 import { defaultStyleFor } from './drawingStyle'
 import type { AccentStyle } from './themeStyle'
 import { local } from '../data'
+import { invalidateThemeValues, themeVar } from './themeValues'
 
 // Loaders/savers (through the data layer, src/data) and pure helpers for the store. Missing or corrupt values give the fallback.
 
@@ -153,9 +154,7 @@ export function rememberStyle(
 }
 
 /** Current accent as a fixed hex: new drawings store it, so later accent changes never recolour them. */
-export const accentHex = (): string =>
-  getComputedStyle(document.documentElement).getPropertyValue('--color-accent').trim() ||
-  COLOR.accent
+export const accentHex = (): string => themeVar('--color-accent') || COLOR.accent
 
 /** Colour and style a new drawing of this tool starts with: its last used look, else the starred template, else defaults. */
 export function newDrawingLook(
@@ -254,6 +253,7 @@ export function loadTheme(): ThemeName {
 }
 export function applyTheme(t: ThemeName) {
   document.documentElement.dataset.theme = t
+  invalidateThemeValues()
   local.setString(THEME_KEY, t)
 }
 

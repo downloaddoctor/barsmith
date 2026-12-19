@@ -1,5 +1,6 @@
 import { createContext, useContext, useLayoutEffect, useState } from 'react'
 import type { ShadeSpec } from '@barsmith/chart-engine'
+import { themeVar } from '../state/themeValues'
 
 export interface ShadeApi {
   set: (key: object, specs: ShadeSpec[]) => void
@@ -54,7 +55,7 @@ export function useChartShades(specs: ShadeSpec[]): void {
 export function splitColor(color: string, defAlpha: number): { color: string; alpha: number } {
   let c = color
   if (c.startsWith('var(')) {
-    c = getComputedStyle(document.documentElement).getPropertyValue(c.slice(4, -1)).trim()
+    c = themeVar(c.slice(4, -1))
   }
   if (c.length === 9) return { color: c.slice(0, 7), alpha: parseInt(c.slice(7), 16) / 255 }
   return { color: c, alpha: defAlpha }
