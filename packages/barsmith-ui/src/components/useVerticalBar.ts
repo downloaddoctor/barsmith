@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect } from 'react'
 import type { RefObject } from 'react'
+import { themeVar } from '../state/themeValues'
 
 /** Phones only: a toolbar too wide for the chart (minus the price scale) gets the 'bar-v' class (a column) instead of wrapping. */
 export function useVerticalBar(ref: RefObject<HTMLElement | null>) {
@@ -9,7 +10,7 @@ export function useVerticalBar(ref: RefObject<HTMLElement | null>) {
     if (!el || !wrap) return
     el.classList.remove('bar-v')
     if (!window.matchMedia('(max-width: 767px)').matches) return
-    const price = parseFloat(getComputedStyle(el).getPropertyValue('--price-w')) || 0
+    const price = parseFloat(themeVar('--price-w', el)) || 0
     el.classList.toggle('bar-v', el.scrollWidth > wrap.clientWidth - price - 8)
   }
   useLayoutEffect(fit)

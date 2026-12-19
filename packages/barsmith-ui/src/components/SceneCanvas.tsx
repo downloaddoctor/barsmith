@@ -250,7 +250,7 @@ export function ScenePaint({
 /** Canvas cannot read 'var(--x)': resolve it against the canvas element. */
 export function cssColor(ctx: CanvasRenderingContext2D, color: string): string {
   if (!color.startsWith('var(')) return color
-  return themeVar(color.slice(4, -1), ctx.canvas)
+  return themeVar(color.slice(4, -1))
 }
 
 /** Font family of the scene canvas: the app font stack kept by themeFonts.ts, no style recalc. */

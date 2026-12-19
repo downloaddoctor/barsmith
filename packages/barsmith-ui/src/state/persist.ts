@@ -16,7 +16,7 @@ export type { ThemeName }
 import { defaultStyleFor } from './drawingStyle'
 import type { AccentStyle } from './themeStyle'
 import { local } from '../data'
-import { invalidateThemeValues, themeVar } from './themeValues'
+import { themeVar } from './themeValues'
 
 // Loaders/savers (through the data layer, src/data) and pure helpers for the store. Missing or corrupt values give the fallback.
 
@@ -253,7 +253,6 @@ export function loadTheme(): ThemeName {
 }
 export function applyTheme(t: ThemeName) {
   document.documentElement.dataset.theme = t
-  invalidateThemeValues()
   local.setString(THEME_KEY, t)
 }
 

@@ -1,5 +1,5 @@
 import { local } from '../data'
-import { invalidateThemeValues, themeVar } from './themeValues'
+import { themeVar } from './themeValues'
 import { DEFAULT_CANVAS_SETTINGS } from './types'
 import type { CanvasSettings } from './types'
 import { SYN_KEYS } from './themeTemplates'
@@ -42,7 +42,6 @@ export function applyAccentStyle(s: AccentStyle | null, mode: ThemeMode): void {
       }
     }
   }
-  invalidateThemeValues()
   if (s) local.setObject(ACCENT_KEY, s, 150)
   else local.remove(ACCENT_KEY)
 }
@@ -52,7 +51,6 @@ export function applyEditorStyle(s: EditorStyle | null): void {
   const st = document.documentElement.style
   for (const k of SYN_KEYS) st.removeProperty('--color-syn-' + k)
   if (s) for (const k of SYN_KEYS) st.setProperty('--color-syn-' + k, s[k])
-  invalidateThemeValues()
   if (s) local.setObject(EDITOR_KEY, s, 150)
   else local.remove(EDITOR_KEY)
 }
