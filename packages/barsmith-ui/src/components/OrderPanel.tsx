@@ -18,16 +18,19 @@ import type { Side } from '../trading/paperEngine'
 const SPREAD = 0
 const TYPES: OrderType[] = ['MARKET', 'LIMIT', 'STOP']
 const FIELD =
-  'flex h-[34px] items-center gap-2 rounded-lg border border-border bg-bg px-3 text-sm text-strong transition-colors focus-within:border-[color:var(--side)]'
+  'flex h-[38px] items-center gap-2 rounded-lg border border-border bg-bg px-3 text-sm text-strong transition-colors focus-within:border-[color:var(--side)]'
 const INNER =
   'min-w-0 flex-1 !h-auto !border-0 !bg-transparent !px-0 text-sm font-medium !outline-none'
-const LABEL = 'flex items-center gap-1 text-[13px] text-fg2'
+const LABEL = 'flex items-center gap-1.5 text-[13px] text-fg2'
+const CARD = 'space-y-1.5 rounded-xl border border-border bg-raised px-3 py-2.5 text-[13px]'
 
 const round2 = (n: number) => Math.round(n * 100) / 100
 const num = (v: string) => (v === '' ? NaN : Number(v))
 const fmt = (n: number) =>
   n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const sideColor = (s: Side) => (s === 'BUY' ? 'var(--color-accent)' : 'var(--color-down)')
+const mix = (c: string, pct: number, into = 'transparent') =>
+  'color-mix(in srgb, ' + c + ' ' + pct + '%, ' + into + ')'
 
 function Toggle({ on, onClick, label }: { on: boolean; onClick: () => void; label: string }) {
   return (
@@ -51,6 +54,33 @@ function Toggle({ on, onClick, label }: { on: boolean; onClick: () => void; labe
   )
 }
 
+function Row({
+  label,
+  value,
+  unit,
+  color,
+  strong
+}: {
+  label: string
+  value: string
+  unit?: string
+  color?: string
+  strong?: boolean
+}) {
+  return (
+    <div className="flex items-baseline justify-between gap-2">
+      <span className="text-fg2">{label}</span>
+      <span
+        className={'tabular-nums ' + (strong ? 'text-sm font-semibold' : '') + ' text-strong'}
+        style={color ? { color } : undefined}
+      >
+        {value}
+        {unit && <span className="ms-1 text-[10px] text-muted">{unit}</span>}
+      </span>
+    </div>
+  )
+}
+
 interface Props {
   name: string
   sym: string
@@ -68,7 +98,7 @@ interface Props {
   docked: boolean
 }
 
-/** The order panel. Tiles, switches and the button follow the chosen side. Esc closes it (TradeWidget). */
+/** The order panel. Header with the last price, side tiles, order type tabs, size, one summary card, exits and a pinned submit button. Esc closes it (TradeWidget). */
 export function OrderPanel(p: Props) {
   const { ticket, ltp, live } = p
   const paper = useTrading((s) => s.paper)
@@ -85,8 +115,9 @@ export function OrderPanel(p: Props) {
   // Navia stock orders carry no stop loss / target
   const adapter = useAdapter()
   const noExits = !adapter.exits(p.sym)
-  const derivative = /^upstox:(NSE|BSE)_FO\|/.test(p.sym)
-  const option = derivative && /(\b|\d)(CE|PE)\b/.test(instrumentLabel(p.sym))
+  const derivative = /^upstox:(NSE|BSE)_FO[|]/.test(p.sym)
+  const option =
+    derivative && /(?:^|[^A-Za-z_])(CE|PE)(?![A-Za-z0-9_])/.test(instrumentLabel(p.sym))
   // the rates are NSE / BSE ones: none for commodity and currency contracts
   const rated = indian && !/^upstox:(MCX|NCD|BCD|NSE_COM)/.test(p.sym)
   const segment: Segment = derivative
@@ -172,6 +203,13 @@ export function OrderPanel(p: Props) {
     const away = (k === 'sl' ? -1 : 1) * (side === 'BUY' ? 1 : -1)
     p.patch({ [k]: snapPrice(p.sym, ref + away * t * rules.tick) })
   }
+  // switching direction mirrors the exits around the entry, so they stay on the right side
+  const pickSide = (s: Side) => {
+    if (s === side) return
+    const flip = (v: number | undefined) =>
+      v === undefined || ref === null || !Number.isFinite(v) ? v : snapPrice(p.sym, 2 * ref - v)
+    p.patch({ side: s, sl: flip(ticket.sl), tp: flip(ticket.tp) })
+  }
 
   // what the exits are worth at this size, and their ratio
   const reward =
@@ -192,23 +230,23 @@ export function OrderPanel(p: Props) {
         key={s}
         type="button"
         aria-pressed={on}
-        onClick={() => p.patch({ side: s })}
+        onClick={() => pickSide(s)}
         className={
-          'relative px-4 pb-1.5 pt-1.5 transition-colors duration-200 ' +
+          'relative px-4 py-2 transition-colors duration-200 ' +
           (s === 'BUY' ? 'text-end' : 'text-start')
         }
         style={{
-          background: on
-            ? 'color-mix(in srgb, ' + c + ' 55%, var(--color-bg))'
-            : 'var(--color-raised)',
-          color: on ? c : 'var(--color-fg2)'
+          background: on ? mix(c, 55, 'var(--color-bg)') : 'var(--color-raised)',
+          color: on ? 'var(--color-on-accent)' : 'var(--color-fg2)'
         }}
       >
-        <span className="block text-sm font-bold">{s === 'BUY' ? 'Buy' : 'Sell'}</span>
-        <span className="mt-0.5 block text-[15px] font-medium transition-colors">
+        <span className="block text-xs font-bold uppercase tracking-wide opacity-80">
+          {s === 'BUY' ? 'Buy' : 'Sell'}
+        </span>
+        <span className="mt-0.5 block text-[15px] font-semibold tabular-nums">
           {ltp === null ? '...' : fmt(ltp)}
         </span>
-        {on && <span className="absolute inset-x-0 bottom-0 h-[2px]" style={{ background: c }} />}
+        {on && <span className="absolute inset-x-0 bottom-0 h-[3px]" style={{ background: c }} />}
       </button>
     )
   }
@@ -216,6 +254,7 @@ export function OrderPanel(p: Props) {
   const level = (k: 'tp' | 'sl') => {
     const on = ticket[k] !== undefined
     const flipped = ticksFirst[k]
+    const dot = k === 'tp' ? 'var(--color-up)' : 'var(--color-orange)'
     const box =
       '!h-auto w-full min-w-0 !border-0 !bg-transparent !px-2 !text-sm font-medium !outline-none'
     const priceBox = (
@@ -253,8 +292,8 @@ export function OrderPanel(p: Props) {
       <div key={k}>
         <div className="mb-2 flex items-center justify-between">
           <span className={LABEL}>
-            {k === 'tp' ? 'Take profit price' : 'Stop loss price'}
-            <Icon name="chevron-down" size={14} />
+            <span className="h-2 w-2 rounded-full" style={{ background: dot }} />
+            {k === 'tp' ? 'Take profit' : 'Stop loss'}
           </span>
           <Toggle
             on={on}
@@ -263,8 +302,11 @@ export function OrderPanel(p: Props) {
           />
         </div>
         <div
-          className="grid h-[38px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-0.5 rounded-lg border border-border bg-bg px-1 text-strong transition-[opacity,border-color] focus-within:border-accent"
-          style={{ opacity: on ? 1 : 0.55 }}
+          className="grid h-[38px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-0.5 rounded-lg border bg-bg px-1 text-strong transition-[opacity,border-color] focus-within:border-[color:var(--side)]"
+          style={{
+            opacity: on ? 1 : 0.5,
+            borderColor: on ? mix(dot, 45, 'var(--color-border)') : 'var(--color-border)'
+          }}
         >
           {flipped ? ticksBox : priceBox}
           <button
@@ -283,6 +325,8 @@ export function OrderPanel(p: Props) {
   }
 
   const submitLabel = (live ? 'Review ' : '') + (side === 'BUY' ? 'Buy' : 'Sell')
+  const problem = p.blocked ?? p.error ?? (over ? 'Not enough available margin' : null)
+  const rr = ratio === null ? null : Math.min(100, (1 / (1 + ratio)) * 100)
 
   return (
     <div
@@ -296,16 +340,31 @@ export function OrderPanel(p: Props) {
       }
       style={{ ['--side' as string]: color }}
     >
-      <div className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto scroll-area px-4 pb-4 pt-3.5">
-        <div className="relative grid shrink-0 grid-cols-2 overflow-hidden rounded-lg">
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto scroll-area px-4 pb-4 pt-3.5">
+        <div className="flex shrink-0 items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="truncate text-sm font-bold text-strong">{p.name}</span>
+            <span
+              className="shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide"
+              style={{
+                background: live ? mix('var(--color-down)', 18) : mix('var(--color-accent)', 18),
+                color: live ? 'var(--color-down)' : 'var(--color-accent)'
+              }}
+            >
+              {live ? 'Live' : 'Demo'}
+            </span>
+          </div>
+          <span className="shrink-0 text-[11px] text-muted">
+            Spread{' '}
+            <span className="font-mono text-strong" title="Ask minus bid">
+              {fmt(SPREAD)}
+            </span>
+          </span>
+        </div>
+
+        <div className="grid shrink-0 grid-cols-2 overflow-hidden rounded-xl">
           {tile('SELL')}
           {tile('BUY')}
-          <span
-            title="Spread: ask minus bid"
-            className="absolute left-1/2 top-2 z-[var(--z-chart-base)] -translate-x-1/2 rounded-md border border-border bg-bg px-2 py-0.5 font-mono text-[11px] text-strong"
-          >
-            {fmt(SPREAD)}
-          </span>
         </div>
 
         <div>
@@ -334,7 +393,7 @@ export function OrderPanel(p: Props) {
             <span
               className="absolute inset-y-0 w-1/3 rounded-full transition-transform duration-200 ease-out"
               style={{
-                background: 'var(--color-strong)',
+                background: color,
                 transform: 'translateX(' + typeIdx * 100 + '%)'
               }}
             />
@@ -364,7 +423,7 @@ export function OrderPanel(p: Props) {
                 title="Use the market price"
                 disabled={ltp === null}
                 onClick={() => ltp !== null && p.patch({ price: round2(ltp) })}
-                className="shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-semibold text-fg2 hover:bg-border hover:text-strong disabled:opacity-40"
+                className="shrink-0 rounded-md bg-raised px-2 py-0.5 text-[11px] font-semibold text-fg2 hover:bg-border hover:text-strong disabled:opacity-40"
               >
                 Last
               </button>
@@ -392,42 +451,73 @@ export function OrderPanel(p: Props) {
         />
 
         {!live && (
-          <div className="flex items-center gap-4">
-            <div className="relative h-5 flex-1">
-              <div className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-border2" />
-              <div
-                className="absolute left-0 top-1/2 h-[3px] -translate-y-1/2 rounded-full transition-[width] duration-150"
-                style={{ width: pct + '%', background: 'var(--color-strong)' }}
-              />
-              {[0, 25, 50, 75, 100].map((s) => (
-                <span
-                  key={s}
-                  className="absolute top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2"
+          <div className="space-y-2.5">
+            <div className="flex items-center gap-3">
+              <div className="group relative h-7 flex-1 touch-none">
+                <div className="absolute inset-x-0 top-1/2 h-2 -translate-y-1/2 rounded-full bg-border2" />
+                <div
+                  className="absolute left-0 top-1/2 h-2 -translate-y-1/2 rounded-full"
                   style={{
-                    left: s + '%',
-                    background: s <= pct ? 'var(--color-strong)' : 'var(--color-bg)',
-                    borderColor: s <= pct ? 'var(--color-strong)' : 'var(--color-border2)'
+                    width: pct + '%',
+                    background: 'linear-gradient(90deg, ' + mix(color, 35) + ', ' + color + ')'
                   }}
                 />
-              ))}
+                {[25, 50, 75].map((s) => (
+                  <span
+                    key={s}
+                    className="absolute top-1/2 h-2 w-0.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-bg/70"
+                    style={{ left: s + '%' }}
+                  />
+                ))}
+                <span
+                  className="pointer-events-none absolute top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 bg-bg shadow-md transition-transform duration-150 group-hover:scale-110 group-active:scale-125"
+                  style={{
+                    left: 'clamp(10px, ' + pct + '%, calc(100% - 10px))',
+                    borderColor: color,
+                    boxShadow: '0 0 0 4px ' + mix(color, 18)
+                  }}
+                />
+                <span
+                  className="pointer-events-none absolute -top-5 -translate-x-1/2 rounded bg-strong px-1.5 py-0.5 text-[10px] font-semibold text-bg opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-active:opacity-100"
+                  style={{ left: 'clamp(14px, ' + pct + '%, calc(100% - 14px))' }}
+                >
+                  {pct}%
+                </span>
+                <input
+                  type="range"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={pct}
+                  aria-label="Share of available margin"
+                  onChange={(e) => fromMargin((available * Number(e.target.value)) / 100)}
+                  className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                />
+              </div>
               <span
-                className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 bg-bg transition-[left] duration-150"
-                style={{ left: pct + '%', borderColor: 'var(--color-strong)' }}
-              />
-              <input
-                type="range"
-                min={0}
-                max={100}
-                step={1}
-                value={pct}
-                aria-label="Share of available margin"
-                onChange={(e) => fromMargin((available * Number(e.target.value)) / 100)}
-                className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-              />
+                className="flex h-8 w-14 shrink-0 items-center justify-center rounded-md bg-raised text-sm font-semibold tabular-nums"
+                style={{ color: over ? 'var(--color-down)' : 'var(--color-strong)' }}
+              >
+                {pct}%
+              </span>
             </div>
-            <span className="flex h-8 w-14 shrink-0 items-center justify-center rounded-md bg-raised text-sm text-strong">
-              {pct}%
-            </span>
+            <div className="grid grid-cols-4 gap-1.5">
+              {[25, 50, 75, 100].map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => fromMargin((available * s) / 100)}
+                  className="rounded-md py-1 text-xs font-semibold transition-colors"
+                  style={{
+                    background:
+                      pct === s ? mix(color, 25, 'var(--color-bg)') : 'var(--color-raised)',
+                    color: pct === s ? color : 'var(--color-fg2)'
+                  }}
+                >
+                  {s}%
+                </button>
+              ))}
+            </div>
           </div>
         )}
 
@@ -449,77 +539,42 @@ export function OrderPanel(p: Props) {
           </div>
         )}
 
-        {brokerMargin && (
-          <div className="space-y-1 rounded-lg bg-raised px-3 py-2 text-[13px]">
+        <div className={CARD}>
+          <Row
+            label={'Trade value' + (live ? '' : ' (' + lev + 'x)')}
+            value={value === null ? '-' : fmt(value)}
+            unit={ccy}
+            strong
+          />
+          {brokerMargin && (
             <>
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="text-fg2">Margin required</span>
-                <span style={{ color: brokerOver ? 'var(--color-down)' : 'var(--color-strong)' }}>
-                  {fmt(brokerMargin.required)} <span className="text-[10px] text-muted">{ccy}</span>
-                </span>
-              </div>
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="text-fg2">Available margin</span>
-                <span className="text-strong">
-                  {fmt(brokerMargin.available)}{' '}
-                  <span className="text-[10px] text-muted">{ccy}</span>
-                </span>
-              </div>
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="text-fg2">Charges</span>
-                <span className="text-strong">{fmt(brokerMargin.charges)}</span>
-              </div>
+              <Row
+                label="Margin required"
+                value={fmt(brokerMargin.required)}
+                unit={ccy}
+                color={brokerOver ? 'var(--color-down)' : undefined}
+              />
+              <Row label="Available margin" value={fmt(brokerMargin.available)} unit={ccy} />
+              <Row label="Charges" value={fmt(brokerMargin.charges)} />
             </>
-          </div>
-        )}
-
-        <div className="space-y-1 rounded-lg bg-raised px-3 py-2 text-[13px]">
-          <div className="flex items-baseline justify-between gap-2">
-            <span className="text-fg2">Trade value{!live && ' (' + lev + 'x)'}</span>
-            <span className="text-strong">
-              {value === null ? '-' : fmt(value)}{' '}
-              <span className="text-[10px] text-muted">{ccy}</span>
-            </span>
-          </div>
+          )}
           {!live && !brokerMargin && (
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="text-fg2">Available margin</span>
-              <span style={{ color: over ? 'var(--color-down)' : 'var(--color-strong)' }}>
-                {fmt(available)} <span className="text-[10px] text-muted">{ccy}</span>
-              </span>
-            </div>
+            <>
+              <Row
+                label="Margin required"
+                value={margin === null ? '-' : fmt(margin)}
+                unit={ccy}
+                color={over ? 'var(--color-down)' : undefined}
+              />
+              <Row label="Available margin" value={fmt(available)} unit={ccy} />
+            </>
           )}
-          {estimate !== null && (
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="text-fg2">Charges (estimate)</span>
-              <span className="text-strong">{fmt(estimate)}</span>
-            </div>
-          )}
+          {estimate !== null && <Row label="Charges (estimate)" value={fmt(estimate)} />}
           {indian && (
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="text-fg2">Tick / lot / max qty</span>
-              <span className="text-strong">
-                {rules.tick} / {rules.lot} / {rules.maxQty ?? '-'}
-              </span>
-            </div>
-          )}
-          {reward !== null && (
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="text-fg2">Target gain</span>
-              <span style={{ color: 'var(--color-up)' }}>+{fmt(reward)}</span>
-            </div>
-          )}
-          {risk !== null && (
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="text-fg2">Max loss</span>
-              <span style={{ color: 'var(--color-down)' }}>-{fmt(risk)}</span>
-            </div>
-          )}
-          {ratio !== null && (
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="text-fg2">Risk / reward</span>
-              <span className="text-strong">1 : {round2(ratio)}</span>
-            </div>
+            <Row
+              label="Tick / lot / max qty"
+              value={rules.tick + ' / ' + rules.lot + ' / ' + (rules.maxQty ?? '-')}
+            />
           )}
         </div>
 
@@ -545,21 +600,47 @@ export function OrderPanel(p: Props) {
             <div className="min-h-0 overflow-hidden">
               <div className="space-y-3.5 pt-3.5">
                 {(['tp', 'sl'] as const).map((k) => level(k))}
+                {(reward !== null || risk !== null) && (
+                  <div className={CARD}>
+                    {reward !== null && (
+                      <Row label="Target gain" value={'+' + fmt(reward)} color="var(--color-up)" />
+                    )}
+                    {risk !== null && (
+                      <Row label="Max loss" value={'-' + fmt(risk)} color="var(--color-down)" />
+                    )}
+                    {rr !== null && ratio !== null && (
+                      <div className="pt-1">
+                        <div className="flex h-1.5 overflow-hidden rounded-full">
+                          <span style={{ width: rr + '%', background: 'var(--color-orange)' }} />
+                          <span className="flex-1" style={{ background: 'var(--color-up)' }} />
+                        </div>
+                        <div className="mt-1.5 flex justify-between text-fg2">
+                          <span>Risk / reward</span>
+                          <span className="font-semibold text-strong">1 : {round2(ratio)}</span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
           </div>
         </div>
 
-        {(p.blocked || p.error || over) && (
+        {p.extras}
+      </div>
+
+      <div className="shrink-0 space-y-2 border-t border-border bg-bg px-4 py-3">
+        {problem && (
           <p className="text-xs" style={{ color: 'var(--color-down)' }}>
-            {p.blocked ?? p.error ?? 'Not enough available margin'}
+            {problem}
           </p>
         )}
         <button
           type="button"
           disabled={!!(p.blocked || p.error || brokerOver)}
           onClick={p.onSubmit}
-          className="flex w-full shrink-0 flex-col items-center justify-center rounded-lg py-2.5 text-center text-on-accent transition-[background-color,opacity,transform] duration-200 active:scale-[0.99] disabled:opacity-40"
+          className="flex w-full flex-col items-center justify-center rounded-xl py-2.5 text-center text-on-accent transition-[background-color,opacity,transform,filter] duration-200 hover:brightness-110 active:scale-[0.99] disabled:opacity-40"
           style={{ background: color }}
         >
           <span className="block text-base font-bold">{submitLabel}</span>
@@ -567,7 +648,6 @@ export function OrderPanel(p: Props) {
             {Number.isFinite(qty) ? qty : '-'} {p.name} {ticket.type}
           </span>
         </button>
-        {p.extras}
       </div>
     </div>
   )
