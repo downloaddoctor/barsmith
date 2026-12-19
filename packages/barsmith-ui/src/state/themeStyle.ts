@@ -1,5 +1,5 @@
 import { local } from '../data'
-import { themeVar } from './themeValues'
+import { removeRootVar, setRootVar, themeVar } from './themeValues'
 import { DEFAULT_CANVAS_SETTINGS } from './types'
 import type { CanvasSettings } from './types'
 import { SYN_KEYS } from './themeTemplates'
@@ -31,14 +31,13 @@ const ALL_SURF_VARS = Object.values(SURF_VARS).flat()
 
 /** Applies (or clears) accent + surface overrides for the active mode on the document root. */
 export function applyAccentStyle(s: AccentStyle | null, mode: ThemeMode): void {
-  const st = document.documentElement.style
-  for (const n of ['--color-accent', ...ALL_SURF_VARS]) st.removeProperty(n)
+  for (const n of ['--color-accent', ...ALL_SURF_VARS]) removeRootVar(n)
   if (s) {
-    st.setProperty('--color-accent', s.accent)
+    setRootVar('--color-accent', s.accent)
     const surf = s[mode]
     if (surf) {
       for (const k of Object.keys(SURF_VARS) as (keyof Surface)[]) {
-        for (const n of SURF_VARS[k]) st.setProperty(n, surf[k])
+        for (const n of SURF_VARS[k]) setRootVar(n, surf[k])
       }
     }
   }
@@ -48,9 +47,8 @@ export function applyAccentStyle(s: AccentStyle | null, mode: ThemeMode): void {
 
 /** Applies (or clears) the editor syntax colour overrides. */
 export function applyEditorStyle(s: EditorStyle | null): void {
-  const st = document.documentElement.style
-  for (const k of SYN_KEYS) st.removeProperty('--color-syn-' + k)
-  if (s) for (const k of SYN_KEYS) st.setProperty('--color-syn-' + k, s[k])
+  for (const k of SYN_KEYS) removeRootVar('--color-syn-' + k)
+  if (s) for (const k of SYN_KEYS) setRootVar('--color-syn-' + k, s[k])
   if (s) local.setObject(EDITOR_KEY, s, 150)
   else local.remove(EDITOR_KEY)
 }

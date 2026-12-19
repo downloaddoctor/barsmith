@@ -128,6 +128,18 @@ if (matrixOnly) {
 }
 
 let fail = 0
+// theme state on the document root is written only through state/themeValues.ts (it resets the cached values)
+for (const f of files) {
+  if (rel(f) === 'packages/barsmith-ui/src/state/themeValues.ts') continue
+  const t = fs.readFileSync(f, 'utf8')
+  if (t.includes('documentElement.style') || t.includes('dataset.theme =')) {
+    fail++
+    console.log(
+      'THEME WRITE outside state/themeValues.ts (use setRootVar/removeRootVar/setRootTheme): ' +
+        rel(f)
+    )
+  }
+}
 for (const c of cycles) {
   fail++
   console.log('CYCLE: ' + c.map(rel).join(' -> '))

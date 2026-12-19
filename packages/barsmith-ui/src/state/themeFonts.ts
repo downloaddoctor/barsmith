@@ -1,4 +1,5 @@
 import { local } from '../data'
+import { setRootVar } from './themeValues'
 
 // UI and editor font templates, their saved choice and the font loading.
 
@@ -87,7 +88,7 @@ export const loadFontId = (): string => pickFontId(FONT_KEY, FONT_TEMPLATES, 'in
 export function applyFont(id: string): void {
   const t = FONT_TEMPLATES.find((f) => f.id === id) ?? FONT_TEMPLATES[0]
   const stack = (t.family ? "'" + t.family + "', " : '') + 'system-ui, -apple-system, sans-serif'
-  document.documentElement.style.setProperty('--font-app', stack)
+  setRootVar('--font-app', stack)
   syncFontLink('barsmith-font', t.css)
   // Canvas text reads the computed font, so repaint once the face is ready.
   if (t.family && document.fonts) {
@@ -178,7 +179,7 @@ export const loadEditorFontId = (): string => pickFontId(EDITOR_FONT_KEY, EDITOR
 export function applyEditorFont(id: string): void {
   const t = EDITOR_FONTS.find((f) => f.id === id) ?? EDITOR_FONTS[0]
   const stack = (t.family ? "'" + t.family + "', " : '') + 'ui-monospace, Consolas, monospace'
-  document.documentElement.style.setProperty('--font-editor', stack)
+  setRootVar('--font-editor', stack)
   syncFontLink('barsmith-editor-font', t.css)
   saveFontId(EDITOR_FONT_KEY, id, 'default')
 }

@@ -14,7 +14,7 @@ src/
  dev/ — test lab (?demo=true) and profiling (?bench=1)
  mcp/ — MCP bridge, log and tools
  script/ — script editor logic: diagnostics, merge, transfer, indicators, completions, optimizer pool, strategy stats, nav sources
- state/ — zustand store, types, persist, plus chartId, drawingStyle, scriptHistory, themeStyle, themeValues (themeVar/currentFontStack: root CSS vars resolved once, cache reset by a MutationObserver on the root style/data-theme/class attributes and drained with takeRecords() on each read, so writers never invalidate; other elements are read uncached), tokens (COLOR = literal colours for stored data; UI chrome uses Tailwind theme utilities text-muted, bg-bg, border-border... backed by --color-* in styles.css @theme static)
+ state/ — zustand store, types, persist, plus chartId, drawingStyle, scriptHistory, themeStyle, themeValues (themeVar/currentFontStack: root CSS vars resolved once and cached; the only writer of root theme state via setRootVar/removeRootVar/setRootTheme, which clear the cache; check-arch bans documentElement.style and dataset.theme = elsewhere; other elements are read uncached), tokens (COLOR = literal colours for stored data; UI chrome uses Tailwind theme utilities text-muted, bg-bg, border-border... backed by --color-* in styles.css @theme static)
  sync/ — device sync, sections, model, live sync, template transfer
  theme/ — themeReveal
  trading/ — paper engine, orders, account data (accountTypes types, importedData, paperData, upstoxData, naviaData), brokerLayer, shared cache, fills, positions, ltp, format

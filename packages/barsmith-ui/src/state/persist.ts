@@ -16,7 +16,7 @@ export type { ThemeName }
 import { defaultStyleFor } from './drawingStyle'
 import type { AccentStyle } from './themeStyle'
 import { local } from '../data'
-import { themeVar } from './themeValues'
+import { setRootTheme, themeVar } from './themeValues'
 
 // Loaders/savers (through the data layer, src/data) and pure helpers for the store. Missing or corrupt values give the fallback.
 
@@ -252,7 +252,7 @@ export function loadTheme(): ThemeName {
   return local.getString(THEME_KEY, 'dark') === 'light' ? 'light' : 'dark'
 }
 export function applyTheme(t: ThemeName) {
-  document.documentElement.dataset.theme = t
+  setRootTheme(t)
   local.setString(THEME_KEY, t)
 }
 
