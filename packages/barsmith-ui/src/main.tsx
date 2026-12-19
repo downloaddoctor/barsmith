@@ -7,7 +7,7 @@ import './styles.css'
 import { useStore } from './state/store'
 import { installA11y } from './a11y'
 import { ErrorBoundary } from './components/ErrorBoundary'
-import { initBackgroundAlerts } from './alerts/bgAlerts'
+import { initNotifications } from './alerts/notify'
 import { loadDrawings, loadKv, saveKv } from './data/storage'
 import { markReady } from './data/hydration'
 import { session } from './data'
@@ -99,7 +99,7 @@ window.addEventListener('unhandledrejection', (e) => {
 })
 
 installA11y()
-initBackgroundAlerts()
+initNotifications()
 installLiveSync()
 
 // The Service Worker is registered in production builds (pnpm build → dist/) and in `--mode isolate`

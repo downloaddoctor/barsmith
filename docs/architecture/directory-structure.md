@@ -10,7 +10,7 @@ packages/
     public/                sw.js, manifest, icons
     src/
       App.tsx main.tsx a11y.ts styles.css toasts.css   app root (module ui/app)
-      alerts/      bgAlerts notify priceAlertMeta priceAlerts toastEvents watchAlerts
+      alerts/      notify priceAlertMeta priceAlerts toastEvents watchAlerts
       bars/        barColumns barRepo barWindow demoData intervals remoteData timezones
       chart/       altPlot crosshairSnap crosshairStore indicatorScripts layoutManager overlayCache overlayRuns replayFeed useKeyboardPan useReplayClock viewportMath
       components/  React components and component-only hooks (lazyPanels, iconData generated)
