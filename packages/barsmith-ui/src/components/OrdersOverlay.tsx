@@ -9,6 +9,7 @@ import { useTrading } from '../trading/trading'
 import { useAdapter } from '../trading/tradingLayer'
 import { instrumentKey } from '@barsmith/data-adapters'
 import { useFills } from '../trading/fills'
+import { themeVar } from '../state/themeValues'
 import { canvasFamily, cssColor, useScenePaint } from './SceneCanvas'
 import type { ScenePainter } from './SceneCanvas'
 
@@ -64,6 +65,18 @@ export function OrdersOverlay({ bars, viewport, symbol }: OrdersOverlayProps) {
       }),
     [orders0, bars]
   )
+  // one list for every account: imported and live orders plus the demo account's executions, all drawn the same way
+  const execs = useMemo(() => {
+    const paper = marks
+      .filter((m) => m.sym === symbol)
+      .map((m) => ({ side: m.side, qty: m.qty, price: m.price, time: m.time }))
+    return [...orders, ...paper] as {
+      side: 'BUY' | 'SELL'
+      qty?: number
+      price?: number
+      time: number
+    }[]
+  }, [orders, marks, symbol])
   // round trips of imported and live orders (already filtered to this symbol): each closing order paired FIFO with the lots it closes
   const brokerTrips = useMemo(
     () => tradesOf(orders).map((t) => ({ ...t, sym: symbol })),
@@ -93,28 +106,6 @@ export function OrdersOverlay({ bars, viewport, symbol }: OrdersOverlayProps) {
       const n = bars.length
       if (n < 2) return
       const p = createProjection(width, height, viewport)
-      // paper executions: arrow under (buy) or over (sell) the bar they filled on
-      for (const m of marks) {
-        if (m.sym !== symbol) continue
-        const i = barAt(bars, m.time)
-        if (i < 0) continue
-        const b = bars[i]
-        if (b.time < viewport.left || b.time > viewport.right) continue
-        const dir = m.side === 'BUY' ? 1 : -1
-        const x = p.x(b.time)
-        const y = p.y(dir > 0 ? b.low : b.high) + dir * 8
-        ctx.save()
-        ctx.strokeStyle = cssColor(ctx, dir > 0 ? 'var(--color-accent)' : 'var(--color-down)')
-        ctx.lineWidth = 2
-        ctx.beginPath()
-        ctx.moveTo(x - 5, y + 5 * dir)
-        ctx.lineTo(x, y)
-        ctx.lineTo(x + 5, y + 5 * dir)
-        ctx.moveTo(x, y)
-        ctx.lineTo(x, y + 13 * dir)
-        ctx.stroke()
-        ctx.restore()
-      }
       // finished trades (paper, imported reports, live broker history): a level line from the entry to the exit time, then a plumb line to the exit price (no diagonal)
       // open positions run to the newest candle, valued at its close
       const last = bars[n - 1]
@@ -161,7 +152,7 @@ export function OrdersOverlay({ bars, viewport, symbol }: OrdersOverlayProps) {
         }
         ctx.restore()
       }
-      if (orders.length === 0) return
+      if (execs.length === 0) return
       const proj = p
       const step = rtOf(bars[n - 1]) - rtOf(bars[n - 2])
       const visible = Math.max(
@@ -172,35 +163,45 @@ export function OrdersOverlay({ bars, viewport, symbol }: OrdersOverlayProps) {
       ctx.font = '10px ' + canvasFamily(ctx)
       ctx.textAlign = 'center'
       const stack = new Map<string, number>()
-      for (const o of orders) {
+      for (const o of execs) {
         const i = barAt(bars, o.time)
         if (i < 0 || (i === n - 1 && o.time >= rtOf(bars[i]) + step)) continue
         const b = bars[i]
         if (b.time < viewport.left || b.time > viewport.right) continue
         const buy = o.side === 'BUY'
         const k = i + (buy ? 'b' : 's')
-        const level = stack.get(k) ?? 0
-        stack.set(k, level + 1)
+        // stack = distance from the candle where the next label of this side starts: each label gets its own height plus a small gap
+        const next = stack.get(k)
+        const first = next === undefined
+        const labelH = cw < 5 ? 0 : cw >= 10 && o.price !== undefined ? 28 : 16
+        const base = first ? 8 : next
+        stack.set(k, cw < 5 ? base + 18 : base + (first ? 16 : 0) + labelH + 4)
         const dir = buy ? 1 : -1
         const x = proj.x(b.time)
-        const y = proj.y(buy ? b.low : b.high) + dir * (8 + level * 38)
+        // only the order nearest the candle gets an arrow; stacked ones keep just their label, a small gap apart
+        const y = proj.y(buy ? b.low : b.high) + dir * base
         const color = cssColor(ctx, buy ? 'var(--color-accent)' : 'var(--color-down)')
         ctx.fillStyle = color
         ctx.strokeStyle = color
         ctx.lineWidth = 2
-        ctx.beginPath()
-        ctx.moveTo(x - 5, y + 5 * dir)
-        ctx.lineTo(x, y)
-        ctx.lineTo(x + 5, y + 5 * dir)
-        ctx.moveTo(x, y)
-        ctx.lineTo(x, y + 13 * dir)
-        ctx.stroke()
+        // without labels every stacked order keeps its own arrow
+        if (first || cw < 5) {
+          ctx.beginPath()
+          ctx.moveTo(x - 5, y + 5 * dir)
+          ctx.lineTo(x, y)
+          ctx.lineTo(x + 5, y + 5 * dir)
+          ctx.moveTo(x, y)
+          ctx.lineTo(x, y + 13 * dir)
+          ctx.stroke()
+        }
         if (cw >= 5) {
           // pill label: coloured BUY/SELL tag, then qty and price on a themed chip with a coloured border
-          const q = String(Math.round(o.qty * 100) / 100)
-          const pr = String(Math.round(o.price * 100) / 100)
-          const tag = buy ? 'BUY' : 'SELL'
-          const body = cw >= 48 ? q + ' @ ' + pr : q
+
+          const q = o.qty === undefined ? '' : String(Math.round(o.qty * 100) / 100)
+          const pr = o.price === undefined ? '' : String(Math.round(o.price * 100) / 100)
+          const tag = buy ? 'B' : 'S'
+          const body = q
+          const sub = cw >= 10 && pr ? '@ ' + pr : ''
           const fam = canvasFamily(ctx)
           ctx.save()
           ctx.textAlign = 'left'
@@ -209,14 +210,21 @@ export function OrdersOverlay({ bars, viewport, symbol }: OrdersOverlayProps) {
           const tw = ctx.measureText(tag).width
           ctx.font = '10px ' + fam
           const bw = ctx.measureText(body).width
-          const w = Math.round(tw + bw + 18)
-          const h = 16
+          const sw = sub ? ctx.measureText(sub).width : 0
+          const gw = tw + (body ? bw + 5 : 0)
+          const w = Math.round(Math.max(gw, sw) + 16)
+          const h = sub ? 28 : 16
+          const rv = themeVar('--radius-md')
+          const r0 = parseFloat(rv) * (rv.endsWith('rem') ? 16 : 1)
+          const radius = Math.min(h / 2, r0 || 6)
+          const ty = sub ? 0 : 0.5
           const px = Math.round(x - w / 2)
-          const py = Math.round(dir > 0 ? y + 16 : y - 16 - h)
+          const off = first ? 16 : 0
+          const py = Math.round(dir > 0 ? y + off : y - off - h)
           ctx.globalAlpha = 0.88
           ctx.fillStyle = cssColor(ctx, 'var(--color-bg)')
           ctx.beginPath()
-          ctx.roundRect(px, py, w, h, 8)
+          ctx.roundRect(px, py, w, h, radius)
           ctx.fill()
           ctx.globalAlpha = 1
           ctx.strokeStyle = color
@@ -224,15 +232,23 @@ export function OrdersOverlay({ bars, viewport, symbol }: OrdersOverlayProps) {
           ctx.stroke()
           ctx.fillStyle = color
           ctx.font = 'bold 10px ' + fam
-          ctx.fillText(tag, px + 7, py + h / 2 + 0.5)
-          ctx.fillStyle = cssColor(ctx, 'var(--color-fg)')
-          ctx.font = '10px ' + fam
-          ctx.fillText(body, px + 11 + tw, py + h / 2 + 0.5)
+          const row1 = sub ? py + 9 : py + h / 2 + ty
+          ctx.fillText(tag, x - gw / 2, row1)
+          if (sub) {
+            ctx.fillStyle = cssColor(ctx, 'var(--color-fg)')
+            ctx.font = '10px ' + fam
+            ctx.fillText(sub, x - sw / 2, py + h - 9)
+          }
+          if (body) {
+            ctx.fillStyle = cssColor(ctx, 'var(--color-fg)')
+            ctx.font = '10px ' + fam
+            ctx.fillText(body, x - gw / 2 + tw + 5, row1)
+          }
           ctx.restore()
         }
       }
     },
-    [bars, viewport, symbol, orders, marks, rounds, opens]
+    [bars, viewport, symbol, execs, rounds, opens]
   )
   useScenePaint(4, paint)
   return null
