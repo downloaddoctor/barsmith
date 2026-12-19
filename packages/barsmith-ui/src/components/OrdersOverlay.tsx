@@ -37,6 +37,8 @@ export function OrdersOverlay({ bars, viewport, symbol }: OrdersOverlayProps) {
   const raw = useOrders((s) => s.orders)
   const adapter = useAdapter()
   const marks = useTrading((s) => adapter.marksOf(s.paper))
+  const closedAll = useTrading((s) => s.paper.closed)
+  const closed = adapter.kind === 'paper' ? closedAll : undefined
   const splits = useSplitsFor([symKey(symbol.slice(symbol.indexOf(':') + 1))])
   // imported orders carry a bare symbol, live executions an instrument id
   const orders = useMemo(() => {
@@ -72,6 +74,43 @@ export function OrdersOverlay({ bars, viewport, symbol }: OrdersOverlayProps) {
         ctx.moveTo(x, y)
         ctx.lineTo(x, y + 13 * dir)
         ctx.stroke()
+        ctx.restore()
+      }
+      // paper trades that finished: a level line from the entry to the exit time, then a plumb line to the exit price (no diagonal)
+      for (const t of closed ?? []) {
+        if (t.sym !== symbol || !Number.isFinite(t.entry) || !Number.isFinite(t.exit)) continue
+        const p = createProjection(width, height, viewport)
+        const ie = Math.max(0, barAt(bars, t.entryTime ?? t.time))
+        const ix = Math.max(0, barAt(bars, t.time))
+        const x1 = p.x(bars[ie].time)
+        const x2 = p.x(bars[ix].time)
+        if (x2 < 0 || x1 > width) continue
+        const y1 = p.y(t.entry)
+        const y2 = p.y(t.exit)
+        const c = cssColor(ctx, t.pnl >= 0 ? 'var(--color-up)' : 'var(--color-down)')
+        ctx.save()
+        ctx.globalAlpha = 0.08
+        ctx.fillStyle = c
+        ctx.fillRect(x1, Math.min(y1, y2), x2 - x1, Math.abs(y2 - y1))
+        ctx.globalAlpha = 1
+        ctx.strokeStyle = c
+        ctx.lineWidth = 1.5
+        ctx.setLineDash([6, 3])
+        ctx.beginPath()
+        ctx.moveTo(x1, y1)
+        ctx.lineTo(x2, y1)
+        ctx.lineTo(x2, y2)
+        ctx.stroke()
+        ctx.setLineDash([])
+        ctx.fillStyle = c
+        for (const [dx, dy] of [
+          [x1, y1],
+          [x2, y2]
+        ]) {
+          ctx.beginPath()
+          ctx.arc(dx, dy, 3, 0, Math.PI * 2)
+          ctx.fill()
+        }
         ctx.restore()
       }
       if (orders.length === 0) return
@@ -112,7 +151,7 @@ export function OrdersOverlay({ bars, viewport, symbol }: OrdersOverlayProps) {
         }
       }
     },
-    [bars, viewport, symbol, orders, marks]
+    [bars, viewport, symbol, orders, marks, closed]
   )
   useScenePaint(4, paint)
   return null
