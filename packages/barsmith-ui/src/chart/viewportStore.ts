@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import type { MutableRefObject } from 'react'
 import type { Viewport } from '@barsmith/chart-engine'
 
 // The chart viewport lives outside React state, like the crosshair (crosshairStore.ts): components that need it
@@ -20,6 +21,14 @@ export function setViewport(
   for (const l of listeners) l()
 }
 
+/** Ref-shaped view of the store: reads are always the newest viewport; writes are ignored because setViewport already updates the store synchronously. */
+export const viewportRef: MutableRefObject<Viewport | null> = {
+  get current() {
+    return current
+  },
+  set current(_v: Viewport | null) {}
+}
+
 export function subscribeViewport(l: () => void): () => void {
   listeners.add(l)
   return () => listeners.delete(l)
@@ -27,4 +36,9 @@ export function subscribeViewport(l: () => void): () => void {
 
 export function useViewport(): Viewport | null {
   return useSyncExternalStore(subscribeViewport, getViewport)
+}
+
+/** A value derived from the viewport: the component re-renders only when the result changes (Object.is), so return primitives. */
+export function useViewportSelector<T>(select: (vp: Viewport | null) => T): T {
+  return useSyncExternalStore(subscribeViewport, () => select(current))
 }

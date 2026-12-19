@@ -5,7 +5,6 @@ import type { Viewport } from '@barsmith/chart-engine'
 import { useStore } from '../state/store'
 
 interface PanState {
-  viewport: Viewport | null
   panStep: number
   timeframe: number
   onViewport: (vp: Viewport) => void
@@ -39,8 +38,7 @@ export function useKeyboardPan(refs: Refs): void {
       const dt = Math.min(48, now - glideLast)
       glideLast = now
       const s = panState.current
-      // the viewport ref is shifted synchronously when older bars are prepended; s.viewport only updates on render
-      const cur = viewport.current ?? s.viewport
+      const cur = viewport.current
       if (!cur || Math.abs(remaining) < 1e-6) {
         remaining = 0
         glideRaf = 0
@@ -55,7 +53,7 @@ export function useKeyboardPan(refs: Refs): void {
     }
     const panOne = () => {
       const s = panState.current
-      if (!heldDir || !s.viewport) return
+      if (!heldDir || !viewport.current) return
       const mult = shiftHeld.current ? 3 : 1
       const seconds = (s.panStep || 15) * (s.timeframe || 60) * mult
       remaining += heldDir === 'left' ? -seconds : seconds

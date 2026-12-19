@@ -59,11 +59,9 @@ export function useOlderHistory(d: Deps) {
         bars: barsRef.current,
         d: (pend && pend.bars === barsRef.current ? pend.d : 0) + delta
       }
-      // shift the mirrored viewport at once: a wheel/drag frame before the re-render must not write the old view back
-      const cur = viewportRef.current
-      if (cur) viewportRef.current = { ...cur, left: cur.left + delta, right: cur.right + delta }
-      window.dispatchEvent(new CustomEvent('barsmith:time-shift', { detail: delta }))
+      // the store updates synchronously: a wheel/drag frame before the re-render must not write the old view back
       setViewport((vp) => (vp ? { ...vp, left: vp.left + delta, right: vp.right + delta } : vp))
+      window.dispatchEvent(new CustomEvent('barsmith:time-shift', { detail: delta }))
     }
     setBaseBars(closed)
   }

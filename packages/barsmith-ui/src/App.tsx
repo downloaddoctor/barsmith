@@ -98,7 +98,7 @@ import { SeamMarker } from './components/SeamMarker'
 import * as nav from './script/navSources'
 import { useKeyboardPan } from './chart/useKeyboardPan'
 import { useViewportGlide } from './chart/useViewportGlide'
-import { setViewport, useViewport } from './chart/viewportStore'
+import { setViewport, useViewport, viewportRef } from './chart/viewportStore'
 import { useLiveFollow } from './chart/useLiveFollow'
 import { useWatchlistKeys } from './components/useWatchlistKeys'
 import { useOrderNav } from './components/useOrderNav'
@@ -266,12 +266,10 @@ function ChartAppRaw({ boot }: { boot: Boot }) {
   const shiftHeldRef = useRef(false)
   const chartAreaRef = useRef<HTMLDivElement>(null)
   const panStateRef = useRef<{
-    viewport: Viewport | null
     panStep: number
     timeframe: number
     onViewport: (vp: Viewport) => void
   }>({
-    viewport: null,
     panStep: DEFAULT_PAN_STEP,
     timeframe: 60,
     onViewport: () => {}
@@ -492,8 +490,6 @@ function ChartAppRaw({ boot }: { boot: Boot }) {
     }
   }, [displayBars])
 
-  const viewportRef = useRef<Viewport | null>(null)
-  viewportRef.current = viewport
   // Viewport changes and price auto-fit live in useViewportControl.ts
   const {
     priceAutoFit,
@@ -721,7 +717,7 @@ function ChartAppRaw({ boot }: { boot: Boot }) {
 
   // Keep the pan loop pointed at the latest viewport/step/timeframe so its
   // rAF callbacks never race React's render commit.
-  panStateRef.current = { viewport, panStep, timeframe, onViewport }
+  panStateRef.current = { panStep, timeframe, onViewport }
 
   // Left/Right arrow panning lives in useKeyboardPan.ts
   useKeyboardPan({
