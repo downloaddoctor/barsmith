@@ -1,6 +1,6 @@
 import { COLOR } from '../state/tokens'
 import type { Bar } from '@barsmith/data-adapters'
-import { detectGaps } from '@barsmith/data-adapters'
+import { BoundedMap, detectGaps } from '@barsmith/data-adapters'
 import { aggregateBars } from '@barsmith/chart-engine'
 import type { SeriesData } from '@barsmith/lang'
 import { runBacktest } from '../../../barsmith-backtester/src/run'
@@ -61,7 +61,7 @@ interface Held {
   train: SeriesData
   holdout: SeriesData
 }
-const cache = new Map<string, Held>()
+const cache = new BoundedMap<string, Held>(4)
 
 async function resolve(host: Host, a: Args): Promise<Held> {
   const name = String(a.dataset || 'current')
@@ -91,7 +91,6 @@ async function resolve(host: Host, a: Args): Promise<Held> {
     train: toSeries(bars.slice(0, cut)),
     holdout: toSeries(bars.slice(cut))
   }
-  if (cache.size >= 4) cache.delete(cache.keys().next().value as string)
   cache.set(key, held)
   return held
 }

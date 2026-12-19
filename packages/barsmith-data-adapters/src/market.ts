@@ -52,16 +52,16 @@ function sharedQuotes(p: DataProvider, symbols: string[]): Promise<Record<string
 
 // Last price per instrument id, fed by a 1m live stream that opens on the first request for that id and stays open.
 // quotes() overlays it on the REST result, so a price poll is fresh without extra calls once the stream is up.
-const livePrice = new Map<string, { price: number; at: number }>()
+const livePrice = new BoundedMap<string, { price: number; at: number }>(512)
 const liveOpen = new Map<string, () => void>()
 // a stream price stays valid until the stream reports it is down (watchLive deletes it), so no REST call while it exists
 const CHANGE_TTL = 300000
-const restSeen = new Map<string, { q: Quote; at: number }>()
+const restSeen = new BoundedMap<string, { q: Quote; at: number }>(512)
 
 // Market open state per id (provider.info). While a market is closed its last quote stays valid, so quotes() serves the
 // stored one and skips the request; the state is re-checked every OPEN_TTL, so polling resumes when the market opens.
 const OPEN_TTL = 5 * 60000
-const openState = new Map<string, { open: boolean | null; at: number; busy: boolean }>()
+const openState = new BoundedMap<string, { open: boolean | null; at: number; busy: boolean }>(512)
 
 function checkOpen(id: string): void {
   const s = openState.get(id)
@@ -311,16 +311,16 @@ function stream(id: string, step: number) {
 }
 
 /** The instrument behind an id; provider details are filled in when the provider can tell. */
-const tickSizes = new Map<string, number>()
+const tickSizes = new BoundedMap<string, number>(1024)
 
 /** Tick size last reported by the instrument's provider (default when it reports none or was not asked yet). */
 const tickSize = (id: string): number => tickSizes.get(id) ?? DEFAULT_TICK_SIZE
 
 /** The provider's info for an id (null when it has none); remembers a reported tick size. */
-const infoCache = new Map<
+const infoCache = new BoundedMap<
   string,
   { i: Awaited<ReturnType<NonNullable<DataProvider['info']>>> | null; at: number }
->()
+>(512)
 async function info(id: string, signal?: AbortSignal) {
   const c = infoCache.get(id)
   // every caller (legend minute timer, alerts, gates) shares one answer; a closed market is asked only every OPEN_TTL

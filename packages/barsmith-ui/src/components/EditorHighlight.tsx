@@ -1,4 +1,5 @@
 import { memo, useMemo } from 'react'
+import { BoundedMap } from '@barsmith/data-adapters'
 
 const KEYWORDS = new Set([
   'var',
@@ -37,7 +38,7 @@ interface Tok {
 const RE =
   /(\/\*)|(\/\/.*)|('(?:[^'\x5c]|\x5c.)*'?|"(?:[^"\x5c]|\x5c.)*"?)|(#[0-9a-fA-F]{6,8}\b)|(\b\d[\d_]*(?:\.\d+)?(?:e[+-]?\d+)?\b)|([A-Za-z_][\w.]*)|([^\w'"#/]+|.)/g
 
-const cache = new Map<string, { toks: Tok[]; open: boolean }>()
+const cache = new BoundedMap<string, { toks: Tok[]; open: boolean }>(4000)
 
 function tokenize(line: string, inComment: boolean): { toks: Tok[]; open: boolean } {
   const key = (inComment ? '1' : '0') + line
@@ -91,7 +92,6 @@ function tokenize(line: string, inComment: boolean): { toks: Tok[]; open: boolea
     } else toks.push({ t: m[0] })
   }
   const res = { toks, open }
-  if (cache.size > 4000) cache.clear()
   cache.set(key, res)
   return res
 }

@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { applyUpdate, market } from '@barsmith/data-adapters'
+import { BoundedMap, applyUpdate, market } from '@barsmith/data-adapters'
 import type { Bar, LiveUpdate } from '@barsmith/data-adapters'
 import { aggregateBars } from '@barsmith/chart-engine'
 import { firePriceToast } from './toastEvents'
@@ -48,7 +48,7 @@ let indIds = new Set<string>()
 
 const feeds = new Map<string, Feed>()
 const priceState = new Map<string, { time: number; close: number; high: number; low: number }>()
-const everyFired = new Map<string, number>()
+const everyFired = new BoundedMap<string, number>(256, EVERY_MS)
 const indState = new Map<string, { mark: number; keys: Map<string, number> }>()
 const runAt = new Map<string, number>()
 const running = new Set<string>()

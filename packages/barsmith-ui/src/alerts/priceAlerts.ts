@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { BoundedMap } from '@barsmith/data-adapters'
 import type { Bar } from '@barsmith/chart-engine'
 import { firePriceToast, PRICE_FLASH_MS } from './toastEvents'
 import { alertHit, alertMessage } from './priceAlertMeta'
@@ -9,7 +10,7 @@ const STALE_SECONDS = 1200
 
 // 'Every time' alerts fire at most once per minute while the condition holds
 const EVERY_MS = 60000
-const lastFired = new Map<string, number>()
+const lastFired = new BoundedMap<string, number>(256, EVERY_MS)
 
 /** Fires the price alerts of `symbol` met since the previous data update (once-only alerts are then removed). */
 export function usePriceAlerts(bars: Bar[], symbol: string): void {
