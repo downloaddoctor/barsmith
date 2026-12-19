@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { Icon } from './Icon'
+import { Chip } from './Chip'
 import { fieldCls } from './Field'
 import { TOOL_GROUPS, TOOL_ICONS, TOOL_LABELS } from './toolMeta'
 import { useStore } from '../state/store'
@@ -52,19 +53,9 @@ export function MobileDrawSheet({ open, onClose }: { open: boolean; onClose: () 
       />
       <div className="no-scrollbar -mx-3 mt-3 flex gap-1.5 overflow-x-auto px-3">
         {['Favorites', ...TOOL_GROUPS.map((g) => g.label)].map((name) => (
-          <button
-            key={name}
-            type="button"
-            onClick={() => setTab(name)}
-            className={
-              'h-9 shrink-0 rounded-full border px-4 text-xs transition-colors ' +
-              (tab === name && !q
-                ? 'border-accent bg-accent/20 font-medium text-strong'
-                : 'border-border text-fg hover:bg-border')
-            }
-          >
+          <Chip key={name} active={tab === name && !q} onClick={() => setTab(name)}>
             {name}
-          </button>
+          </Chip>
         ))}
       </div>
       <Section>Tools</Section>

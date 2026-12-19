@@ -9,8 +9,8 @@ import { useTrading } from '../trading/trading'
 import { useAdapter } from '../trading/tradingLayer'
 import { instrumentKey } from '@barsmith/data-adapters'
 import { useFills } from '../trading/fills'
-import { themeVar } from '../state/themeValues'
-import { canvasFamily, cssColor, useScenePaint } from './SceneCanvas'
+import { DASH, canvasFont, paintArrow, pnlColor, sideColor, themeRadius } from './uniform'
+import { cssColor, useScenePaint } from './SceneCanvas'
 import type { ScenePainter } from './SceneCanvas'
 
 interface OrdersOverlayProps {
@@ -126,7 +126,7 @@ export function OrdersOverlay({ bars, viewport, symbol }: OrdersOverlayProps) {
         if (x2 < 0 || x1 > width) continue
         const y1 = p.y(t.entry)
         const y2 = p.y(t.exit)
-        const c = cssColor(ctx, t.pnl >= 0 ? 'var(--color-up)' : 'var(--color-down)')
+        const c = cssColor(ctx, pnlColor(t.pnl))
         ctx.save()
         ctx.globalAlpha = 0.08
         ctx.fillStyle = c
@@ -134,7 +134,7 @@ export function OrdersOverlay({ bars, viewport, symbol }: OrdersOverlayProps) {
         ctx.globalAlpha = 1
         ctx.strokeStyle = c
         ctx.lineWidth = 1.5
-        ctx.setLineDash([6, 3])
+        ctx.setLineDash(DASH.trade)
         ctx.beginPath()
         ctx.moveTo(x1, y1)
         ctx.lineTo(x2, y1)
@@ -160,7 +160,7 @@ export function OrdersOverlay({ bars, viewport, symbol }: OrdersOverlayProps) {
         Math.round((viewport.right - viewport.left) / (bars[1].time - bars[0].time))
       )
       const cw = width / visible
-      ctx.font = '10px ' + canvasFamily(ctx)
+      ctx.font = canvasFont(400, 10)
       ctx.textAlign = 'center'
       const stack = new Map<string, number>()
       for (const o of execs) {
@@ -180,19 +180,13 @@ export function OrdersOverlay({ bars, viewport, symbol }: OrdersOverlayProps) {
         const x = proj.x(b.time)
         // only the order nearest the candle gets an arrow; stacked ones keep just their label, a small gap apart
         const y = proj.y(buy ? b.low : b.high) + dir * base
-        const color = cssColor(ctx, buy ? 'var(--color-accent)' : 'var(--color-down)')
+        const color = cssColor(ctx, sideColor(o.side))
         ctx.fillStyle = color
         ctx.strokeStyle = color
         ctx.lineWidth = 2
         // without labels every stacked order keeps its own arrow
         if (first || cw < 5) {
-          ctx.beginPath()
-          ctx.moveTo(x - 5, y + 5 * dir)
-          ctx.lineTo(x, y)
-          ctx.lineTo(x + 5, y + 5 * dir)
-          ctx.moveTo(x, y)
-          ctx.lineTo(x, y + 13 * dir)
-          ctx.stroke()
+          paintArrow(ctx, x, y, dir, color)
         }
         if (cw >= 5) {
           // pill label: coloured BUY/SELL tag, then qty and price on a themed chip with a coloured border
@@ -202,21 +196,18 @@ export function OrdersOverlay({ bars, viewport, symbol }: OrdersOverlayProps) {
           const tag = buy ? 'B' : 'S'
           const body = q
           const sub = cw >= 10 && pr ? '@ ' + pr : ''
-          const fam = canvasFamily(ctx)
           ctx.save()
           ctx.textAlign = 'left'
           ctx.textBaseline = 'middle'
-          ctx.font = 'bold 10px ' + fam
+          ctx.font = canvasFont('bold', 10)
           const tw = ctx.measureText(tag).width
-          ctx.font = '10px ' + fam
+          ctx.font = canvasFont(400, 10)
           const bw = ctx.measureText(body).width
           const sw = sub ? ctx.measureText(sub).width : 0
           const gw = tw + (body ? bw + 5 : 0)
           const w = Math.round(Math.max(gw, sw) + 16)
           const h = sub ? 28 : 16
-          const rv = themeVar('--radius-md')
-          const r0 = parseFloat(rv) * (rv.endsWith('rem') ? 16 : 1)
-          const radius = Math.min(h / 2, r0 || 6)
+          const radius = Math.min(h / 2, themeRadius())
           const ty = sub ? 0 : 0.5
           const px = Math.round(x - w / 2)
           const off = first ? 16 : 0
@@ -231,17 +222,17 @@ export function OrdersOverlay({ bars, viewport, symbol }: OrdersOverlayProps) {
           ctx.lineWidth = 1
           ctx.stroke()
           ctx.fillStyle = color
-          ctx.font = 'bold 10px ' + fam
+          ctx.font = canvasFont('bold', 10)
           const row1 = sub ? py + 9 : py + h / 2 + ty
           ctx.fillText(tag, x - gw / 2, row1)
           if (sub) {
             ctx.fillStyle = cssColor(ctx, 'var(--color-fg)')
-            ctx.font = '10px ' + fam
+            ctx.font = canvasFont(400, 10)
             ctx.fillText(sub, x - sw / 2, py + h - 9)
           }
           if (body) {
             ctx.fillStyle = cssColor(ctx, 'var(--color-fg)')
-            ctx.font = '10px ' + fam
+            ctx.font = canvasFont(400, 10)
             ctx.fillText(body, x - gw / 2 + tw + 5, row1)
           }
           ctx.restore()

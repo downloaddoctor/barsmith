@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Icon } from './Icon'
-import { stepKeys, TextField } from './Field'
+import { stepKeys, TextField, Toggle } from './Field'
 import { SizeField } from './SizeField'
 import { isIndianSym } from '../trading/brokerTraders'
 import { liveBrokerNow, snapPrice, useOrderRules, useTrading } from '../trading/trading'
@@ -26,33 +26,10 @@ const CARD = 'space-y-1.5 rounded-xl border border-border bg-raised px-3 py-2.5 
 
 const round2 = (n: number) => Math.round(n * 100) / 100
 const num = (v: string) => (v === '' ? NaN : Number(v))
-const fmt = (n: number) =>
-  n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-const sideColor = (s: Side) => (s === 'BUY' ? 'var(--color-accent)' : 'var(--color-down)')
+import { group as fmt } from '../trading/format'
+import { sideColor } from './uniform'
 const mix = (c: string, pct: number, into = 'transparent') =>
   'color-mix(in srgb, ' + c + ' ' + pct + '%, ' + into + ')'
-
-function Toggle({ on, onClick, label }: { on: boolean; onClick: () => void; label: string }) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={on}
-      aria-label={label}
-      onClick={onClick}
-      className="relative h-[22px] w-10 shrink-0 rounded-full transition-colors duration-200"
-      style={{ background: on ? 'var(--side)' : 'var(--color-border2)' }}
-    >
-      <span
-        className="absolute top-[3px] h-4 w-4 rounded-full transition-all duration-200"
-        style={{
-          left: on ? 21 : 3,
-          background: on ? 'var(--color-on-accent)' : 'var(--color-bg)'
-        }}
-      />
-    </button>
-  )
-}
 
 function Row({
   label,
@@ -297,7 +274,7 @@ export function OrderPanel(p: Props) {
           </span>
           <Toggle
             on={on}
-            onClick={() => p.toggleLevel(k)}
+            onChange={() => p.toggleLevel(k)}
             label={k === 'tp' ? 'Take profit' : 'Stop loss'}
           />
         </div>

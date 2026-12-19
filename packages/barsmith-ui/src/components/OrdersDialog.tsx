@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { Modal } from './Modal'
-import { Icon } from './Icon'
+import { DROP_LABEL, DropZone, TypeBadge, dropTone } from './DropZone'
 import { GHOST_BTN } from './Field'
 import { parseOrdersFile } from '../trading/orders'
 import type { OrdersParse } from '../trading/orders'
@@ -181,43 +181,25 @@ export function OrdersDialog({ onClose }: { onClose: () => void }) {
 
         <div className="mt-5">
           <Heading n={2}>Add the file here</Heading>
-          <label
-            className={
-              'group relative flex cursor-pointer flex-col items-center gap-3 rounded-lg border border-dashed px-4 py-6 text-center transition-colors focus-within:border-accent hover:border-accent hover:bg-hover2 ' +
-              (over ? 'border-accent bg-raised' : 'border-border bg-raised/40')
-            }
-          >
-            <span
-              className={
-                'flex aspect-square h-11 min-h-11 w-11 min-w-11 shrink-0 items-center justify-center rounded-full border bg-bg transition-transform group-hover:-translate-y-0.5 ' +
-                'border-border ' +
-                (over ? 'scale-110 text-accent' : 'text-fg')
+          <label className={DROP_LABEL + dropTone(over)}>
+            <DropZone
+              over={over}
+              title={busy ? 'Reading...' : over ? 'Release to add' : 'Drop files here'}
+              hint={
+                <>
+                  or <span className="font-semibold text-accent underline">browse</span> from your
+                  device
+                </>
               }
-            >
-              <Icon name="upload" size={20} />
-            </span>
-            <span className="flex flex-col gap-0.5">
-              <span className={'text-sm font-semibold text-fg'}>
-                {busy ? 'Reading...' : over ? 'Release to add' : 'Drop files here'}
-              </span>
-              <span className={'text-xs text-muted'}>
-                or <span className="font-semibold text-accent underline">browse</span> from your
-                device
-              </span>
-            </span>
-            <span className="flex items-center gap-1.5">
-              {['XLSX', 'CSV'].map((t) => (
-                <span
-                  key={t}
-                  className={
-                    'rounded-sm border px-1.5 py-0.5 font-mono text-[10px] border-border text-muted'
-                  }
-                >
-                  {t}
-                </span>
-              ))}
-              <span className={'text-[11px] text-muted'}>both brokers at once</span>
-            </span>
+              badges={
+                <>
+                  {['XLSX', 'CSV'].map((t) => (
+                    <TypeBadge key={t}>{t}</TypeBadge>
+                  ))}
+                  <span className="text-[11px] text-muted">both brokers at once</span>
+                </>
+              }
+            />
             <input
               type="file"
               multiple

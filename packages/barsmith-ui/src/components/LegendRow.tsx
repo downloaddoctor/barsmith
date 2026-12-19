@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Icon } from './Icon'
 
-const fmt = (v: number): string => (Number.isInteger(v) ? String(v) : v.toFixed(2))
+import { plain as fmt } from '../trading/format'
 
 export interface RowStatus {
   text: string

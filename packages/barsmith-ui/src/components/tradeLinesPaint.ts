@@ -1,6 +1,7 @@
 import { formatPrice } from '@barsmith/chart-engine'
-import { canvasFamily, cssColor } from './SceneCanvas'
+import { cssColor } from './SceneCanvas'
 import { BOX_H, GRIP, TAG_PATH, boxPath, grip } from './tradeLinesLayout'
+import { DASH, canvasFont, themeRadius } from './uniform'
 import type { Cell, GroupLay } from './tradeLinesLayout'
 
 // Canvas painting of the order / position lines (plot area and price axis); pure drawing from the computed layout.
@@ -22,7 +23,6 @@ export function paintPlot(
 ): void {
   const { lays, chipX, zone, over, drag, fracOf, visible } = s
   if (lays.length === 0) return
-  const fam = canvasFamily(ctx)
   // cssColor can't resolve a var() with a fallback or an unknown name (empty string): never hand canvas an empty colour
   const col = (c: string) => cssColor(ctx, c) || '#ff9800'
   const bg = col('var(--color-bg)')
@@ -35,11 +35,11 @@ export function paintPlot(
 
   const text = (c: Cell, x: number, y: number, color: string) => {
     ctx.fillStyle = color
-    ctx.font = '600 11px ' + fam
+    ctx.font = canvasFont(600, 11)
     ctx.fillText(c.text, x + 8, y + 0.5)
     if (c.sub) {
       const w = ctx.measureText(c.text).width
-      ctx.font = '600 9px ' + fam
+      ctx.font = canvasFont(600, 9)
       ctx.fillText(c.sub, x + 8 + w + 3, y + 0.5)
     }
   }
@@ -48,7 +48,7 @@ export function paintPlot(
   const hline = (y: number, color: string, solid: boolean) => {
     ctx.strokeStyle = color
     ctx.lineWidth = 1
-    ctx.setLineDash(solid ? [] : [10, 3, 2, 3])
+    ctx.setLineDash(solid ? [] : DASH.level)
     ctx.beginPath()
     ctx.moveTo(0, Math.round(y) + 0.5)
     ctx.lineTo(W, Math.round(y) + 0.5)
@@ -79,7 +79,7 @@ export function paintPlot(
       ctx.fill()
       ctx.fillStyle = bg
       ctx.beginPath()
-      ctx.roundRect(x0 + cells[0].w, y - 8, cells[1].w - 2, 16, 4)
+      ctx.roundRect(x0 + cells[0].w, y - 8, cells[1].w - 2, 16, themeRadius(undefined, 4))
       ctx.fill()
     } else {
       // one outline for grip + chip + tip, so the ring follows the whole shape
@@ -221,7 +221,7 @@ export function paintPlot(
         const tc = hot ? col(h.color) : muted
         ctx.fillStyle = tc
         grip(ctx, x0 + 2 + 9, hy + 10)
-        ctx.font = '500 11px ' + fam
+        ctx.font = canvasFont(500, 11)
         ctx.fillText(h.short, x0 + 2 + 18, hy + 10.5)
       }
     }
@@ -237,12 +237,11 @@ export function paintPrice(
 ): void {
   const { lays, fracOf, visible } = s
   if (lays.length === 0) return
-  const fam = canvasFamily(ctx)
   const bg = cssColor(ctx, 'var(--color-bg)')
   const on = cssColor(ctx, 'var(--color-on-accent)')
   ctx.textBaseline = 'middle'
   ctx.textAlign = 'left'
-  ctx.font = '600 11px ' + fam
+  ctx.font = canvasFont(600, 11)
   const tag = (price: number, color: string, solid: boolean) => {
     if (!visible(price)) return
     const y = Math.round((1 - fracOf(price)) * H)

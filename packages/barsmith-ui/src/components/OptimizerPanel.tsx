@@ -73,8 +73,9 @@ function valuesOf(r: Row, kind: string): number[] {
   return out
 }
 
-const fmt = (n: number): string => (n >= 0 ? '+' : '') + n.toFixed(2)
-const f2 = (n: number | null): string => (n === null ? '—' : n.toFixed(2))
+import { fixed, signed } from '../trading/format'
+const fmt = (n: number): string => signed(n)
+const f2 = (n: number | null): string => (n === null ? '—' : fixed(n))
 const paramText = (p: Params): string =>
   Object.entries(p)
     .map(([k, v]) => k + '=' + v)

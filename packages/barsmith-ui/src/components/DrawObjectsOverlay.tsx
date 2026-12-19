@@ -1,7 +1,8 @@
 import { useCallback } from 'react'
 import { createProjection } from '@barsmith/chart-engine'
 import type { Bar, Viewport } from '@barsmith/chart-engine'
-import { canvasFamily, cssColor, useScenePaint } from './SceneCanvas'
+import { cssColor, useScenePaint } from './SceneCanvas'
+import { canvasFont } from './uniform'
 import type { ScenePainter } from './SceneCanvas'
 
 interface DrawObjectsOverlayProps {
@@ -39,7 +40,6 @@ export function DrawObjectsOverlay({ bars, viewport, draws, offset }: DrawObject
     (ctx, width, height) => {
       if (bars.length < 2) return
       const proj = createProjection(width, height, viewport)
-      const family = canvasFamily(ctx)
       const step = bars[1].time - bars[0].time
       const xAt = (idx: number): number => {
         const i = offset + idx
@@ -50,7 +50,7 @@ export function DrawObjectsOverlay({ bars, viewport, draws, offset }: DrawObject
         return proj.x(b.time + extra)
       }
       const text = (s: string, x: number, y: number, size: number, color: string) => {
-        ctx.font = size + 'px ' + family
+        ctx.font = canvasFont(400, size)
         ctx.fillStyle = cssColor(ctx, color)
         ctx.fillText(s, x, y)
       }

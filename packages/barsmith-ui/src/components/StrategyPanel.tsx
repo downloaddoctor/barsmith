@@ -3,19 +3,18 @@ import type { ReactNode } from 'react'
 import type { TradeUi } from '../state/store'
 import type { Bar } from '@barsmith/chart-engine'
 import { OptimizerPanel } from './OptimizerPanel'
+import { pnlColor } from './uniform'
 import { sideStats } from '../script/strategyStats'
 import type { ReportMeta, Side } from '../script/strategyStats'
 
 export type { ReportMeta }
 
-const GREEN = 'var(--color-up)'
-const RED = 'var(--color-down)'
+const GREEN = pnlColor(1)
+const RED = pnlColor(-1)
 const MUTED = 'var(--color-muted)'
 const TEXT = 'var(--color-fg)'
 
-const f2 = (n: number) => (Number.isFinite(n) ? n.toFixed(2) : '—')
-const fs = (n: number) => (Number.isFinite(n) ? (n >= 0 ? '+' : '') + n.toFixed(2) : '—')
-const fp = (n: number) => (Number.isFinite(n) ? n.toFixed(2) + '%' : '—')
+import { f2, fp, fs } from '../trading/format'
 const fi = (n: number) => (Number.isFinite(n) ? String(Math.round(n)) : '—')
 const fq = (n: number) => String(Math.round(n * 100) / 100)
 

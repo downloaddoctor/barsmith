@@ -1,4 +1,5 @@
 import { ORDER_TZ } from '../trading/orders'
+import { pnlColor, sideColor } from './uniform'
 
 // Formatters and day grouping helpers of the orders panel (OrdersPanel.tsx); pure.
 // '23:59' marks a trade whose report gives the date only
@@ -17,10 +18,8 @@ export const num = (n: number) =>
   })
 export const money = (n: number) => (n >= 0 ? '+' : '-') + num(Math.abs(r2(n)))
 export const percent = (n: number) => (n >= 0 ? '+' : '') + r2(n) + '%'
-export const tone = (n: number) =>
-  n > 0 ? 'var(--color-up)' : n < 0 ? 'var(--color-down)' : 'var(--color-muted)'
-export const sideColor = (s: 'BUY' | 'SELL') =>
-  s === 'BUY' ? 'var(--color-accent)' : 'var(--color-down)'
+export const tone = (n: number) => (n === 0 ? 'var(--color-muted)' : pnlColor(n))
+export { sideColor }
 export const sideName = (s: 'BUY' | 'SELL') => (s === 'BUY' ? 'Buy' : 'Sell')
 
 const WEEK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']

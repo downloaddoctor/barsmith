@@ -1,7 +1,8 @@
 import { useCallback } from 'react'
 import { formatPrice } from '@barsmith/chart-engine'
 import type { AxisTick, Viewport } from '@barsmith/chart-engine'
-import { canvasFamily, cssColor, useScenePaint } from './SceneCanvas'
+import { cssColor, useScenePaint } from './SceneCanvas'
+import { canvasFont } from './uniform'
 import type { ScenePainter } from './SceneCanvas'
 
 interface TickStyle {
@@ -19,7 +20,7 @@ export function PriceTicks({
 }: TickStyle & { viewport: Viewport; ticks: number[]; precision: string }) {
   const paint = useCallback<ScenePainter>(
     (ctx, _width, height) => {
-      ctx.font = textSize + 'px ' + canvasFamily(ctx)
+      ctx.font = canvasFont(400, textSize)
       ctx.fillStyle = cssColor(ctx, 'var(--axis-fg)') || textColor
       ctx.textBaseline = 'middle'
       const span = viewport.top - viewport.bottom || 1
@@ -42,13 +43,12 @@ export function TimeTicks({
 }: TickStyle & { viewport: Viewport; ticks: AxisTick[] }) {
   const paint = useCallback<ScenePainter>(
     (ctx, width, height) => {
-      const family = canvasFamily(ctx)
       ctx.fillStyle = cssColor(ctx, 'var(--axis-fg)') || textColor
       ctx.textAlign = 'center'
       ctx.textBaseline = 'middle'
       const span = viewport.right - viewport.left || 1
       for (const { t, label, major } of ticks) {
-        ctx.font = (major ? '600 ' : '400 ') + textSize + 'px ' + family
+        ctx.font = canvasFont(major ? 600 : 400, textSize)
         ctx.fillText(label, ((t - viewport.left) / span) * width, height / 2)
       }
     },

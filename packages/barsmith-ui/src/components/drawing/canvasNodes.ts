@@ -1,5 +1,6 @@
 import type { Drawing, DrawingStyle } from '../../state/store'
 import { cssColor } from '../SceneCanvas'
+import { themeRadius } from '../uniform'
 import type { Tip } from './types'
 
 const SANS = 'ui-sans-serif, system-ui, sans-serif'
@@ -33,7 +34,7 @@ export function paintTips(ctx: CanvasRenderingContext2D, tips: Tip[]): void {
       ctx.globalAlpha = 0.96
       ctx.fillStyle = cssColor(ctx, t.fill ?? 'var(--color-raised)')
       ctx.beginPath()
-      ctx.roundRect(t.x - w / 2, y, w, h, c ? 3 : 4)
+      ctx.roundRect(t.x - w / 2, y, w, h, Math.min(themeRadius(undefined, 4), h / 2))
       ctx.fill()
       ctx.globalAlpha = 1
     }

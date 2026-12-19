@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { Icon } from './Icon'
+import { Chip } from './Chip'
 import { fieldCls } from './Field'
 import { INTERVAL_LIST } from '../bars/intervals'
 import { useStore } from '../state/store'
@@ -40,19 +41,9 @@ export function MobileIntervalSheet({ open, onClose, timeframe, onTimeframe }: I
       />
       <div className="no-scrollbar -mx-3 mt-3 flex gap-1.5 overflow-x-auto px-3">
         {['Favorites', 'Minutes', 'Hours', 'Days'].map((name) => (
-          <button
-            key={name}
-            type="button"
-            onClick={() => setIvTab(name)}
-            className={
-              'h-9 shrink-0 rounded-full border px-4 text-xs transition-colors ' +
-              (ivTab === name && !iq
-                ? 'border-accent bg-accent/20 font-medium text-strong'
-                : 'border-border text-fg hover:bg-border')
-            }
-          >
+          <Chip key={name} active={ivTab === name && !iq} onClick={() => setIvTab(name)}>
             {name}
-          </button>
+          </Chip>
         ))}
       </div>
       <Section>Intervals</Section>

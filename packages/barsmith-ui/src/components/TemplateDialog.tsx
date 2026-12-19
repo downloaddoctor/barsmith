@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Icon } from './Icon'
 import { Modal } from './Modal'
-import { GHOST_BTN } from './Field'
+import { DROP_LABEL, DropZone, TypeBadge, dropTone } from './DropZone'
 import { SectionRows } from './SectionRows'
 import {
   applyTemplate,
@@ -153,31 +153,36 @@ export function TemplateDialog({ onClose }: { onClose: () => void }) {
                 setOver(false)
                 loadFile(e.dataTransfer.files[0])
               }}
-              className={
-                'flex flex-col items-center gap-2 rounded-lg border border-dashed px-4 py-4 text-center ' +
-                (over ? 'border-accent bg-hover2' : 'border-border2')
-              }
             >
-              <input
-                ref={fileRef}
-                type="file"
-                accept=".json,application/json"
-                className="hidden"
-                onChange={(e) => {
-                  const input = e.currentTarget
-                  const file = input.files?.[0]
-                  // reset so picking the same file again fires change
-                  input.value = ''
-                  loadFile(file)
-                }}
-              />
-              <p className="text-xs text-fg2">{parsed ? fileName : 'Drop a template file here'}</p>
-              <button type="button" onClick={() => fileRef.current?.click()} className={GHOST_BTN}>
-                <span className="flex items-center gap-1.5">
-                  <Icon name="upload" size={13} />
-                  {parsed ? 'Choose another file' : 'Choose file'}
-                </span>
-              </button>
+              <label className={DROP_LABEL + dropTone(over)}>
+                <DropZone
+                  over={over}
+                  title={over ? 'Release to add' : parsed ? fileName : 'Drop a template file here'}
+                  hint={
+                    <>
+                      or{' '}
+                      <span className="font-semibold text-accent underline">
+                        {parsed ? 'choose another file' : 'browse'}
+                      </span>{' '}
+                      {parsed ? '' : 'from your device'}
+                    </>
+                  }
+                  badges={<TypeBadge>JSON</TypeBadge>}
+                />
+                <input
+                  ref={fileRef}
+                  type="file"
+                  accept=".json,application/json"
+                  className="absolute h-px w-px overflow-hidden opacity-0"
+                  onChange={(e) => {
+                    const input = e.currentTarget
+                    const file = input.files?.[0]
+                    // reset so picking the same file again fires change
+                    input.value = ''
+                    loadFile(file)
+                  }}
+                />
+              </label>
             </div>
             {parsed && (
               <>

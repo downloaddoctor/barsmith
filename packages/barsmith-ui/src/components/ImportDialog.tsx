@@ -3,8 +3,8 @@ import type { ReactNode } from 'react'
 import { parseByName, detectGaps } from '@barsmith/data-adapters'
 import type { Bar, ParseResult, ImportMode } from '@barsmith/data-adapters'
 import { Dropdown } from './Dropdown'
-import { Icon } from './Icon'
 import { Modal } from './Modal'
+import { DROP_LABEL, DropZone, TypeBadge, dropTone } from './DropZone'
 
 interface ImportDialogProps {
   onImport: (bars: Bar[], name: string, mode: ImportMode) => void
@@ -96,45 +96,23 @@ export function ImportDialog({ onImport, canMerge, onClose }: ImportDialogProps)
         }}
       >
         <Heading n={1}>Add the file</Heading>
-        <label
-          className={
-            'group relative flex cursor-pointer flex-col items-center gap-3 rounded-lg border border-dashed px-4 py-6 text-center transition-colors focus-within:border-accent hover:border-accent hover:bg-hover2 ' +
-            (over ? 'border-accent bg-raised' : 'border-border bg-raised/40')
-          }
-        >
-          <span
-            className={
-              'flex aspect-square h-11 min-h-11 w-11 min-w-11 shrink-0 items-center justify-center rounded-full border bg-bg transition-transform group-hover:-translate-y-0.5 ' +
-              'border-border ' +
-              (over ? 'scale-110 text-accent' : 'text-fg')
+        <label className={DROP_LABEL + dropTone(over)}>
+          <DropZone
+            over={over}
+            title={busy ? 'Reading...' : over ? 'Release to add' : res ? name : 'Drop a file here'}
+            hint={
+              <>
+                or{' '}
+                <span className="font-semibold text-accent underline">
+                  {res ? 'choose another file' : 'browse'}
+                </span>{' '}
+                {res ? '' : 'from your device'}
+              </>
             }
-          >
-            <Icon name="upload" size={20} />
-          </span>
-          <span className="flex flex-col gap-0.5">
-            <span className={'text-sm font-semibold text-fg'}>
-              {busy ? 'Reading...' : over ? 'Release to add' : res ? name : 'Drop a file here'}
-            </span>
-            <span className={'text-xs text-muted'}>
-              {res ? 'or ' : 'or '}
-              <span className="font-semibold text-accent underline">
-                {res ? 'choose another file' : 'browse'}
-              </span>{' '}
-              {res ? '' : 'from your device'}
-            </span>
-          </span>
-          <span className="flex items-center gap-1.5">
-            {['CSV', 'JSON'].map((t) => (
-              <span
-                key={t}
-                className={
-                  'rounded-sm border px-1.5 py-0.5 font-mono text-[10px] border-border text-muted'
-                }
-              >
-                {t}
-              </span>
+            badges={['CSV', 'JSON'].map((t) => (
+              <TypeBadge key={t}>{t}</TypeBadge>
             ))}
-          </span>
+          />
           <input
             type="file"
             accept=".csv,.tsv,.txt,.json"

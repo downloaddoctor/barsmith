@@ -10,7 +10,7 @@ import { useAccountRows } from './useAccountRows'
 
 const brokerId = () => pickBroker(useTrading.getState().broker)
 const brokerName = () => nameOf(brokerId())
-const fmt = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 2 })
+import { trimmed as fmt } from '../trading/format'
 
 const badge = (letter: string, tone: string, size: string) => (
   <span
