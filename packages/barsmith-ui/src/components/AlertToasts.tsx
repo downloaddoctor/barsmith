@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import type { Bar } from '@barsmith/chart-engine'
 import { formatPrice } from '@barsmith/chart-engine'
 import { useStore } from '../state/store'
@@ -170,7 +170,14 @@ function ToastCard({
 /** Toast popups for script alerts that fire on the newest bar while live or replay is running.
  *  One alert shows alone; several collapse to the newest with a "Show more N" pill (expand to the
  *  full list, "Show less N" to collapse) and a round X that dismisses all. */
-export function AlertToasts({ bars, sources, symbol, active, resetKey, onEdit }: AlertToastsProps) {
+export const AlertToasts = memo(function AlertToasts({
+  bars,
+  sources,
+  symbol,
+  active,
+  resetKey,
+  onEdit
+}: AlertToastsProps) {
   const symRef = useRef(symbol)
   symRef.current = symbol
   const keyRef = useRef(resetKey)
@@ -364,4 +371,4 @@ export function AlertToasts({ bars, sources, symbol, active, resetKey, onEdit }:
       </div>
     </div>
   )
-}
+})
