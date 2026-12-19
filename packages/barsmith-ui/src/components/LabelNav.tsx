@@ -335,7 +335,7 @@ export function LabelNav({
           onClick={() =>
             onReplay(curTime !== null && Math.abs(curTime - center) <= eps ? curTime : center)
           }
-          className="flex h-7 items-center gap-1 rounded-md px-2 text-[11px] font-semibold text-fg hover:bg-accent max-md:order-8 max-md:justify-center max-md:bg-accent/20"
+          className="flex h-7 items-center gap-1 rounded-md px-2 text-[11px] font-semibold text-fg hover:bg-border max-md:order-8 max-md:justify-center max-md:bg-accent/20"
         >
           <Icon name="step-back" size={16} />
           <span className="max-md:hidden">Replay</span>

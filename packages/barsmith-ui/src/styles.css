@@ -42,6 +42,62 @@ textarea,
   }
 }
 
+/* Cursors: Tailwind preflight resets buttons to the default arrow, so every clickable thing gets its pointer here (base layer: cursor-* utilities such as resize, move, help and crosshair still win). */
+@layer base {
+  button,
+  summary,
+  select,
+  a[href],
+  label:has(input[type='checkbox'], input[type='radio'], input[type='range'], input[type='color']),
+  [role='button'],
+  [role='tab'],
+  [role='switch'],
+  [role='option'],
+  [role='menuitem'],
+  [role='menuitemcheckbox'],
+  [role='menuitemradio'],
+  input[type='checkbox'],
+  input[type='radio'],
+  input[type='range'],
+  input[type='color'],
+  input[type='file'],
+  input[type='date'],
+  input[type='time'],
+  input[type='datetime-local'] {
+    cursor: pointer;
+  }
+  ::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+  }
+  button:disabled,
+  select:disabled,
+  input:disabled,
+  textarea:disabled,
+  [aria-disabled='true'],
+  label:has(input:disabled) {
+    cursor: default;
+  }
+  input:not(
+    [type='checkbox'],
+    [type='radio'],
+    [type='range'],
+    [type='color'],
+    [type='file'],
+    [type='button'],
+    [type='submit'],
+    [type='date'],
+    [type='time'],
+    [type='datetime-local']
+  ),
+  textarea {
+    cursor: text;
+  }
+  input:disabled,
+  textarea:disabled {
+    cursor: default;
+  }
+}
+
 ::-webkit-scrollbar {
   width: 3px;
   height: 3px;
@@ -303,7 +359,18 @@ textarea:focus-visible {
   appearance: none;
   height: 8px;
   border-radius: 9999px;
-  cursor: pointer;
+  cursor: ew-resize;
+}
+.op-alpha::-webkit-slider-thumb {
+  cursor: ew-resize;
+}
+.op-alpha::-moz-range-thumb {
+  cursor: ew-resize;
+}
+.op-alpha:active,
+.op-alpha:active::-webkit-slider-thumb,
+.op-alpha:active::-moz-range-thumb {
+  cursor: grabbing;
 }
 .op-alpha::-webkit-slider-thumb {
   appearance: none;
