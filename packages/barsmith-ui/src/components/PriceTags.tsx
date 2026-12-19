@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { visibleInterval } from '../data'
 import { formatPrice, visibleWindow } from '@barsmith/chart-engine'
 import type { Bar, Viewport } from '@barsmith/chart-engine'
-import { ScenePaint, cssColor } from './SceneCanvas'
+import { ScenePaint, canvasFamily, cssColor } from './SceneCanvas'
 
 /** Time left until the forming candle closes; '' when the candle is more than a day old. */
 function countdownText(barTime: number, step: number): string {
@@ -40,7 +40,7 @@ export function PriceTags({
       paint={(ctx, width, height) => {
         const newest = bars[bars.length - 1]
         if (!newest) return
-        const family = getComputedStyle(ctx.canvas).fontFamily
+        const family = canvasFamily(ctx)
         const span = viewport.top - viewport.bottom || 1
         ctx.textBaseline = 'middle'
         const tag = (bar: Bar, filled: boolean, sub: string) => {

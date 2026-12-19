@@ -1,7 +1,7 @@
 import { useCallback } from 'react'
 import { formatPrice } from '@barsmith/chart-engine'
 import type { AxisTick, Viewport } from '@barsmith/chart-engine'
-import { cssColor, useScenePaint } from './SceneCanvas'
+import { canvasFamily, cssColor, useScenePaint } from './SceneCanvas'
 import type { ScenePainter } from './SceneCanvas'
 
 interface TickStyle {
@@ -19,7 +19,7 @@ export function PriceTicks({
 }: TickStyle & { viewport: Viewport; ticks: number[]; precision: string }) {
   const paint = useCallback<ScenePainter>(
     (ctx, _width, height) => {
-      ctx.font = textSize + 'px ' + getComputedStyle(ctx.canvas).fontFamily
+      ctx.font = textSize + 'px ' + canvasFamily(ctx)
       ctx.fillStyle = cssColor(ctx, 'var(--axis-fg)') || textColor
       ctx.textBaseline = 'middle'
       const span = viewport.top - viewport.bottom || 1
@@ -42,7 +42,7 @@ export function TimeTicks({
 }: TickStyle & { viewport: Viewport; ticks: AxisTick[] }) {
   const paint = useCallback<ScenePainter>(
     (ctx, width, height) => {
-      const family = getComputedStyle(ctx.canvas).fontFamily
+      const family = canvasFamily(ctx)
       ctx.fillStyle = cssColor(ctx, 'var(--axis-fg)') || textColor
       ctx.textAlign = 'center'
       ctx.textBaseline = 'middle'

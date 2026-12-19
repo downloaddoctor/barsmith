@@ -2,7 +2,7 @@ import { useCallback } from 'react'
 import { createProjection } from '@barsmith/chart-engine'
 import type { Bar, Viewport } from '@barsmith/chart-engine'
 import type { TradeUi } from '../state/store'
-import { cssColor, useScenePaint } from './SceneCanvas'
+import { canvasFamily, cssColor, useScenePaint } from './SceneCanvas'
 import type { ScenePainter } from './SceneCanvas'
 
 interface TradeOverlayProps {
@@ -23,7 +23,7 @@ export function TradeOverlay({ bars, viewport, trades, offset }: TradeOverlayPro
       const proj = createProjection(width, height, viewport)
       const inView = (b: Bar | undefined): b is Bar =>
         !!b && b.time >= viewport.left && b.time <= viewport.right
-      ctx.font = '11px ' + getComputedStyle(ctx.canvas).fontFamily
+      ctx.font = '11px ' + canvasFamily(ctx)
       ctx.textAlign = 'center'
 
       const mark = (t: TradeUi, x: number, y: number, up: boolean, color: string) => {

@@ -8,7 +8,7 @@ import { useTrading } from '../trading/trading'
 import { useAdapter } from '../trading/tradingLayer'
 import { instrumentKey } from '@barsmith/data-adapters'
 import { useFills } from '../trading/fills'
-import { cssColor, useScenePaint } from './SceneCanvas'
+import { canvasFamily, cssColor, useScenePaint } from './SceneCanvas'
 import type { ScenePainter } from './SceneCanvas'
 
 interface OrdersOverlayProps {
@@ -82,7 +82,7 @@ export function OrdersOverlay({ bars, viewport, symbol }: OrdersOverlayProps) {
         Math.round((viewport.right - viewport.left) / (bars[1].time - bars[0].time))
       )
       const cw = width / visible
-      ctx.font = '10px ' + getComputedStyle(ctx.canvas).fontFamily
+      ctx.font = '10px ' + canvasFamily(ctx)
       ctx.textAlign = 'center'
       const stack = new Map<string, number>()
       for (const o of orders) {

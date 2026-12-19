@@ -39,6 +39,10 @@ interface Scene {
 
 const SceneContext = createContext<Scene | null>(null)
 
+// Resolved CSS values (colour variables, font family) of one repaint: getComputedStyle forces a style recalc, so each painter
+// asking for the same value on every pan frame is paid once per flush instead. Cleared at the start of every flush.
+const styleCache = new Map<string, string>()
+
 function createScene() {
   const painters = new Map<object, Entry>()
   const canvases: Record<SceneLayer, HTMLCanvasElement | null> = { scene: null, top: null }
@@ -68,6 +72,7 @@ function createScene() {
     const canvas = canvases[layer]
     const ctx = canvas?.getContext('2d')
     if (!canvas || !ctx) return
+    styleCache.clear()
     const width = canvas.clientWidth
     const height = canvas.clientHeight
     const dpr = window.devicePixelRatio || 1
@@ -249,5 +254,20 @@ export function ScenePaint({
 /** Canvas cannot read 'var(--x)': resolve it against the canvas element. */
 export function cssColor(ctx: CanvasRenderingContext2D, color: string): string {
   if (!color.startsWith('var(')) return color
-  return getComputedStyle(ctx.canvas).getPropertyValue(color.slice(4, -1)).trim()
+  let v = styleCache.get(color)
+  if (v === undefined) {
+    v = getComputedStyle(ctx.canvas).getPropertyValue(color.slice(4, -1)).trim()
+    styleCache.set(color, v)
+  }
+  return v
+}
+
+/** Font family of the scene canvas, resolved once per repaint (see styleCache). */
+export function canvasFamily(ctx: CanvasRenderingContext2D): string {
+  let v = styleCache.get('font-family')
+  if (v === undefined) {
+    v = getComputedStyle(ctx.canvas).fontFamily
+    styleCache.set('font-family', v)
+  }
+  return v
 }

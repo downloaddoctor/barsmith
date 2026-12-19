@@ -1,5 +1,5 @@
 import { formatPrice } from '@barsmith/chart-engine'
-import { cssColor } from './SceneCanvas'
+import { canvasFamily, cssColor } from './SceneCanvas'
 import { BOX_H, GRIP, TAG_PATH, boxPath, grip } from './tradeLinesLayout'
 import type { Cell, GroupLay } from './tradeLinesLayout'
 
@@ -22,7 +22,7 @@ export function paintPlot(
 ): void {
   const { lays, chipX, zone, over, drag, fracOf, visible } = s
   if (lays.length === 0) return
-  const fam = getComputedStyle(ctx.canvas).fontFamily
+  const fam = canvasFamily(ctx)
   // cssColor can't resolve a var() with a fallback or an unknown name (empty string): never hand canvas an empty colour
   const col = (c: string) => cssColor(ctx, c) || '#ff9800'
   const bg = col('var(--color-bg)')
@@ -237,7 +237,7 @@ export function paintPrice(
 ): void {
   const { lays, fracOf, visible } = s
   if (lays.length === 0) return
-  const fam = getComputedStyle(ctx.canvas).fontFamily
+  const fam = canvasFamily(ctx)
   const bg = cssColor(ctx, 'var(--color-bg)')
   const on = cssColor(ctx, 'var(--color-on-accent)')
   ctx.textBaseline = 'middle'

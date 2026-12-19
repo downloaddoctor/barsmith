@@ -5,7 +5,7 @@ import { niceStep } from '@barsmith/chart-engine'
 import type { Bar, Viewport } from '@barsmith/chart-engine'
 import { useStore } from '../state/store'
 import type { FillUi, PlotSeriesUi, ShapeUi } from '../state/store'
-import { SceneRegionEl, ScenePaint, cssColor } from './SceneCanvas'
+import { SceneRegionEl, ScenePaint, canvasFamily, cssColor } from './SceneCanvas'
 import { SubPaneLegend } from './SubPaneLegend'
 import { paintReplayCut } from './replayCutPaint'
 import { useReplayCut } from '../chart/replayCutStore'
@@ -389,7 +389,7 @@ export function SubPane({
   }
 
   const paintAxis = (ctx: CanvasRenderingContext2D, _width: number, height: number) => {
-    ctx.font = '11px ' + getComputedStyle(ctx.canvas).fontFamily
+    ctx.font = '11px ' + canvasFamily(ctx)
     ctx.fillStyle = cssColor(ctx, 'var(--color-fg)')
     ctx.textBaseline = 'middle'
     for (const t of model.ticks) ctx.fillText(t.label, 4, (t.y / H) * height)
