@@ -7,20 +7,26 @@ const DEFAULT_FONT = 'Inter, system-ui, -apple-system, sans-serif'
 
 const vals = new Map<string, string>()
 
-/**
- * Value of a CSS variable ('--color-up'). On the document root (default) it is resolved once and kept until the next
- * root write. Other elements are read directly, because their value can also come from ancestors
- * (layout variables such as --price-w change on every pan).
- */
-export function themeVar(name: string, el?: Element): string {
-  const root = document.documentElement
-  if (el && el !== root) return getComputedStyle(el).getPropertyValue(name).trim()
+/** Value of a theme CSS variable of the document root ('--color-up'): resolved once, kept until the next root write. */
+export function themeVar(name: string): string {
   let v = vals.get(name)
   if (v === undefined) {
-    v = getComputedStyle(root).getPropertyValue(name).trim()
+    v = getComputedStyle(document.documentElement).getPropertyValue(name).trim()
     vals.set(name, v)
   }
   return v
+}
+
+/**
+ * Layout variable that React sets inline on an ancestor (--price-w): read from the nearest inline declaration
+ * walking up from `el`, so it needs no style recalculation and is never stale (the DOM is committed before layout effects).
+ */
+export function inlineVar(name: string, el: Element): string {
+  for (let p: Element | null = el; p; p = p.parentElement) {
+    const v = (p as HTMLElement).style?.getPropertyValue(name)
+    if (v) return v.trim()
+  }
+  return ''
 }
 
 /** Sets a CSS variable on the document root and resets the cached theme values. */
