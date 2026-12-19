@@ -400,7 +400,6 @@ function ChartAppRaw({ boot }: { boot: Boot }) {
 
   const { scriptOffset, scriptBars, runnerBars, scriptAnchorRef } = useScriptWindow(
     displayBars,
-    viewport,
     dataKey,
     symbolName,
     timeframe,

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { MutableRefObject } from 'react'
-import type { Bar, Viewport } from '@barsmith/chart-engine'
+import type { Bar } from '@barsmith/chart-engine'
+import { getViewport, subscribeViewport, useViewportSelector } from '../chart/viewportStore'
 import { useStore } from '../state/store'
 import { nativeStep } from '../bars/remoteData'
 import type { Remote } from '../bars/barRepo'
@@ -22,7 +23,6 @@ const wallBound = (bars: { time: number; rt?: number }[], t: number): number => 
 // offset, and the part up to the view's right end that the indicator runners get.
 export function useScriptWindow(
   displayBars: Bar[],
-  viewport: Viewport | null,
   dataKey: string,
   symbolName: string,
   timeframe: number,
@@ -71,39 +71,46 @@ export function useScriptWindow(
   // At the latest candles the end is the full list, so live ticks behave as before; panning right resumes from the
   // worker's snapshot ring. The console keeps the full scriptBars (its offset assumes data aligned to the end).
   const SCRIPT_END_MARGIN = 500
-  const viewRight = viewport?.right
-  const runnerEnd = useMemo(() => {
-    if (viewRight === undefined || scriptBars.length === 0) return scriptBars.length
+  // Selector on the viewport store: the caller re-renders only when the quantized end changes, not on every pan step.
+  const runnerEnd = useViewportSelector((vp) => {
+    if (!vp || scriptBars.length === 0) return scriptBars.length
     let lo = 0
     let hi = scriptBars.length
     while (lo < hi) {
       const mid = (lo + hi) >> 1
-      if (scriptBars[mid].time <= viewRight) lo = mid + 1
+      if (scriptBars[mid].time <= vp.right) lo = mid + 1
       else hi = mid
     }
     const end = Math.ceil((lo + SCRIPT_END_MARGIN) / SCRIPT_END_MARGIN) * SCRIPT_END_MARGIN
     return Math.min(end, scriptBars.length)
-  }, [scriptBars, viewRight])
+  })
   const runnerBars = useMemo(
     () => (runnerEnd >= scriptBars.length ? scriptBars : scriptBars.slice(0, runnerEnd)),
     [scriptBars, runnerEnd]
   )
 
   // Growing the script window so indicator values cover every bar the viewport shows.
+  // Subscribes to the viewport store instead of taking it as a prop, so a pan step does not re-render the caller.
   useEffect(() => {
-    if (!viewport || displayBars.length === 0 || scriptOffset === 0) return
+    if (displayBars.length === 0 || scriptOffset === 0) return
     if (scriptLen >= SCRIPT_CAP_BARS) return
-    let lo = 0
-    let hi = displayBars.length - 1
-    while (lo < hi) {
-      const mid = (lo + hi) >> 1
-      if (displayBars[mid].time < viewport.left) lo = mid + 1
-      else hi = mid
+    const grow = () => {
+      const vp = getViewport()
+      if (!vp) return
+      let lo = 0
+      let hi = displayBars.length - 1
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1
+        if (displayBars[mid].time < vp.left) lo = mid + 1
+        else hi = mid
+      }
+      const needed = displayBars.length - lo + 500
+      if (needed > scriptLen) {
+        setScriptLen(Math.min(SCRIPT_CAP_BARS, Math.ceil(needed / 4000) * 4000))
+      }
     }
-    const needed = displayBars.length - lo + 500
-    if (needed > scriptLen) {
-      setScriptLen(Math.min(SCRIPT_CAP_BARS, Math.ceil(needed / 4000) * 4000))
-    }
-  }, [viewport, displayBars, scriptOffset, scriptLen])
+    grow()
+    return subscribeViewport(grow)
+  }, [displayBars, scriptOffset, scriptLen])
   return { scriptOffset, scriptBars, runnerBars, scriptAnchorRef }
 }
